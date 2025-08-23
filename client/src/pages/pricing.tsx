@@ -134,9 +134,11 @@ export default function Pricing() {
           <Card className="relative border-gray-200">
             <CardHeader className="text-center pb-8">
               <CardTitle className="text-2xl font-bold text-gray-900">Free Plan</CardTitle>
-              <div className="mt-4">
-                <span className="text-4xl font-bold text-gray-900">$0</span>
-                <span className="text-gray-600 ml-2">/month</span>
+              <div className="mt-6 mb-4">
+                <div className="flex items-baseline justify-center">
+                  <span className="text-5xl font-extrabold text-gray-900">$0</span>
+                  <span className="text-xl font-medium text-gray-500 ml-2">/month</span>
+                </div>
               </div>
               <p className="text-gray-600 mt-2">Perfect for getting started</p>
             </CardHeader>
@@ -177,9 +179,16 @@ export default function Pricing() {
               <CardTitle className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                 Pro Plan
               </CardTitle>
-              <div className="mt-4">
-                <span className="text-4xl font-bold text-gray-900">$29</span>
-                <span className="text-gray-600 ml-2">/month</span>
+              <div className="mt-6 mb-4">
+                <div className="flex items-baseline justify-center">
+                  <span className="text-5xl font-extrabold text-gray-900">$29</span>
+                  <span className="text-xl font-medium text-gray-500 ml-2">/month</span>
+                </div>
+                <div className="mt-2">
+                  <span className="inline-block bg-green-100 text-green-800 text-sm font-medium px-3 py-1 rounded-full">
+                    Save $120/year vs competitors
+                  </span>
+                </div>
               </div>
               <p className="text-gray-600 mt-2">Everything you need to scale</p>
             </CardHeader>
