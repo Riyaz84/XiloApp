@@ -1,0 +1,272 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { apiRequest } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Plus, Search, Mail, Phone, Building, User, Edit, Trash2 } from "lucide-react";
+import ClientForm from "@/components/client-form";
+import type { Client } from "@shared/schema";
+
+export default function Clients() {
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingClient, setEditingClient] = useState<Client | null>(null);
+
+  const { data: clients = [], isLoading } = useQuery({
+    queryKey: ["/api/clients"],
+    enabled: isAuthenticated,
+    retry: false,
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (clientId: string) => {
+      await apiRequest("DELETE", `/api/clients/${clientId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/clients"] });
+      toast({
+        title: "Success",
+        description: "Client deleted successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to delete client",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const filteredClients = clients.filter((client: Client) =>
+    client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    client.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    client.company?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleEdit = (client: Client) => {
+    setEditingClient(client);
+    setIsDialogOpen(true);
+  };
+
+  const handleDelete = (clientId: string) => {
+    if (window.confirm("Are you sure you want to delete this client?")) {
+      deleteMutation.mutate(clientId);
+    }
+  };
+
+  const handleDialogClose = () => {
+    setIsDialogOpen(false);
+    setEditingClient(null);
+  };
+
+  if (authLoading || !isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b border-secondary-100 sticky top-0 z-20">
+        <div className="px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-secondary-600">Clients</h2>
+              <p className="text-secondary-400 text-sm">
+                Manage your client relationships and contacts
+              </p>
+            </div>
+            
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary-500 hover:bg-primary-600" data-testid="button-add-client">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Client
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>
+                    {editingClient ? "Edit Client" : "Add New Client"}
+                  </DialogTitle>
+                </DialogHeader>
+                <ClientForm
+                  client={editingClient}
+                  onSuccess={handleDialogClose}
+                />
+              </DialogContent>
+            </Dialog>
+          </div>
+        </div>
+      </header>
+
+      <div className="p-6">
+        {/* Search and Filter */}
+        <Card className="mb-6">
+          <CardContent className="p-6">
+            <div className="flex items-center space-x-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary-400 w-4 h-4" />
+                <input
+                  type="text"
+                  placeholder="Search clients by name, email, or company..."
+                  className="w-full pl-10 pr-4 py-2 border border-secondary-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  data-testid="input-search-clients"
+                />
+              </div>
+              <Badge variant="secondary">
+                {filteredClients.length} client{filteredClients.length !== 1 ? 's' : ''}
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Clients Grid */}
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <Card key={i} className="animate-pulse">
+                <CardContent className="p-6">
+                  <div className="flex items-center space-x-4 mb-4">
+                    <div className="w-12 h-12 bg-secondary-200 rounded-full"></div>
+                    <div className="flex-1">
+                      <div className="h-4 bg-secondary-200 rounded w-3/4 mb-2"></div>
+                      <div className="h-3 bg-secondary-200 rounded w-1/2"></div>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-3 bg-secondary-200 rounded"></div>
+                    <div className="h-3 bg-secondary-200 rounded w-3/4"></div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : filteredClients.length === 0 ? (
+          <Card>
+            <CardContent className="p-12 text-center">
+              <User className="w-12 h-12 text-secondary-300 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-secondary-600 mb-2">
+                {searchTerm ? "No clients found" : "No clients yet"}
+              </h3>
+              <p className="text-secondary-400 mb-6">
+                {searchTerm 
+                  ? "Try adjusting your search terms"
+                  : "Start building your client network by adding your first client"
+                }
+              </p>
+              {!searchTerm && (
+                <Button 
+                  className="bg-primary-500 hover:bg-primary-600"
+                  onClick={() => setIsDialogOpen(true)}
+                  data-testid="button-add-first-client"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Your First Client
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredClients.map((client: Client) => (
+              <Card key={client.id} className="hover:shadow-md transition-shadow">
+                <CardContent className="p-6">
+                  <div className="flex items-center space-x-4 mb-4">
+                    <Avatar className="w-12 h-12">
+                      <AvatarFallback className="bg-primary-100 text-primary-600">
+                        {client.name.split(' ').map(n => n[0]).join('')}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-secondary-600">{client.name}</h3>
+                      <p className="text-sm text-secondary-400">{client.position}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 mb-4">
+                    {client.company && (
+                      <div className="flex items-center space-x-2 text-sm text-secondary-500">
+                        <Building className="w-4 h-4" />
+                        <span>{client.company}</span>
+                      </div>
+                    )}
+                    {client.email && (
+                      <div className="flex items-center space-x-2 text-sm text-secondary-500">
+                        <Mail className="w-4 h-4" />
+                        <span className="truncate">{client.email}</span>
+                      </div>
+                    )}
+                    {client.phone && (
+                      <div className="flex items-center space-x-2 text-sm text-secondary-500">
+                        <Phone className="w-4 h-4" />
+                        <span>{client.phone}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {client.notes && (
+                    <p className="text-sm text-secondary-400 mb-4 line-clamp-2">
+                      {client.notes}
+                    </p>
+                  )}
+
+                  <div className="flex justify-between items-center pt-4 border-t border-secondary-100">
+                    <span className="text-xs text-secondary-400">
+                      Added {new Date(client.createdAt!).toLocaleDateString()}
+                    </span>
+                    <div className="flex space-x-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleEdit(client)}
+                        data-testid={`button-edit-client-${client.id}`}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDelete(client.id)}
+                        className="text-red-500 hover:text-red-600"
+                        data-testid={`button-delete-client-${client.id}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

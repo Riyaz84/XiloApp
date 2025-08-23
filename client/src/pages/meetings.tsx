@@ -1,0 +1,320 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { apiRequest } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, Search, Calendar, Clock, Edit, Trash2, MapPin } from "lucide-react";
+import MeetingForm from "@/components/meeting-form";
+import type { MeetingWithClient } from "@shared/schema";
+
+export default function Meetings() {
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingMeeting, setEditingMeeting] = useState<MeetingWithClient | null>(null);
+
+  const { data: meetings = [], isLoading } = useQuery({
+    queryKey: ["/api/meetings"],
+    enabled: isAuthenticated,
+    retry: false,
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (meetingId: string) => {
+      await apiRequest("DELETE", `/api/meetings/${meetingId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/stats"] });
+      toast({
+        title: "Success",
+        description: "Meeting deleted successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to delete meeting",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const filteredMeetings = meetings.filter((meeting: MeetingWithClient) => {
+    const matchesSearch = 
+      meeting.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      meeting.client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      meeting.client.company?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter === "all" || meeting.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  const getStatusBadge = (status: string) => {
+    const variants = {
+      confirmed: "bg-green-100 text-green-800",
+      pending: "bg-yellow-100 text-yellow-800",
+      completed: "bg-green-100 text-green-800",
+      cancelled: "bg-red-100 text-red-800",
+      rescheduled: "bg-yellow-100 text-yellow-800",
+      scheduled: "bg-blue-100 text-blue-800",
+    };
+    return variants[status as keyof typeof variants] || "bg-gray-100 text-gray-800";
+  };
+
+  const getMeetingTypeDisplay = (type: string) => {
+    const types = {
+      strategy_review: "Strategy Review",
+      product_demo: "Product Demo",
+      investment_discussion: "Investment Discussion",
+      follow_up: "Follow-up",
+      initial_consultation: "Initial Consultation",
+    };
+    return types[type as keyof typeof types] || type;
+  };
+
+  const handleEdit = (meeting: MeetingWithClient) => {
+    setEditingMeeting(meeting);
+    setIsDialogOpen(true);
+  };
+
+  const handleDelete = (meetingId: string) => {
+    if (window.confirm("Are you sure you want to delete this meeting?")) {
+      deleteMutation.mutate(meetingId);
+    }
+  };
+
+  const handleDialogClose = () => {
+    setIsDialogOpen(false);
+    setEditingMeeting(null);
+  };
+
+  if (authLoading || !isAuthenticated) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-500"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b border-secondary-100 sticky top-0 z-20">
+        <div className="px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-secondary-600">Meetings</h2>
+              <p className="text-secondary-400 text-sm">
+                Manage and track all your client meetings
+              </p>
+            </div>
+            
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary-500 hover:bg-primary-600" data-testid="button-add-meeting">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Schedule Meeting
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>
+                    {editingMeeting ? "Edit Meeting" : "Schedule New Meeting"}
+                  </DialogTitle>
+                </DialogHeader>
+                <MeetingForm
+                  meeting={editingMeeting}
+                  onSuccess={handleDialogClose}
+                />
+              </DialogContent>
+            </Dialog>
+          </div>
+        </div>
+      </header>
+
+      <div className="p-6">
+        {/* Search and Filter */}
+        <Card className="mb-6">
+          <CardContent className="p-6">
+            <div className="flex items-center space-x-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary-400 w-4 h-4" />
+                <input
+                  type="text"
+                  placeholder="Search meetings by title, client, or company..."
+                  className="w-full pl-10 pr-4 py-2 border border-secondary-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  data-testid="input-search-meetings"
+                />
+              </div>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-40" data-testid="select-status-filter">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="scheduled">Scheduled</SelectItem>
+                  <SelectItem value="confirmed">Confirmed</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                  <SelectItem value="rescheduled">Rescheduled</SelectItem>
+                </SelectContent>
+              </Select>
+              <Badge variant="secondary">
+                {filteredMeetings.length} meeting{filteredMeetings.length !== 1 ? 's' : ''}
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Meetings List */}
+        <Card>
+          <CardHeader>
+            <CardTitle>All Meetings</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {isLoading ? (
+              <div className="space-y-4">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="flex items-center space-x-4 p-4 border border-secondary-100 rounded-lg animate-pulse">
+                    <div className="w-12 h-12 bg-secondary-200 rounded-full"></div>
+                    <div className="flex-1">
+                      <div className="h-4 bg-secondary-200 rounded w-3/4 mb-2"></div>
+                      <div className="h-3 bg-secondary-200 rounded w-1/2"></div>
+                    </div>
+                    <div className="w-20 h-6 bg-secondary-200 rounded"></div>
+                  </div>
+                ))}
+              </div>
+            ) : filteredMeetings.length === 0 ? (
+              <div className="text-center py-12">
+                <Calendar className="w-12 h-12 text-secondary-300 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-secondary-600 mb-2">
+                  {searchTerm || statusFilter !== "all" ? "No meetings found" : "No meetings yet"}
+                </h3>
+                <p className="text-secondary-400 mb-6">
+                  {searchTerm || statusFilter !== "all"
+                    ? "Try adjusting your search or filter criteria"
+                    : "Start scheduling meetings with your clients"
+                  }
+                </p>
+                {!searchTerm && statusFilter === "all" && (
+                  <Button 
+                    className="bg-primary-500 hover:bg-primary-600"
+                    onClick={() => setIsDialogOpen(true)}
+                    data-testid="button-schedule-first-meeting"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Schedule Your First Meeting
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {filteredMeetings.map((meeting: MeetingWithClient) => (
+                  <div key={meeting.id} className="flex items-center justify-between p-4 border border-secondary-100 rounded-lg hover:bg-secondary-50 transition-colors">
+                    <div className="flex items-center space-x-4 flex-1">
+                      <Avatar className="w-12 h-12">
+                        <AvatarFallback className="bg-primary-100 text-primary-600">
+                          {meeting.client.name.split(' ').map(n => n[0]).join('')}
+                        </AvatarFallback>
+                      </Avatar>
+                      
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2 mb-1">
+                          <h3 className="font-semibold text-secondary-600">{meeting.title}</h3>
+                          <Badge className={getStatusBadge(meeting.status)}>
+                            {meeting.status}
+                          </Badge>
+                        </div>
+                        
+                        <div className="flex items-center space-x-4 text-sm text-secondary-500">
+                          <div className="flex items-center space-x-1">
+                            <Calendar className="w-4 h-4" />
+                            <span>{new Date(meeting.date).toLocaleDateString()}</span>
+                          </div>
+                          <div className="flex items-center space-x-1">
+                            <Clock className="w-4 h-4" />
+                            <span>{meeting.time}</span>
+                          </div>
+                          <span>•</span>
+                          <span>{meeting.client.name}</span>
+                          {meeting.client.company && (
+                            <>
+                              <span>•</span>
+                              <span>{meeting.client.company}</span>
+                            </>
+                          )}
+                        </div>
+                        
+                        <div className="flex items-center space-x-4 text-sm text-secondary-400 mt-1">
+                          <span>{getMeetingTypeDisplay(meeting.type)}</span>
+                          <span>•</span>
+                          <span>{meeting.duration} minutes</span>
+                          {meeting.location && (
+                            <>
+                              <span>•</span>
+                              <div className="flex items-center space-x-1">
+                                <MapPin className="w-3 h-3" />
+                                <span className="truncate max-w-40">{meeting.location}</span>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleEdit(meeting)}
+                        data-testid={`button-edit-meeting-${meeting.id}`}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDelete(meeting.id)}
+                        className="text-red-500 hover:text-red-600"
+                        data-testid={`button-delete-meeting-${meeting.id}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

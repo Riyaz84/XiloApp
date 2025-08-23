@@ -1,0 +1,85 @@
+import { Link, useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield } from "lucide-react";
+
+export default function Sidebar() {
+  const [location] = useLocation();
+
+  const navigation = [
+    { name: "Dashboard", href: "/", icon: Home },
+    { name: "Calendar", href: "/calendar", icon: Calendar },
+    { name: "Clients", href: "/clients", icon: Users },
+    { name: "Meetings", href: "/meetings", icon: Clock },
+    { name: "Analytics", href: "/analytics", icon: BarChart3 },
+    { name: "Settings", href: "/settings", icon: Settings },
+  ];
+
+  const isActive = (href: string) => {
+    if (href === "/") {
+      return location === href;
+    }
+    return location.startsWith(href);
+  };
+
+  return (
+    <aside className="w-64 bg-white shadow-lg border-r border-secondary-100 fixed h-full z-30">
+      <div className="p-6 border-b border-secondary-100">
+        <div className="flex items-center space-x-3">
+          <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
+            <Calendar className="text-white w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-secondary-600">MeetSync Pro</h1>
+            <p className="text-sm text-secondary-400">Enterprise Edition</p>
+          </div>
+        </div>
+      </div>
+      
+      <nav className="p-4">
+        <ul className="space-y-2">
+          {navigation.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <li key={item.name}>
+                <Link href={item.href}>
+                  <div className={`
+                    flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer
+                    ${active 
+                      ? 'bg-primary-50 text-primary-600 font-medium' 
+                      : 'text-secondary-500 hover:bg-secondary-50'
+                    }
+                  `} data-testid={`nav-${item.name.toLowerCase()}`}>
+                    <item.icon className="w-5 h-5" />
+                    <span>{item.name}</span>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        
+        <div className="mt-8 pt-6 border-t border-secondary-100">
+          <div className="bg-accent-50 p-4 rounded-lg">
+            <div className="flex items-center space-x-2 mb-2">
+              <Shield className="text-accent-600 w-4 h-4" />
+              <span className="text-sm font-medium text-accent-600">Enterprise Security</span>
+            </div>
+            <p className="text-xs text-secondary-500">SSO enabled with advanced encryption</p>
+          </div>
+          
+          <div className="mt-4">
+            <Button
+              onClick={() => window.location.href = '/api/logout'}
+              variant="outline"
+              className="w-full"
+              data-testid="button-logout"
+            >
+              Sign Out
+            </Button>
+          </div>
+        </div>
+      </nav>
+    </aside>
+  );
+}

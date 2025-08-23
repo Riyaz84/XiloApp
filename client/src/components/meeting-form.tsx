@@ -1,0 +1,346 @@
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { apiRequest } from "@/lib/queryClient";
+import { insertMeetingSchema, type InsertMeeting, type MeetingWithClient, type Client } from "@shared/schema";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+
+interface MeetingFormProps {
+  meeting?: MeetingWithClient | null;
+  defaultDate?: string | null;
+  onSuccess?: () => void;
+}
+
+export default function MeetingForm({ meeting, defaultDate, onSuccess }: MeetingFormProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: clients = [] } = useQuery({
+    queryKey: ["/api/clients"],
+    retry: false,
+  });
+
+  const form = useForm<InsertMeeting>({
+    resolver: zodResolver(insertMeetingSchema),
+    defaultValues: {
+      title: meeting?.title || "",
+      description: meeting?.description || "",
+      type: meeting?.type || "initial_consultation",
+      status: meeting?.status || "scheduled",
+      date: meeting?.date || defaultDate || new Date().toISOString().split('T')[0],
+      time: meeting?.time || "10:00",
+      duration: meeting?.duration || 60,
+      location: meeting?.location || "",
+      notes: meeting?.notes || "",
+      followUpNotes: meeting?.followUpNotes || "",
+      clientId: meeting?.clientId || "",
+    },
+  });
+
+  const mutation = useMutation({
+    mutationFn: async (data: InsertMeeting) => {
+      if (meeting) {
+        return await apiRequest("PUT", `/api/meetings/${meeting.id}`, data);
+      } else {
+        return await apiRequest("POST", "/api/meetings", data);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/stats"] });
+      toast({
+        title: "Success",
+        description: meeting ? "Meeting updated successfully" : "Meeting scheduled successfully",
+      });
+      onSuccess?.();
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: meeting ? "Failed to update meeting" : "Failed to schedule meeting",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: InsertMeeting) => {
+    mutation.mutate(data);
+  };
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" data-testid="form-meeting">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormField
+            control={form.control}
+            name="title"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Meeting Title *</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="Enter meeting title"
+                    {...field}
+                    data-testid="input-meeting-title"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          
+          <FormField
+            control={form.control}
+            name="clientId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Client *</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger data-testid="select-meeting-client">
+                      <SelectValue placeholder="Select a client" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {clients.map((client: Client) => (
+                      <SelectItem key={client.id} value={client.id}>
+                        {client.name} {client.company && `(${client.company})`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormField
+            control={form.control}
+            name="date"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Date *</FormLabel>
+                <FormControl>
+                  <Input
+                    type="date"
+                    {...field}
+                    data-testid="input-meeting-date"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          
+          <FormField
+            control={form.control}
+            name="time"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Time *</FormLabel>
+                <FormControl>
+                  <Input
+                    type="time"
+                    {...field}
+                    data-testid="input-meeting-time"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormField
+            control={form.control}
+            name="type"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Meeting Type *</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger data-testid="select-meeting-type">
+                      <SelectValue placeholder="Select meeting type" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="strategy_review">Strategy Review</SelectItem>
+                    <SelectItem value="product_demo">Product Demo</SelectItem>
+                    <SelectItem value="investment_discussion">Investment Discussion</SelectItem>
+                    <SelectItem value="follow_up">Follow-up</SelectItem>
+                    <SelectItem value="initial_consultation">Initial Consultation</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="duration"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Duration (minutes)</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    placeholder="60"
+                    {...field}
+                    onChange={(e) => field.onChange(parseInt(e.target.value))}
+                    data-testid="input-meeting-duration"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormField
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Status</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger data-testid="select-meeting-status">
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="scheduled">Scheduled</SelectItem>
+                    <SelectItem value="confirmed">Confirmed</SelectItem>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="completed">Completed</SelectItem>
+                    <SelectItem value="cancelled">Cancelled</SelectItem>
+                    <SelectItem value="rescheduled">Rescheduled</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="location"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Location</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="Office, Zoom, etc."
+                    {...field}
+                    data-testid="input-meeting-location"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        
+        <FormField
+          control={form.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Description</FormLabel>
+              <FormControl>
+                <Textarea
+                  rows={3}
+                  placeholder="Meeting agenda, objectives, or description..."
+                  {...field}
+                  data-testid="textarea-meeting-description"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="notes"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Notes</FormLabel>
+              <FormControl>
+                <Textarea
+                  rows={3}
+                  placeholder="Additional notes or preparation details..."
+                  {...field}
+                  data-testid="textarea-meeting-notes"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {meeting?.status === 'completed' && (
+          <FormField
+            control={form.control}
+            name="followUpNotes"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Follow-up Notes</FormLabel>
+                <FormControl>
+                  <Textarea
+                    rows={3}
+                    placeholder="Next steps, action items, follow-up tasks..."
+                    {...field}
+                    data-testid="textarea-meeting-followup"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
+        
+        <div className="flex justify-end space-x-4 pt-4">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onSuccess}
+            data-testid="button-cancel-meeting"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            className="bg-primary-500 hover:bg-primary-600"
+            disabled={mutation.isPending}
+            data-testid="button-save-meeting"
+          >
+            {mutation.isPending ? "Saving..." : meeting ? "Update Meeting" : "Schedule Meeting"}
+          </Button>
+        </div>
+      </form>
+    </Form>
+  );
+}
