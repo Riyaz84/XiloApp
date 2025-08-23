@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import SSOAuth from "@/components/sso-auth";
 
 export default function Landing() {
   return (
@@ -48,27 +49,23 @@ export default function Landing() {
           </div>
         </div>
 
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button 
-              onClick={() => window.location.href = '/api/login'}
-              className="bg-primary-500 hover:bg-primary-600 text-white px-8 py-3 text-lg font-medium rounded-lg transition-colors"
-              data-testid="button-login"
-            >
-              Sign In to Get Started
-            </Button>
+        <div className="space-y-8">
+          {/* SSO Authentication Options */}
+          <SSOAuth />
+          
+          <div className="text-center">
             <Button 
               onClick={() => window.location.href = '/pricing'}
               variant="outline"
               className="border-primary-500 text-primary-500 hover:bg-primary-50 px-8 py-3 text-lg font-medium rounded-lg transition-colors"
               data-testid="button-view-pricing"
             >
-              View Pricing
+              View Pricing Plans
             </Button>
+            <p className="text-sm text-secondary-400 mt-4">
+              Secure authentication with Google, Apple, or Replit
+            </p>
           </div>
-          <p className="text-sm text-secondary-400">
-            Secure authentication powered by enterprise SSO
-          </p>
         </div>
       </div>
     </div>

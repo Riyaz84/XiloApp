@@ -71,7 +71,7 @@ export default function Calendar() {
 
   const getMeetingsForDate = (date: Date) => {
     const dateString = date.toISOString().split('T')[0];
-    return meetings.filter((meeting) => meeting.date === dateString);
+    return Array.isArray(meetings) ? meetings.filter((meeting) => meeting.date === dateString) : [];
   };
 
   const getStatusColor = (status: string) => {
@@ -241,14 +241,13 @@ export default function Calendar() {
                 <CardTitle className="text-lg font-semibold text-secondary-600">Today's Meetings</CardTitle>
               </CardHeader>
               <CardContent className="p-4">
-                {meetings.filter((meeting) => meeting.date === today).length === 0 ? (
+                {(Array.isArray(meetings) ? meetings.filter((meeting) => meeting.date === today) : []).length === 0 ? (
                   <div className="text-center py-4">
                     <p className="text-secondary-400 text-sm">No meetings today</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {meetings
-                      .filter((meeting) => meeting.date === today)
+                    {(Array.isArray(meetings) ? meetings.filter((meeting) => meeting.date === today) : [])
                       .map((meeting) => (
                       <div key={meeting.id} className="flex items-center space-x-3 p-2 rounded-lg hover:bg-secondary-50">
                         <Avatar className="w-8 h-8">
