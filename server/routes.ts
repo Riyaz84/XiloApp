@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertClientSchema, insertMeetingSchema } from "@shared/schema";
@@ -179,5 +180,132 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  
+  // WebSocket server for video calling
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  interface CallRoom {
+    id: string;
+    participants: Map<string, WebSocket>;
+    meetingId?: string;
+  }
+  
+  const callRooms = new Map<string, CallRoom>();
+  
+  wss.on('connection', (ws: WebSocket, req) => {
+    let userId: string | null = null;
+    let currentRoom: string | null = null;
+    
+    ws.on('message', (data) => {
+      try {
+        const message = JSON.parse(data.toString());
+        
+        switch (message.type) {
+          case 'join-room':
+            userId = message.userId;
+            currentRoom = message.roomId;
+            
+            if (!userId || !currentRoom) break;
+            
+            if (!callRooms.has(currentRoom)) {
+              callRooms.set(currentRoom, {
+                id: currentRoom,
+                participants: new Map(),
+                meetingId: message.meetingId
+              });
+            }
+            
+            const room = callRooms.get(currentRoom)!;
+            room.participants.set(userId, ws);
+            
+            // Notify other participants
+            room.participants.forEach((participantWs, participantId) => {
+              if (participantId !== userId && participantWs.readyState === WebSocket.OPEN) {
+                participantWs.send(JSON.stringify({
+                  type: 'user-joined',
+                  userId: userId
+                }));
+              }
+            });
+            
+            // Send existing participants to new user
+            const existingUsers = Array.from(room.participants.keys()).filter(id => id !== userId);
+            ws.send(JSON.stringify({
+              type: 'existing-users',
+              users: existingUsers
+            }));
+            break;
+            
+          case 'webrtc-offer':
+          case 'webrtc-answer':
+          case 'webrtc-ice-candidate':
+            if (currentRoom) {
+              const room = callRooms.get(currentRoom);
+              if (room && room.participants.has(message.targetUserId)) {
+                const targetWs = room.participants.get(message.targetUserId)!;
+                if (targetWs.readyState === WebSocket.OPEN) {
+                  targetWs.send(JSON.stringify({
+                    ...message,
+                    fromUserId: userId
+                  }));
+                }
+              }
+            }
+            break;
+            
+          case 'leave-room':
+            if (currentRoom && userId) {
+              const room = callRooms.get(currentRoom);
+              if (room) {
+                room.participants.delete(userId);
+                
+                // Notify other participants
+                room.participants.forEach((participantWs) => {
+                  if (participantWs.readyState === WebSocket.OPEN) {
+                    participantWs.send(JSON.stringify({
+                      type: 'user-left',
+                      userId: userId
+                    }));
+                  }
+                });
+                
+                // Clean up empty rooms
+                if (room.participants.size === 0) {
+                  callRooms.delete(currentRoom);
+                }
+              }
+            }
+            break;
+        }
+      } catch (error) {
+        console.error('WebSocket message error:', error);
+      }
+    });
+    
+    ws.on('close', () => {
+      if (currentRoom && userId) {
+        const room = callRooms.get(currentRoom);
+        if (room) {
+          room.participants.delete(userId);
+          
+          // Notify other participants
+          room.participants.forEach((participantWs) => {
+            if (participantWs.readyState === WebSocket.OPEN) {
+              participantWs.send(JSON.stringify({
+                type: 'user-left',
+                userId: userId
+              }));
+            }
+          });
+          
+          // Clean up empty rooms
+          if (room.participants.size === 0) {
+            callRooms.delete(currentRoom);
+          }
+        }
+      }
+    });
+  });
+  
   return httpServer;
 }

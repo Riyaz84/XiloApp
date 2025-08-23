@@ -10,8 +10,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Calendar, Clock, Edit, Trash2, MapPin } from "lucide-react";
+import { Plus, Search, Calendar, Clock, Edit, Trash2, MapPin, Video } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
+import VideoCall from "@/components/video-call";
 import type { MeetingWithClient } from "@shared/schema";
 
 export default function Meetings() {
@@ -22,6 +23,10 @@ export default function Meetings() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingMeeting, setEditingMeeting] = useState<MeetingWithClient | null>(null);
+  const [activeVideoCall, setActiveVideoCall] = useState<{
+    roomId: string;
+    meetingId: string;
+  } | null>(null);
 
   const { data: meetings = [], isLoading } = useQuery<MeetingWithClient[]>({
     queryKey: ["/api/meetings"],
@@ -109,6 +114,19 @@ export default function Meetings() {
   const handleDialogClose = () => {
     setIsDialogOpen(false);
     setEditingMeeting(null);
+  };
+
+  const startVideoCall = (meeting: MeetingWithClient) => {
+    if (meeting.videoCallRoomId) {
+      setActiveVideoCall({
+        roomId: meeting.videoCallRoomId,
+        meetingId: meeting.id
+      });
+    }
+  };
+
+  const endVideoCall = () => {
+    setActiveVideoCall(null);
   };
 
   if (authLoading || !isAuthenticated) {
@@ -290,6 +308,17 @@ export default function Meetings() {
                     </div>
                     
                     <div className="flex items-center space-x-2">
+                      {meeting.isVideoCall === 1 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => startVideoCall(meeting)}
+                          className="text-blue-500 hover:text-blue-600"
+                          data-testid={`button-join-video-${meeting.id}`}
+                        >
+                          <Video className="w-4 h-4" />
+                        </Button>
+                      )}
                       <Button
                         variant="ghost"
                         size="sm"
@@ -315,6 +344,15 @@ export default function Meetings() {
           </CardContent>
         </Card>
       </div>
+      
+      {/* Video Call Overlay */}
+      {activeVideoCall && (
+        <VideoCall
+          roomId={activeVideoCall.roomId}
+          meetingId={activeVideoCall.meetingId}
+          onEndCall={endVideoCall}
+        />
+      )}
     </div>
   );
 }

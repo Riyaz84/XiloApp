@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Video, Users } from "lucide-react";
 
 interface MeetingFormProps {
   meeting?: MeetingWithClient | null;
@@ -40,6 +42,8 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
       notes: meeting?.notes || "",
       followUpNotes: meeting?.followUpNotes || "",
       clientId: meeting?.clientId || "",
+      isVideoCall: meeting?.isVideoCall || 0,
+      videoCallRoomId: meeting?.videoCallRoomId || "",
     },
   });
 
@@ -260,6 +264,37 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
                   />
                 </FormControl>
                 <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        {/* Video Call Option */}
+        <div className="flex items-center space-x-4 p-4 border border-secondary-200 rounded-lg bg-accent-50">
+          <div className="flex items-center space-x-2">
+            <Video className="w-5 h-5 text-accent-600" />
+            <span className="text-sm font-medium text-secondary-600">Video Call</span>
+          </div>
+          <FormField
+            control={form.control}
+            name="isVideoCall"
+            render={({ field }) => (
+              <FormItem className="flex items-center space-x-2">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value === 1}
+                    onCheckedChange={(checked) => {
+                      field.onChange(checked ? 1 : 0);
+                      if (checked && !form.getValues("videoCallRoomId")) {
+                        form.setValue("videoCallRoomId", `room-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
+                      }
+                    }}
+                    data-testid="checkbox-video-call"
+                  />
+                </FormControl>
+                <FormLabel className="text-sm text-secondary-600 cursor-pointer">
+                  Enable video conferencing for this meeting
+                </FormLabel>
               </FormItem>
             )}
           />

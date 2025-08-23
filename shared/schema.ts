@@ -62,6 +62,8 @@ export const meetings = pgTable("meetings", {
   location: text("location"),
   notes: text("notes"),
   followUpNotes: text("follow_up_notes"),
+  isVideoCall: integer("is_video_call").default(0), // 0 = false, 1 = true
+  videoCallRoomId: varchar("video_call_room_id"),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   clientId: varchar("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at").defaultNow(),

@@ -1,0 +1,499 @@
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Video, 
+  VideoOff, 
+  Mic, 
+  MicOff, 
+  Monitor, 
+  Phone, 
+  PhoneOff,
+  Users,
+  Settings,
+  Maximize2
+} from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+
+interface VideoCallProps {
+  roomId: string;
+  meetingId?: string;
+  onEndCall: () => void;
+}
+
+interface Participant {
+  userId: string;
+  stream?: MediaStream;
+}
+
+export default function VideoCall({ roomId, meetingId, onEndCall }: VideoCallProps) {
+  const { user } = useAuth();
+  const [isConnected, setIsConnected] = useState(false);
+  const [isVideoEnabled, setIsVideoEnabled] = useState(true);
+  const [isAudioEnabled, setIsAudioEnabled] = useState(true);
+  const [isScreenSharing, setIsScreenSharing] = useState(false);
+  const [participants, setParticipants] = useState<Map<string, Participant>>(new Map());
+  const [localStream, setLocalStream] = useState<MediaStream | null>(null);
+  
+  const localVideoRef = useRef<HTMLVideoElement>(null);
+  const wsRef = useRef<WebSocket | null>(null);
+  const peerConnections = useRef<Map<string, RTCPeerConnection>>(new Map());
+  const remoteVideoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
+  
+  const [callDuration, setCallDuration] = useState(0);
+  const callStartTime = useRef<number>(Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCallDuration(Math.floor((Date.now() - callStartTime.current) / 1000));
+    }, 1000);
+    
+    return () => clearInterval(timer);
+  }, []);
+
+  const formatDuration = (seconds: number) => {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    
+    if (hours > 0) {
+      return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+    return `${minutes}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  useEffect(() => {
+    initializeCall();
+    
+    return () => {
+      cleanup();
+    };
+  }, [roomId]);
+
+  const initializeCall = async () => {
+    try {
+      // Get user media
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true
+      });
+      
+      setLocalStream(stream);
+      if (localVideoRef.current) {
+        localVideoRef.current.srcObject = stream;
+      }
+      
+      // Connect to WebSocket
+      const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = `${protocol}//${window.location.host}/ws`;
+      const ws = new WebSocket(wsUrl);
+      wsRef.current = ws;
+      
+      ws.onopen = () => {
+        setIsConnected(true);
+        ws.send(JSON.stringify({
+          type: 'join-room',
+          roomId,
+          userId: user?.id,
+          meetingId
+        }));
+      };
+      
+      ws.onmessage = async (event) => {
+        const message = JSON.parse(event.data);
+        await handleWebSocketMessage(message);
+      };
+      
+      ws.onclose = () => {
+        setIsConnected(false);
+      };
+      
+    } catch (error) {
+      console.error('Error initializing call:', error);
+    }
+  };
+
+  const handleWebSocketMessage = async (message: any) => {
+    switch (message.type) {
+      case 'existing-users':
+        for (const userId of message.users) {
+          await createPeerConnection(userId, true);
+        }
+        break;
+        
+      case 'user-joined':
+        await createPeerConnection(message.userId, false);
+        break;
+        
+      case 'user-left':
+        removePeerConnection(message.userId);
+        break;
+        
+      case 'webrtc-offer':
+        await handleOffer(message);
+        break;
+        
+      case 'webrtc-answer':
+        await handleAnswer(message);
+        break;
+        
+      case 'webrtc-ice-candidate':
+        await handleIceCandidate(message);
+        break;
+    }
+  };
+
+  const createPeerConnection = async (userId: string, isInitiator: boolean) => {
+    const pc = new RTCPeerConnection({
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    });
+    
+    peerConnections.current.set(userId, pc);
+    
+    // Add local stream
+    if (localStream) {
+      localStream.getTracks().forEach(track => {
+        pc.addTrack(track, localStream);
+      });
+    }
+    
+    // Handle remote stream
+    pc.ontrack = (event) => {
+      const remoteStream = event.streams[0];
+      setParticipants(prev => {
+        const newParticipants = new Map(prev);
+        newParticipants.set(userId, { userId, stream: remoteStream });
+        return newParticipants;
+      });
+    };
+    
+    // Handle ICE candidates
+    pc.onicecandidate = (event) => {
+      if (event.candidate && wsRef.current) {
+        wsRef.current.send(JSON.stringify({
+          type: 'webrtc-ice-candidate',
+          targetUserId: userId,
+          candidate: event.candidate
+        }));
+      }
+    };
+    
+    if (isInitiator) {
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      
+      if (wsRef.current) {
+        wsRef.current.send(JSON.stringify({
+          type: 'webrtc-offer',
+          targetUserId: userId,
+          offer: offer
+        }));
+      }
+    }
+  };
+
+  const handleOffer = async (message: any) => {
+    const pc = peerConnections.current.get(message.fromUserId);
+    if (pc) {
+      await pc.setRemoteDescription(message.offer);
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      
+      if (wsRef.current) {
+        wsRef.current.send(JSON.stringify({
+          type: 'webrtc-answer',
+          targetUserId: message.fromUserId,
+          answer: answer
+        }));
+      }
+    }
+  };
+
+  const handleAnswer = async (message: any) => {
+    const pc = peerConnections.current.get(message.fromUserId);
+    if (pc) {
+      await pc.setRemoteDescription(message.answer);
+    }
+  };
+
+  const handleIceCandidate = async (message: any) => {
+    const pc = peerConnections.current.get(message.fromUserId);
+    if (pc) {
+      await pc.addIceCandidate(message.candidate);
+    }
+  };
+
+  const removePeerConnection = (userId: string) => {
+    const pc = peerConnections.current.get(userId);
+    if (pc) {
+      pc.close();
+      peerConnections.current.delete(userId);
+    }
+    
+    setParticipants(prev => {
+      const newParticipants = new Map(prev);
+      newParticipants.delete(userId);
+      return newParticipants;
+    });
+  };
+
+  const toggleVideo = () => {
+    if (localStream) {
+      const videoTrack = localStream.getVideoTracks()[0];
+      if (videoTrack) {
+        videoTrack.enabled = !videoTrack.enabled;
+        setIsVideoEnabled(videoTrack.enabled);
+      }
+    }
+  };
+
+  const toggleAudio = () => {
+    if (localStream) {
+      const audioTrack = localStream.getAudioTracks()[0];
+      if (audioTrack) {
+        audioTrack.enabled = !audioTrack.enabled;
+        setIsAudioEnabled(audioTrack.enabled);
+      }
+    }
+  };
+
+  const shareScreen = async () => {
+    try {
+      if (!isScreenSharing) {
+        const screenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: true,
+          audio: true
+        });
+        
+        // Replace video track in all peer connections
+        const videoTrack = screenStream.getVideoTracks()[0];
+        peerConnections.current.forEach(pc => {
+          const sender = pc.getSenders().find(s => 
+            s.track && s.track.kind === 'video'
+          );
+          if (sender) {
+            sender.replaceTrack(videoTrack);
+          }
+        });
+        
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = screenStream;
+        }
+        
+        setIsScreenSharing(true);
+        
+        // Handle screen share end
+        videoTrack.onended = () => {
+          stopScreenShare();
+        };
+      } else {
+        stopScreenShare();
+      }
+    } catch (error) {
+      console.error('Error sharing screen:', error);
+    }
+  };
+
+  const stopScreenShare = async () => {
+    try {
+      // Get camera stream again
+      const cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true
+      });
+      
+      // Replace screen track with camera track
+      const videoTrack = cameraStream.getVideoTracks()[0];
+      peerConnections.current.forEach(pc => {
+        const sender = pc.getSenders().find(s => 
+          s.track && s.track.kind === 'video'
+        );
+        if (sender) {
+          sender.replaceTrack(videoTrack);
+        }
+      });
+      
+      if (localVideoRef.current) {
+        localVideoRef.current.srcObject = cameraStream;
+      }
+      
+      setLocalStream(cameraStream);
+      setIsScreenSharing(false);
+    } catch (error) {
+      console.error('Error stopping screen share:', error);
+    }
+  };
+
+  const endCall = () => {
+    cleanup();
+    onEndCall();
+  };
+
+  const cleanup = () => {
+    if (wsRef.current) {
+      wsRef.current.send(JSON.stringify({
+        type: 'leave-room'
+      }));
+      wsRef.current.close();
+    }
+    
+    if (localStream) {
+      localStream.getTracks().forEach(track => track.stop());
+    }
+    
+    peerConnections.current.forEach(pc => pc.close());
+    peerConnections.current.clear();
+    
+    setParticipants(new Map());
+    setIsConnected(false);
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black z-50 flex flex-col">
+      {/* Header */}
+      <div className="bg-gray-900 text-white p-4 flex items-center justify-between">
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
+            <div className={`w-3 h-3 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`}></div>
+            <span className="text-sm">
+              {isConnected ? 'Connected' : 'Connecting...'}
+            </span>
+          </div>
+          <Badge variant="secondary">
+            <Users className="w-3 h-3 mr-1" />
+            {participants.size + 1} participant{participants.size !== 0 ? 's' : ''}
+          </Badge>
+          <span className="text-sm text-gray-300">
+            {formatDuration(callDuration)}
+          </span>
+        </div>
+        
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-white hover:bg-gray-800"
+          data-testid="button-maximize-call"
+        >
+          <Maximize2 className="w-4 h-4" />
+        </Button>
+      </div>
+      
+      {/* Video Grid */}
+      <div className="flex-1 p-4 grid gap-4" style={{
+        gridTemplateColumns: participants.size === 0 ? '1fr' : 
+                           participants.size === 1 ? '1fr 1fr' :
+                           participants.size <= 3 ? 'repeat(2, 1fr)' :
+                           'repeat(3, 1fr)'
+      }}>
+        {/* Local Video */}
+        <Card className="relative overflow-hidden bg-gray-900">
+          <CardContent className="p-0 h-full">
+            <video
+              ref={localVideoRef}
+              autoPlay
+              muted
+              className="w-full h-full object-cover"
+              style={{ transform: 'scaleX(-1)' }}
+            />
+            {!isVideoEnabled && (
+              <div className="absolute inset-0 bg-gray-800 flex items-center justify-center">
+                <div className="w-16 h-16 bg-gray-600 rounded-full flex items-center justify-center">
+                  <span className="text-white text-xl font-semibold">
+                    {user?.firstName?.[0]}{user?.lastName?.[0]}
+                  </span>
+                </div>
+              </div>
+            )}
+            <div className="absolute bottom-2 left-2 bg-black bg-opacity-60 text-white px-2 py-1 rounded text-sm">
+              You {isScreenSharing && '(Screen)'}
+            </div>
+            {!isAudioEnabled && (
+              <div className="absolute top-2 right-2 bg-red-500 rounded-full p-1">
+                <MicOff className="w-3 h-3 text-white" />
+              </div>
+            )}
+          </CardContent>
+        </Card>
+        
+        {/* Remote Videos */}
+        {Array.from(participants.entries()).map(([userId, participant]) => (
+          <Card key={userId} className="relative overflow-hidden bg-gray-900">
+            <CardContent className="p-0 h-full">
+              <video
+                ref={(ref) => {
+                  if (ref && participant.stream) {
+                    ref.srcObject = participant.stream;
+                    remoteVideoRefs.current.set(userId, ref);
+                  }
+                }}
+                autoPlay
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute bottom-2 left-2 bg-black bg-opacity-60 text-white px-2 py-1 rounded text-sm">
+                Participant {userId.slice(-4)}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+      
+      {/* Controls */}
+      <div className="bg-gray-900 p-4">
+        <div className="flex items-center justify-center space-x-4">
+          <Button
+            variant={isAudioEnabled ? "secondary" : "destructive"}
+            size="lg"
+            onClick={toggleAudio}
+            className="rounded-full w-12 h-12"
+            data-testid="button-toggle-audio"
+          >
+            {isAudioEnabled ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+          </Button>
+          
+          <Button
+            variant={isVideoEnabled ? "secondary" : "destructive"}
+            size="lg"
+            onClick={toggleVideo}
+            className="rounded-full w-12 h-12"
+            data-testid="button-toggle-video"
+          >
+            {isVideoEnabled ? <Video className="w-5 h-5" /> : <VideoOff className="w-5 h-5" />}
+          </Button>
+          
+          <Button
+            variant={isScreenSharing ? "default" : "secondary"}
+            size="lg"
+            onClick={shareScreen}
+            className="rounded-full w-12 h-12"
+            data-testid="button-screen-share"
+          >
+            <Monitor className="w-5 h-5" />
+          </Button>
+          
+          <Button
+            variant="secondary"
+            size="lg"
+            className="rounded-full w-12 h-12"
+            data-testid="button-call-settings"
+          >
+            <Settings className="w-5 h-5" />
+          </Button>
+          
+          <Button
+            variant="destructive"
+            size="lg"
+            onClick={endCall}
+            className="rounded-full w-14 h-14 ml-8"
+            data-testid="button-end-call"
+          >
+            <PhoneOff className="w-6 h-6" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
