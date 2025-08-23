@@ -23,7 +23,7 @@ export default function Meetings() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingMeeting, setEditingMeeting] = useState<MeetingWithClient | null>(null);
 
-  const { data: meetings = [], isLoading } = useQuery({
+  const { data: meetings = [], isLoading } = useQuery<MeetingWithClient[]>({
     queryKey: ["/api/meetings"],
     enabled: isAuthenticated,
     retry: false,
@@ -61,7 +61,7 @@ export default function Meetings() {
     },
   });
 
-  const filteredMeetings = meetings.filter((meeting: MeetingWithClient) => {
+  const filteredMeetings = meetings.filter((meeting) => {
     const matchesSearch = 
       meeting.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       meeting.client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -236,7 +236,7 @@ export default function Meetings() {
               </div>
             ) : (
               <div className="space-y-4">
-                {filteredMeetings.map((meeting: MeetingWithClient) => (
+                {filteredMeetings.map((meeting) => (
                   <div key={meeting.id} className="flex items-center justify-between p-4 border border-secondary-100 rounded-lg hover:bg-secondary-50 transition-colors">
                     <div className="flex items-center space-x-4 flex-1">
                       <Avatar className="w-12 h-12">

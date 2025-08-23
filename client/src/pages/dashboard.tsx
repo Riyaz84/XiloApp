@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown } from "lucide-react";
-import type { MeetingWithClient } from "@shared/schema";
+import type { MeetingWithClient, User } from "@shared/schema";
 
 export default function Dashboard() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -29,19 +29,25 @@ export default function Dashboard() {
     }
   }, [isAuthenticated, isLoading, toast]);
 
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats, isLoading: statsLoading } = useQuery<{
+    todayCount: number;
+    weekCount: number;
+    totalClients: number;
+    completedMeetings: number;
+  }>({
     queryKey: ["/api/analytics/stats"],
     retry: false,
   });
 
   const today = new Date().toISOString().split('T')[0];
-  const { data: todayMeetings = [], isLoading: meetingsLoading } = useQuery({
-    queryKey: ["/api/meetings", { startDate: today, endDate: today }],
+  const { data: todayMeetings = [], isLoading: meetingsLoading } = useQuery<MeetingWithClient[]>({
+    queryKey: ["/api/meetings", "today", today],
+    queryFn: () => fetch(`/api/meetings?startDate=${today}&endDate=${today}`).then(res => res.json()),
     retry: false,
   });
 
-  const { data: recentMeetings = [], isLoading: recentLoading } = useQuery({
-    queryKey: ["/api/meetings"],
+  const { data: recentMeetings = [], isLoading: recentLoading } = useQuery<MeetingWithClient[]>({
+    queryKey: ["/api/meetings", "recent"],
     retry: false,
   });
 
@@ -234,7 +240,7 @@ export default function Dashboard() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {todayMeetings.map((meeting: MeetingWithClient) => (
+                    {todayMeetings.map((meeting) => (
                       <div key={meeting.id} className="flex items-center space-x-4 p-4 border border-secondary-100 rounded-lg hover:bg-secondary-50 transition-colors">
                         <Avatar className="w-12 h-12">
                           <AvatarFallback>{meeting.client.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
@@ -354,7 +360,7 @@ export default function Dashboard() {
                     </td>
                   </tr>
                 ) : (
-                  recentMeetings.slice(0, 5).map((meeting: MeetingWithClient) => (
+                  recentMeetings.slice(0, 5).map((meeting) => (
                     <tr key={meeting.id} className="hover:bg-secondary-50 transition-colors">
                       <td className="p-4">
                         <div className="flex items-center space-x-3">

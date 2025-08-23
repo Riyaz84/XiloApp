@@ -11,7 +11,7 @@ import {
   type MeetingWithClient,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, gte, lte } from "drizzle-orm";
+import { eq, desc, and, gte, lte, sql } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -103,7 +103,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(clients)
       .where(and(eq(clients.id, id), eq(clients.userId, userId)));
-    return result.rowCount > 0;
+    return result.rowCount ? result.rowCount > 0 : false;
   }
 
   // Meeting operations
@@ -212,7 +212,7 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(meetings)
       .where(and(eq(meetings.id, id), eq(meetings.userId, userId)));
-    return result.rowCount > 0;
+    return result.rowCount ? result.rowCount > 0 : false;
   }
 
   // Analytics

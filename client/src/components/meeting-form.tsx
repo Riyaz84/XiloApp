@@ -21,7 +21,7 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: clients = [] } = useQuery({
+  const { data: clients = [] } = useQuery<Client[]>({
     queryKey: ["/api/clients"],
     retry: false,
   });
@@ -119,7 +119,7 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {clients.map((client: Client) => (
+                    {clients.map((client) => (
                       <SelectItem key={client.id} value={client.id}>
                         {client.name} {client.company && `(${client.company})`}
                       </SelectItem>
@@ -207,6 +207,7 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
                     type="number"
                     placeholder="60"
                     {...field}
+                    value={field.value || ""}
                     onChange={(e) => field.onChange(parseInt(e.target.value))}
                     data-testid="input-meeting-duration"
                   />
@@ -254,6 +255,7 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
                   <Input
                     placeholder="Office, Zoom, etc."
                     {...field}
+                    value={field.value || ""}
                     data-testid="input-meeting-location"
                   />
                 </FormControl>
@@ -274,6 +276,7 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
                   rows={3}
                   placeholder="Meeting agenda, objectives, or description..."
                   {...field}
+                  value={field.value || ""}
                   data-testid="textarea-meeting-description"
                 />
               </FormControl>
@@ -293,6 +296,7 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
                   rows={3}
                   placeholder="Additional notes or preparation details..."
                   {...field}
+                  value={field.value || ""}
                   data-testid="textarea-meeting-notes"
                 />
               </FormControl>
@@ -313,6 +317,7 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
                     rows={3}
                     placeholder="Next steps, action items, follow-up tasks..."
                     {...field}
+                    value={field.value || ""}
                     data-testid="textarea-meeting-followup"
                   />
                 </FormControl>

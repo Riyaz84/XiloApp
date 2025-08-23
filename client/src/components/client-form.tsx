@@ -105,6 +105,7 @@ export default function ClientForm({ client, onSuccess }: ClientFormProps) {
                     type="email"
                     placeholder="client@company.com"
                     {...field}
+                    value={field.value || ""}
                     data-testid="input-client-email"
                   />
                 </FormControl>
@@ -125,6 +126,7 @@ export default function ClientForm({ client, onSuccess }: ClientFormProps) {
                   <Input
                     placeholder="+1 (555) 123-4567"
                     {...field}
+                    value={field.value || ""}
                     data-testid="input-client-phone"
                   />
                 </FormControl>
@@ -143,6 +145,7 @@ export default function ClientForm({ client, onSuccess }: ClientFormProps) {
                   <Input
                     placeholder="CEO, CTO, Founder, etc."
                     {...field}
+                    value={field.value || ""}
                     data-testid="input-client-position"
                   />
                 </FormControl>
@@ -162,6 +165,7 @@ export default function ClientForm({ client, onSuccess }: ClientFormProps) {
                 <Input
                   placeholder="Company or organization name"
                   {...field}
+                  value={field.value || ""}
                   data-testid="input-client-company"
                 />
               </FormControl>
@@ -181,6 +185,7 @@ export default function ClientForm({ client, onSuccess }: ClientFormProps) {
                   rows={4}
                   placeholder="Add notes about the client, their interests, or important details..."
                   {...field}
+                  value={field.value || ""}
                   data-testid="textarea-client-notes"
                 />
               </FormControl>

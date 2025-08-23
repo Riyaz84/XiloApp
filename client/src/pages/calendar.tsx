@@ -22,8 +22,9 @@ export default function Calendar() {
   const startDate = firstDayOfMonth.toISOString().split('T')[0];
   const endDate = lastDayOfMonth.toISOString().split('T')[0];
 
-  const { data: meetings = [] } = useQuery({
-    queryKey: ["/api/meetings", { startDate, endDate }],
+  const { data: meetings = [] } = useQuery<MeetingWithClient[]>({
+    queryKey: ["/api/meetings", "calendar", startDate, endDate],
+    queryFn: () => fetch(`/api/meetings?startDate=${startDate}&endDate=${endDate}`).then(res => res.json()),
     enabled: isAuthenticated,
     retry: false,
   });
@@ -70,7 +71,7 @@ export default function Calendar() {
 
   const getMeetingsForDate = (date: Date) => {
     const dateString = date.toISOString().split('T')[0];
-    return meetings.filter((meeting: MeetingWithClient) => meeting.date === dateString);
+    return meetings.filter((meeting) => meeting.date === dateString);
   };
 
   const getStatusColor = (status: string) => {
@@ -207,7 +208,7 @@ export default function Calendar() {
                         </div>
                         
                         <div className="space-y-1">
-                          {dayMeetings.slice(0, 3).map((meeting: MeetingWithClient) => (
+                          {dayMeetings.slice(0, 3).map((meeting) => (
                             <div
                               key={meeting.id}
                               className="text-xs p-1 rounded bg-white shadow-sm border-l-2 truncate"
@@ -240,15 +241,15 @@ export default function Calendar() {
                 <CardTitle className="text-lg font-semibold text-secondary-600">Today's Meetings</CardTitle>
               </CardHeader>
               <CardContent className="p-4">
-                {meetings.filter((meeting: MeetingWithClient) => meeting.date === today).length === 0 ? (
+                {meetings.filter((meeting) => meeting.date === today).length === 0 ? (
                   <div className="text-center py-4">
                     <p className="text-secondary-400 text-sm">No meetings today</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     {meetings
-                      .filter((meeting: MeetingWithClient) => meeting.date === today)
-                      .map((meeting: MeetingWithClient) => (
+                      .filter((meeting) => meeting.date === today)
+                      .map((meeting) => (
                       <div key={meeting.id} className="flex items-center space-x-3 p-2 rounded-lg hover:bg-secondary-50">
                         <Avatar className="w-8 h-8">
                           <AvatarFallback className="text-xs">
