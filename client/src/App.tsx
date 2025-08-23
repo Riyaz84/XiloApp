@@ -26,11 +26,9 @@ function Router() {
 
   return (
     <Switch>
+      <Route path="/pricing" component={Pricing} />
       {!isAuthenticated ? (
-        <>
-          <Route path="/" component={Landing} />
-          <Route path="/pricing" component={Pricing} />
-        </>
+        <Route path="/" component={Landing} />
       ) : (
         <div className="min-h-screen flex bg-secondary-50">
           <Sidebar />
@@ -40,7 +38,6 @@ function Router() {
               <Route path="/clients" component={Clients} />
               <Route path="/meetings" component={Meetings} />
               <Route path="/calendar" component={Calendar} />
-              <Route path="/pricing" component={Pricing} />
               <Route component={NotFound} />
             </Switch>
           </main>
