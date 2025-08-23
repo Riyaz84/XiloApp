@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown } from "lucide-react";
+import MeetingForm from "@/components/meeting-form";
 import type { MeetingWithClient, User } from "@shared/schema";
 
 export default function Dashboard() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -214,10 +217,23 @@ export default function Dashboard() {
               <CardHeader className="border-b border-secondary-100">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-lg font-semibold text-secondary-600">Today's Schedule</CardTitle>
-                  <Button className="bg-primary-500 hover:bg-primary-600" data-testid="button-new-meeting">
-                    <Plus className="w-4 h-4 mr-2" />
-                    New Meeting
-                  </Button>
+                  <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                    <DialogTrigger asChild>
+                      <Button className="bg-primary-500 hover:bg-primary-600" data-testid="button-new-meeting">
+                        <Plus className="w-4 h-4 mr-2" />
+                        New Meeting
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl">
+                      <DialogHeader>
+                        <DialogTitle>Schedule New Meeting</DialogTitle>
+                      </DialogHeader>
+                      <MeetingForm
+                        meeting={null}
+                        onSuccess={() => setIsDialogOpen(false)}
+                      />
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </CardHeader>
               <CardContent className="p-6">
