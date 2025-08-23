@@ -33,6 +33,10 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  subscriptionStatus: varchar("subscription_status").default("free"), // 'free', 'active', 'cancelled', 'past_due'
+  subscriptionId: varchar("subscription_id"),
+  customerId: varchar("customer_id"),
+  subscriptionEndDate: timestamp("subscription_end_date"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

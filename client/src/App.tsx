@@ -9,6 +9,7 @@ import Dashboard from "@/pages/dashboard";
 import Clients from "@/pages/clients";
 import Meetings from "@/pages/meetings";
 import Calendar from "@/pages/calendar";
+import Pricing from "@/pages/pricing";
 import NotFound from "@/pages/not-found";
 import Sidebar from "@/components/sidebar";
 
@@ -26,7 +27,10 @@ function Router() {
   return (
     <Switch>
       {!isAuthenticated ? (
-        <Route path="/" component={Landing} />
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/pricing" component={Pricing} />
+        </>
       ) : (
         <div className="min-h-screen flex bg-secondary-50">
           <Sidebar />
@@ -36,6 +40,7 @@ function Router() {
               <Route path="/clients" component={Clients} />
               <Route path="/meetings" component={Meetings} />
               <Route path="/calendar" component={Calendar} />
+              <Route path="/pricing" component={Pricing} />
               <Route component={NotFound} />
             </Switch>
           </main>

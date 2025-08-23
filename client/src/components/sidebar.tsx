@@ -1,7 +1,8 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield } from "lucide-react";
+import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard } from "lucide-react";
+import SubscriptionBadge from "@/components/subscription-badge";
 
 export default function Sidebar() {
   const [location] = useLocation();
@@ -11,6 +12,7 @@ export default function Sidebar() {
     { name: "Calendar", href: "/calendar", icon: Calendar },
     { name: "Clients", href: "/clients", icon: Users },
     { name: "Meetings", href: "/meetings", icon: Clock },
+    { name: "Pricing", href: "/pricing", icon: CreditCard },
     { name: "Analytics", href: "/analytics", icon: BarChart3 },
     { name: "Settings", href: "/settings", icon: Settings },
   ];
@@ -29,9 +31,12 @@ export default function Sidebar() {
           <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
             <Calendar className="text-white w-6 h-6" />
           </div>
-          <div>
+          <div className="flex-1">
             <h1 className="text-xl font-bold text-secondary-600">MeetSync Pro</h1>
-            <p className="text-sm text-secondary-400">Enterprise Edition</p>
+            <div className="flex items-center space-x-2 mt-1">
+              <p className="text-sm text-secondary-400">Enterprise Edition</p>
+              <SubscriptionBadge />
+            </div>
           </div>
         </div>
       </div>

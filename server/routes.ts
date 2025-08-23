@@ -4,6 +4,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertClientSchema, insertMeetingSchema } from "@shared/schema";
+import { hasActiveSubscription, PLANS } from "./subscription";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -176,6 +177,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching analytics:", error);
       res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
+  // Subscription routes
+  app.get("/api/subscription/status", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const hasActive = await hasActiveSubscription(userId);
+      
+      res.json({
+        status: user?.subscriptionStatus || "free",
+        hasActive,
+        plan: PLANS[user?.subscriptionStatus || "free"]
+      });
+    } catch (error) {
+      console.error("Error fetching subscription status:", error);
+      res.status(500).json({ message: "Failed to fetch subscription status" });
+    }
+  });
+
+  // Stripe subscription route (placeholder)
+  app.post("/api/create-subscription", isAuthenticated, async (req: any, res) => {
+    try {
+      // This will be implemented once Stripe keys are provided
+      res.status(501).json({ 
+        message: "Stripe integration not configured. Please add STRIPE_SECRET_KEY and VITE_STRIPE_PUBLIC_KEY environment variables." 
+      });
+    } catch (error) {
+      console.error("Stripe subscription error:", error);
+      res.status(500).json({ message: "Failed to create subscription" });
+    }
+  });
+
+  // PayPal subscription route (placeholder)
+  app.post("/api/paypal/create-subscription", isAuthenticated, async (req: any, res) => {
+    try {
+      // This will be implemented once PayPal keys are provided
+      res.status(501).json({ 
+        message: "PayPal integration not configured. Please add PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET environment variables." 
+      });
+    } catch (error) {
+      console.error("PayPal subscription error:", error);
+      res.status(500).json({ message: "Failed to create PayPal subscription" });
     }
   });
 
