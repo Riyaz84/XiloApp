@@ -64,10 +64,6 @@ export interface IStorage {
   createDocument(document: InsertDocument): Promise<Document>;
   updateDocument(id: string, updates: Partial<InsertDocument>): Promise<Document | undefined>;
   deleteDocument(id: string): Promise<boolean>;
-  
-  // Notification operations
-  getMeetingsNeedingReminders(reminderTime: Date): Promise<MeetingWithClient[]>;
-  markReminderSent(meetingId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -179,8 +175,7 @@ export class DatabaseStorage implements IStorage {
         engagementScore: meetings.engagementScore,
         sentiment: meetings.sentiment,
         recordingUrl: meetings.recordingUrl,
-        reminderSent: meetings.reminderSent,
-        reminderSentAt: meetings.reminderSentAt,
+
         userId: meetings.userId,
         clientId: meetings.clientId,
         createdAt: meetings.createdAt,
@@ -216,8 +211,7 @@ export class DatabaseStorage implements IStorage {
         engagementScore: meetings.engagementScore,
         sentiment: meetings.sentiment,
         recordingUrl: meetings.recordingUrl,
-        reminderSent: meetings.reminderSent,
-        reminderSentAt: meetings.reminderSentAt,
+
         userId: meetings.userId,
         clientId: meetings.clientId,
         createdAt: meetings.createdAt,
@@ -259,8 +253,7 @@ export class DatabaseStorage implements IStorage {
         engagementScore: meetings.engagementScore,
         sentiment: meetings.sentiment,
         recordingUrl: meetings.recordingUrl,
-        reminderSent: meetings.reminderSent,
-        reminderSentAt: meetings.reminderSentAt,
+
         userId: meetings.userId,
         clientId: meetings.clientId,
         createdAt: meetings.createdAt,
@@ -439,83 +432,6 @@ export class DatabaseStorage implements IStorage {
     return result.rowCount !== null && result.rowCount > 0;
   }
 
-  // Notification operations
-  async getMeetingsNeedingReminders(reminderTime: Date): Promise<MeetingWithClient[]> {
-    const now = new Date();
-    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    
-    // Get meetings that:
-    // 1. Are scheduled for today
-    // 2. Haven't had a reminder sent yet
-    // 3. Are starting within 15-20 minutes from now (gives a 5-minute window)
-    // 4. Are confirmed or scheduled status (not cancelled)
-    
-    const reminderTimeStr = `${reminderTime.getHours().toString().padStart(2, '0')}:${reminderTime.getMinutes().toString().padStart(2, '0')}`;
-    const fiveMinutesAfter = new Date(reminderTime.getTime() + 5 * 60 * 1000);
-    const fiveMinutesAfterStr = `${fiveMinutesAfter.getHours().toString().padStart(2, '0')}:${fiveMinutesAfter.getMinutes().toString().padStart(2, '0')}`;
-    
-    const result = await db
-      .select({
-        id: meetings.id,
-        title: meetings.title,
-        description: meetings.description,
-        type: meetings.type,
-        status: meetings.status,
-        date: meetings.date,
-        time: meetings.time,
-        duration: meetings.duration,
-        location: meetings.location,
-        notes: meetings.notes,
-        followUpNotes: meetings.followUpNotes,
-        isVideoCall: meetings.isVideoCall,
-        videoCallRoomId: meetings.videoCallRoomId,
-        transcript: meetings.transcript,
-        aiSummary: meetings.aiSummary,
-        keyPoints: meetings.keyPoints,
-        actionItems: meetings.actionItems,
-        sentiment: meetings.sentiment,
-        speakingTime: meetings.speakingTime,
-        engagementScore: meetings.engagementScore,
-        recordingUrl: meetings.recordingUrl,
-        reminderSent: meetings.reminderSent,
-        reminderSentAt: meetings.reminderSentAt,
-        userId: meetings.userId,
-        clientId: meetings.clientId,
-        createdAt: meetings.createdAt,
-        updatedAt: meetings.updatedAt,
-        client: clients,
-      })
-      .from(meetings)
-      .leftJoin(clients, eq(meetings.clientId, clients.id))
-      .where(
-        and(
-          eq(meetings.date, now.toISOString().split('T')[0]), // Today's date
-          eq(meetings.reminderSent, 0), // Reminder not sent yet
-          gte(meetings.time, reminderTimeStr), // Meeting time >= reminder time
-          lte(meetings.time, fiveMinutesAfterStr), // Meeting time <= reminder time + 5 minutes
-          sql`${meetings.status} IN ('scheduled', 'confirmed')` // Only active meetings
-        )
-      );
-
-    return result.map(row => ({
-      ...row,
-      client: row.client!,
-    }));
-  }
-
-  async markReminderSent(meetingId: string): Promise<boolean> {
-    const result = await db
-      .update(meetings)
-      .set({
-        reminderSent: 1,
-        reminderSentAt: new Date(),
-        updatedAt: new Date(),
-      })
-      .where(eq(meetings.id, meetingId));
-    
-    return result.rowCount !== null && result.rowCount > 0;
-  }
 
   private generateChecklistItems(meetingType: string, context: any) {
     const baseItems = [

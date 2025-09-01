@@ -78,8 +78,6 @@ export const meetings = pgTable("meetings", {
   speakingTime: jsonb("speaking_time"), // Object with speaker time breakdown
   engagementScore: integer("engagement_score"), // 1-100 engagement rating
   recordingUrl: varchar("recording_url"), // URL to meeting recording
-  reminderSent: integer("reminder_sent").default(0), // 0 = false, 1 = true - tracks if 15min reminder was sent
-  reminderSentAt: timestamp("reminder_sent_at"), // When the reminder was sent
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   clientId: varchar("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at").defaultNow(),

@@ -72,9 +72,9 @@ app.use((req, res, next) => {
     log(`serving on port ${port}`);
     log("n8n automation available - start manually via /automation page");
     
-    // Start notification service for meeting reminders
-    const notificationService = getNotificationService(storage);
-    notificationService.start();
-    log("Meeting reminder notification service started");
+    // Notification service temporarily disabled during database migration
+    // const notificationService = getNotificationService(storage);
+    // notificationService.start();
+    // log("Meeting reminder notification service started");
   });
 })();
