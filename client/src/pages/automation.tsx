@@ -200,7 +200,7 @@ export default function AutomationPage() {
                 <Button 
                   variant="outline" 
                   size="sm"
-                  onClick={() => window.open('https://f495ae59-4676-417a-8333-4686d2d178d4-00-1g0yvqj5wrjq7.janeway.replit.dev:5678/', '_blank')}
+                  onClick={() => window.open('https://f495ae59-4676-417a-8333-4686d2d178d4-00-1g0yvqj5wrjq7.janeway.replit.dev/dashboard/n8n', '_blank')}
                 >
                   <Zap className="w-4 h-4 mr-2" />
                   Open n8n Editor
@@ -280,7 +280,7 @@ export default function AutomationPage() {
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  onClick={() => window.open('https://f495ae59-4676-417a-8333-4686d2d178d4-00-1g0yvqj5wrjq7.janeway.replit.dev:5678/', '_blank')}
+                  onClick={() => window.open('https://f495ae59-4676-417a-8333-4686d2d178d4-00-1g0yvqj5wrjq7.janeway.replit.dev/dashboard/n8n', '_blank')}
                   className="w-full"
                 >
                   <Zap className="w-4 h-4 mr-2" />

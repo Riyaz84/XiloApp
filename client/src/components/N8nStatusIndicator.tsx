@@ -94,7 +94,7 @@ export function N8nStatusIndicator() {
                 <Button 
                   variant="outline" 
                   size="sm"
-                  onClick={() => window.open('https://f495ae59-4676-417a-8333-4686d2d178d4-00-1g0yvqj5wrjq7.janeway.replit.dev:5678/', '_blank')}
+                  onClick={() => window.open('https://f495ae59-4676-417a-8333-4686d2d178d4-00-1g0yvqj5wrjq7.janeway.replit.dev/dashboard/n8n', '_blank')}
                 >
                   <Zap className="w-3 h-3 mr-1" />
                   Open
