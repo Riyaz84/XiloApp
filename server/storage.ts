@@ -3,6 +3,7 @@ import {
   clients,
   meetings,
   meetingChecklists,
+  documents,
   type User,
   type UpsertUser,
   type Client,
@@ -12,6 +13,8 @@ import {
   type MeetingWithClient,
   type MeetingChecklist,
   type InsertMeetingChecklist,
+  type Document,
+  type InsertDocument,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, lte, sql } from "drizzle-orm";
@@ -54,6 +57,13 @@ export interface IStorage {
   updateChecklistItem(checklistId: string, itemIndex: number, completed: boolean): Promise<MeetingChecklist>;
   generateMeetingChecklist(meetingId: string, context: { meetingType?: string; clientInfo?: string; duration?: number }): Promise<MeetingChecklist>;
   getChecklistTemplates(): Promise<MeetingChecklist[]>;
+  
+  // Document operations
+  getDocuments(userId: string): Promise<Document[]>;
+  getDocument(id: string): Promise<Document | undefined>;
+  createDocument(document: InsertDocument): Promise<Document>;
+  updateDocument(id: string, updates: Partial<InsertDocument>): Promise<Document | undefined>;
+  deleteDocument(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -388,6 +398,35 @@ export class DatabaseStorage implements IStorage {
       .where(eq(meetingChecklists.isTemplate, 1))
       .orderBy(desc(meetingChecklists.createdAt));
     return templates;
+  }
+
+  // Document operations
+  async getDocuments(userId: string): Promise<Document[]> {
+    return await db.select().from(documents).where(eq(documents.userId, userId)).orderBy(desc(documents.createdAt));
+  }
+
+  async getDocument(id: string): Promise<Document | undefined> {
+    const [document] = await db.select().from(documents).where(eq(documents.id, id));
+    return document;
+  }
+
+  async createDocument(documentData: InsertDocument): Promise<Document> {
+    const [document] = await db.insert(documents).values(documentData).returning();
+    return document;
+  }
+
+  async updateDocument(id: string, updates: Partial<InsertDocument>): Promise<Document | undefined> {
+    const [document] = await db
+      .update(documents)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(documents.id, id))
+      .returning();
+    return document;
+  }
+
+  async deleteDocument(id: string): Promise<boolean> {
+    const result = await db.delete(documents).where(eq(documents.id, id));
+    return result.rowCount !== null && result.rowCount > 0;
   }
 
   private generateChecklistItems(meetingType: string, context: any) {

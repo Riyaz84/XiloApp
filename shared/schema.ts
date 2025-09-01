@@ -166,6 +166,24 @@ export const meetingPlatformEvents = pgTable("meeting_platform_events", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Documents table for file uploads
+export const documents = pgTable("documents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  originalName: varchar("original_name").notNull(),
+  mimeType: varchar("mime_type").notNull(),
+  size: integer("size").notNull(), // File size in bytes
+  url: varchar("url").notNull(), // File storage URL or path
+  type: varchar("type").notNull(), // 'document', 'image', 'pdf', 'other'
+  description: text("description"),
+  tags: jsonb("tags"), // Array of tags for categorization
+  isPublic: integer("is_public").default(0), // 0 = private, 1 = public
+  uploadedBy: varchar("uploaded_by").notNull().references(() => users.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   clients: many(clients),
@@ -176,6 +194,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   checklists: many(meetingChecklists),
   sentimentAnalysis: many(sentimentAnalysis),
   platformEvents: many(meetingPlatformEvents),
+  documents: many(documents),
 }));
 
 export const clientsRelations = relations(clients, ({ one, many }) => ({
@@ -261,6 +280,17 @@ export const meetingPlatformEventsRelations = relations(meetingPlatformEvents, (
   }),
 }));
 
+export const documentsRelations = relations(documents, ({ one }) => ({
+  user: one(users, {
+    fields: [documents.userId],
+    references: [users.id],
+  }),
+  uploadedByUser: one(users, {
+    fields: [documents.uploadedBy],
+    references: [users.id],
+  }),
+}));
+
 // Insert schemas
 export const insertClientSchema = createInsertSchema(clients).omit({
   id: true,
@@ -303,6 +333,12 @@ export const insertMeetingChecklistSchema = createInsertSchema(meetingChecklists
   updatedAt: true,
 });
 
+export const insertDocumentSchema = createInsertSchema(documents).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -324,6 +360,9 @@ export type SearchIndex = typeof searchIndex.$inferSelect;
 
 export type InsertMeetingChecklist = z.infer<typeof insertMeetingChecklistSchema>;
 export type MeetingChecklist = typeof meetingChecklists.$inferSelect;
+
+export type InsertDocument = z.infer<typeof insertDocumentSchema>;
+export type Document = typeof documents.$inferSelect;
 
 // Meeting with client data
 export type MeetingWithClient = Meeting & {

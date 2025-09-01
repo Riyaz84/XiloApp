@@ -15,6 +15,7 @@ import emailRoutes from "./routes/email";
 import checklistRoutes from "./routes/checklist";
 import meetingIntegrationsRoutes from "./routes/meeting-integrations";
 import automationRoutes from "./routes/automation";
+import documentsRoutes from "./routes/documents";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -34,6 +35,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Automation routes
   app.use("/api/automation", automationRoutes);
+  
+  // Document routes
+  app.use("/api/documents", documentsRoutes);
 
   // n8n dashboard route - serve our visual workflow builder
   app.get("/dashboard/n8n*", (req, res) => {

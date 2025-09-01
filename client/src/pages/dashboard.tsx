@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -7,12 +8,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot } from "lucide-react";
+import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, Upload, FileText, Image, File, Download, Trash2 } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
 import { SearchCopilot } from "@/components/search-copilot";
 import { MeetingAnalytics } from "@/components/meeting-analytics";
 import { MeetingRecommendations } from "@/components/meeting-recommendations";
-import type { MeetingWithClient, User } from "@shared/schema";
+import type { MeetingWithClient, User, Document } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
 
@@ -21,6 +22,8 @@ export default function Dashboard() {
   const { toast } = useToast();
   const { t } = useLanguage();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
   // Authentication removed - no redirect needed
 
@@ -62,6 +65,11 @@ export default function Dashboard() {
         return [];
       }
     },
+    retry: false,
+  });
+
+  const { data: documents = [], isLoading: documentsLoading } = useQuery<Document[]>({
+    queryKey: ["/api/documents"],
     retry: false,
   });
 
@@ -112,6 +120,79 @@ export default function Dashboard() {
         variant: "destructive"
       });
     }
+  };
+
+  const handleFileUpload = async (files: FileList) => {
+    if (!files || files.length === 0) return;
+    
+    for (const file of Array.from(files)) {
+      try {
+        setUploadProgress(0);
+        
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('name', file.name);
+        formData.append('description', '');
+        
+        const response = await fetch('/api/documents/upload', {
+          method: 'POST',
+          body: formData,
+        });
+        
+        if (response.ok) {
+          toast({
+            title: "File Uploaded",
+            description: `${file.name} uploaded successfully`,
+          });
+          // Refresh documents list
+          queryClient.invalidateQueries({ queryKey: ["/api/documents"] });
+        } else {
+          throw new Error('Upload failed');
+        }
+      } catch (error) {
+        toast({
+          title: "Upload Failed",
+          description: `Failed to upload ${file.name}`,
+          variant: "destructive"
+        });
+      } finally {
+        setUploadProgress(null);
+      }
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+    const files = e.dataTransfer.files;
+    handleFileUpload(files);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragOver(false);
+  };
+
+  const getFileIcon = (type: string) => {
+    switch (type) {
+      case 'image': return <Image className="w-6 h-6 text-blue-500" />;
+      case 'pdf': return <FileText className="w-6 h-6 text-red-500" />;
+      case 'document': return <File className="w-6 h-6 text-green-500" />;
+      default: return <File className="w-6 h-6 text-gray-500" />;
+    }
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
   const automationWorkflows = [
@@ -491,6 +572,154 @@ export default function Dashboard() {
         <div className="mt-8 mb-8">
           <MeetingAnalytics />
         </div>
+
+        {/* Document Management Section */}
+        <Card className="mt-8 mb-8">
+          <CardHeader className="border-b border-secondary-100">
+            <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center">
+              <FileText className="w-5 h-5 mr-2 text-primary-500" />
+              Document Library
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6">
+            {/* Upload Area */}
+            <div
+              className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+                isDragOver 
+                  ? 'border-primary-500 bg-primary-50' 
+                  : 'border-secondary-300 hover:border-primary-400 hover:bg-gray-50'
+              }`}
+              onDrop={handleDrop}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              data-testid="document-upload-area"
+            >
+              <Upload className={`w-8 h-8 mx-auto mb-4 ${isDragOver ? 'text-primary-500' : 'text-secondary-400'}`} />
+              <h3 className="text-lg font-medium text-secondary-600 mb-2">
+                Upload Documents
+              </h3>
+              <p className="text-secondary-400 mb-4">
+                Drag and drop files here or click to browse
+              </p>
+              <p className="text-xs text-secondary-400 mb-4">
+                Supports: PDF, Word, Excel, PowerPoint, Images (JPG, PNG, GIF, WebP, SVG), Text files
+              </p>
+              <input
+                type="file"
+                multiple
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.gif,.webp,.svg"
+                onChange={(e) => e.target.files && handleFileUpload(e.target.files)}
+                className="hidden"
+                id="document-upload"
+                data-testid="input-document-upload"
+              />
+              <Button
+                variant="outline"
+                onClick={() => document.getElementById('document-upload')?.click()}
+                data-testid="button-browse-documents"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Browse Files
+              </Button>
+              
+              {uploadProgress !== null && (
+                <div className="mt-4">
+                  <div className="bg-secondary-200 rounded-full h-2">
+                    <div 
+                      className="bg-primary-500 h-2 rounded-full transition-all duration-300"
+                      style={{ width: `${uploadProgress}%` }}
+                    ></div>
+                  </div>
+                  <p className="text-sm text-secondary-400 mt-2">Uploading... {uploadProgress}%</p>
+                </div>
+              )}
+            </div>
+
+            {/* Documents Grid */}
+            <div className="mt-8">
+              <h4 className="text-md font-medium text-secondary-600 mb-4">Your Documents ({documents.length})</h4>
+              {documentsLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div key={i} className="border border-secondary-200 rounded-lg p-4 animate-pulse">
+                      <div className="w-8 h-8 bg-secondary-200 rounded mb-3"></div>
+                      <div className="h-4 bg-secondary-200 rounded w-3/4 mb-2"></div>
+                      <div className="h-3 bg-secondary-200 rounded w-1/2"></div>
+                    </div>
+                  ))}
+                </div>
+              ) : documents.length === 0 ? (
+                <div className="text-center py-8 border border-secondary-200 rounded-lg">
+                  <FileText className="w-12 h-12 text-secondary-300 mx-auto mb-4" />
+                  <p className="text-secondary-400">No documents uploaded yet</p>
+                  <p className="text-secondary-300 text-sm">Upload your first document to get started</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {documents.map((document) => (
+                    <Card key={document.id} className="hover:shadow-md transition-shadow">
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between mb-3">
+                          {getFileIcon(document.type)}
+                          <div className="flex space-x-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => window.open(`/api/documents/${document.id}/download`, '_blank')}
+                              data-testid={`button-download-${document.id}`}
+                            >
+                              <Download className="w-3 h-3" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={async () => {
+                                try {
+                                  const response = await fetch(`/api/documents/${document.id}`, {
+                                    method: 'DELETE',
+                                  });
+                                  if (response.ok) {
+                                    toast({
+                                      title: "Document Deleted",
+                                      description: "Document removed successfully",
+                                    });
+                                    queryClient.invalidateQueries({ queryKey: ["/api/documents"] });
+                                  }
+                                } catch (error) {
+                                  toast({
+                                    title: "Delete Failed",
+                                    description: "Failed to delete document",
+                                    variant: "destructive"
+                                  });
+                                }
+                              }}
+                              data-testid={`button-delete-${document.id}`}
+                            >
+                              <Trash2 className="w-3 h-3 text-red-500" />
+                            </Button>
+                          </div>
+                        </div>
+                        <h5 className="font-medium text-secondary-600 text-sm mb-2 truncate">
+                          {document.name}
+                        </h5>
+                        <div className="text-xs text-secondary-400 space-y-1">
+                          <p>{formatFileSize(document.size)}</p>
+                          <p className="capitalize">{document.type}</p>
+                          <p>{document.createdAt ? new Date(document.createdAt).toLocaleDateString() : 'Unknown date'}</p>
+                        </div>
+                        {document.description && (
+                          <p className="text-xs text-secondary-500 mt-2 line-clamp-2">
+                            {document.description}
+                          </p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Recent Meetings Table */}
         <Card className="mt-8">
