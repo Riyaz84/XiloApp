@@ -5,7 +5,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Upload, FileText, Image, File, Download, Trash2, Eye, X, Plus } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Upload, FileText, Image, File, Download, Trash2, Eye, X, Plus, Brain, MessageSquare, FileSearch, Presentation, Loader2 } from "lucide-react";
 import type { Document } from "@shared/schema";
 
 export default function DocumentsPage() {
@@ -13,6 +15,8 @@ export default function DocumentsPage() {
   const [isDragOver, setIsDragOver] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [previewImage, setPreviewImage] = useState<{ url: string; name: string } | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<{ document: any; analysis: string; action: string; fallback?: boolean } | null>(null);
+  const [analyzingDoc, setAnalyzingDoc] = useState<string | null>(null);
 
   const { data: documents = [], isLoading: documentsLoading } = useQuery<Document[]>({
     queryKey: ["/api/documents"],
@@ -117,6 +121,38 @@ export default function DocumentsPage() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
+  const analyzeDocument = async (documentId: string, action: string) => {
+    setAnalyzingDoc(documentId);
+    try {
+      const response = await fetch('/api/chatbot/analyze-document', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ documentId, action }),
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        setAnalysisResult(result);
+        toast({
+          title: "Document Analysis Complete",
+          description: `${result.action === 'summarize' ? 'Summary' : 'Analysis'} generated successfully`,
+        });
+      } else {
+        throw new Error('Analysis failed');
+      }
+    } catch (error) {
+      toast({
+        title: "Analysis Failed",
+        description: "Unable to analyze document. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setAnalyzingDoc(null);
+    }
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-6">
       <div className="mb-6">
@@ -217,7 +253,7 @@ export default function DocumentsPage() {
                             {getDocumentTypeBadge(document.type, document.mimeType)}
                           </Badge>
                         </div>
-                        <div className="flex space-x-1">
+                        <div className="flex space-x-1 flex-wrap">
                           {document.type === 'image' && (
                             <Button
                               variant="ghost"
@@ -268,6 +304,8 @@ export default function DocumentsPage() {
                           </Button>
                         </div>
                       </div>
+                      
+                      {/* Document Info */}
                       <h5 className="font-medium text-secondary-600 text-sm mb-2 truncate">
                         {document.name}
                       </h5>
@@ -281,6 +319,50 @@ export default function DocumentsPage() {
                           {document.description}
                         </p>
                       )}
+                      
+                      {/* AI Analysis Section */}
+                      <div className="mt-3 pt-3 border-t border-secondary-200">
+                        <p className="text-xs text-secondary-500 mb-2">AI Analysis</p>
+                        <div className="flex space-x-1 flex-wrap gap-1">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => analyzeDocument(document.id, 'summarize')}
+                            disabled={analyzingDoc === document.id}
+                            className="text-xs px-2 py-1 h-auto"
+                            data-testid={`button-analyze-summarize-${document.id}`}
+                          >
+                            {analyzingDoc === document.id ? (
+                              <Loader2 className="w-3 h-3 animate-spin mr-1" />
+                            ) : (
+                              <Brain className="w-3 h-3 mr-1" />
+                            )}
+                            Summarize
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => analyzeDocument(document.id, 'extract-key-points')}
+                            disabled={analyzingDoc === document.id}
+                            className="text-xs px-2 py-1 h-auto"
+                            data-testid={`button-analyze-extract-${document.id}`}
+                          >
+                            <FileSearch className="w-3 h-3 mr-1" />
+                            Key Points
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => analyzeDocument(document.id, 'meeting-prep')}
+                            disabled={analyzingDoc === document.id}
+                            className="text-xs px-2 py-1 h-auto"
+                            data-testid={`button-analyze-meeting-${document.id}`}
+                          >
+                            <Presentation className="w-3 h-3 mr-1" />
+                            Meeting Prep
+                          </Button>
+                        </div>
+                      </div>
                     </CardContent>
                   </Card>
                 ))}
@@ -312,6 +394,82 @@ export default function DocumentsPage() {
             </div>
           </div>
         </div>
+      )}
+      
+      {/* Document Analysis Results Modal */}
+      {analysisResult && (
+        <Dialog open={!!analysisResult} onOpenChange={() => setAnalysisResult(null)}>
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Brain className="w-5 h-5 text-purple-500" />
+                Document Analysis: {analysisResult.document.name}
+              </DialogTitle>
+            </DialogHeader>
+            
+            <div className="flex-1 overflow-y-auto">
+              <div className="space-y-4">
+                <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
+                  <div className="flex items-center gap-2">
+                    {getFileIcon(analysisResult.document.type)}
+                    <span className="font-medium">{analysisResult.document.name}</span>
+                  </div>
+                  <Badge variant="secondary">
+                    {analysisResult.action === 'summarize' ? 'Summary' : 
+                     analysisResult.action === 'extract-key-points' ? 'Key Points' : 'Meeting Preparation'}
+                  </Badge>
+                </div>
+                
+                <div className="prose max-w-none">
+                  <div className="whitespace-pre-wrap text-sm leading-relaxed text-secondary-700">
+                    {analysisResult.analysis}
+                  </div>
+                </div>
+                
+                {analysisResult.fallback && (
+                  <div className="mt-4 p-3 bg-yellow-50 border-l-4 border-yellow-400 text-sm text-yellow-700">
+                    <strong>Note:</strong> This analysis was generated using fallback logic. For more detailed analysis, ensure the AI assistant is properly configured.
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            <div className="flex justify-between items-center pt-4 border-t">
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => analyzeDocument(analysisResult.document.id, 'summarize')}
+                  disabled={analyzingDoc === analysisResult.document.id}
+                >
+                  <Brain className="w-4 h-4 mr-2" />
+                  Summarize
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => analyzeDocument(analysisResult.document.id, 'extract-key-points')}
+                  disabled={analyzingDoc === analysisResult.document.id}
+                >
+                  <FileSearch className="w-4 h-4 mr-2" />
+                  Key Points
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => analyzeDocument(analysisResult.document.id, 'meeting-prep')}
+                  disabled={analyzingDoc === analysisResult.document.id}
+                >
+                  <Presentation className="w-4 h-4 mr-2" />
+                  Meeting Prep
+                </Button>
+              </div>
+              <Button onClick={() => setAnalysisResult(null)}>
+                Close
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );

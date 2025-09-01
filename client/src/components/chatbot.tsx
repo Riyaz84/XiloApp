@@ -8,6 +8,7 @@ import { MessageCircle, Send, Bot, User, Loader2 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n";
+import { useLocation } from "wouter";
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -16,6 +17,7 @@ interface ChatMessage {
 
 export function ChatbotWidget() {
   const { t } = useLanguage();
+  const [location] = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -39,6 +41,20 @@ export function ChatbotWidget() {
     scrollToBottom();
   }, [messages]);
 
+  // Get current page context from route
+  const getCurrentContext = () => {
+    const path = location.toLowerCase();
+    if (path.includes('/dashboard')) return { section: 'dashboard' };
+    if (path.includes('/meetings')) return { section: 'meetings' };
+    if (path.includes('/clients')) return { section: 'clients' };
+    if (path.includes('/calendar')) return { section: 'calendar' };
+    if (path.includes('/timer')) return { section: 'timer' };
+    if (path.includes('/documents')) return { section: 'documents' };
+    if (path.includes('/automation')) return { section: 'automation' };
+    if (path.includes('/settings')) return { section: 'settings' };
+    return { section: 'general' };
+  };
+
   const sendMessage = async () => {
     if (!input.trim() || isLoading) return;
 
@@ -53,7 +69,8 @@ export function ChatbotWidget() {
     try {
       const response = await apiRequest("POST", "/api/chatbot/chat", {
         message: userMessage,
-        history: messages
+        history: messages,
+        context: getCurrentContext()
       });
 
       const data = await response.json();
