@@ -299,7 +299,6 @@ export const insertSearchIndexSchema = createInsertSchema(searchIndex).omit({
 
 export const insertMeetingChecklistSchema = createInsertSchema(meetingChecklists).omit({
   id: true,
-  userId: true,
   createdAt: true,
   updatedAt: true,
 });

@@ -327,10 +327,7 @@ export class DatabaseStorage implements IStorage {
   async createMeetingChecklist(checklistData: InsertMeetingChecklist): Promise<MeetingChecklist> {
     const [checklist] = await db
       .insert(meetingChecklists)
-      .values({
-        ...checklistData,
-        userId: checklistData.userId || 'default-user'
-      })
+      .values(checklistData)
       .returning();
     return checklist;
   }
