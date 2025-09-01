@@ -4,12 +4,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Zap, Play, Pause, Settings2, Mail, Bot, Calendar, Users, Activity, Clock, CheckCircle, AlertCircle, TrendingUp, Package, Bell } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
+import { N8nStatusIndicator } from "@/components/N8nStatusIndicator";
 
 export default function AutomationPage() {
   const { t } = useLanguage();
@@ -24,6 +25,8 @@ export default function AutomationPage() {
     pausedWorkflows: number;
     lastExecution: string;
     health: string;
+    n8nRunning: boolean;
+    n8nUrl: string;
   }>({
     queryKey: ["/api/automation/status"],
     retry: false,
@@ -166,6 +169,64 @@ export default function AutomationPage() {
         </div>
       </div>
 
+      {/* n8n Status Banner */}
+      {automationStatus && (
+        <div className={`p-4 rounded-lg mb-6 border ${
+          automationStatus.n8nRunning 
+            ? 'bg-green-50 border-green-200' 
+            : 'bg-orange-50 border-orange-200'
+        }`}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className={`w-3 h-3 rounded-full ${
+                automationStatus.n8nRunning ? 'bg-green-500' : 'bg-orange-500'
+              }`}></div>
+              <div>
+                <p className="font-medium text-secondary-700">
+                  Local n8n Server: {automationStatus.n8nRunning ? 'Running' : 'Starting up...'}
+                </p>
+                <p className="text-sm text-secondary-500">
+                  {automationStatus.n8nRunning 
+                    ? 'Ready to create and execute automation workflows locally'
+                    : 'Please wait while the automation server initializes'
+                  }
+                </p>
+              </div>
+            </div>
+            <div className="flex space-x-2">
+              {automationStatus.n8nRunning ? (
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => window.open('http://localhost:5678', '_blank')}
+                >
+                  <Zap className="w-4 h-4 mr-2" />
+                  Open n8n Editor
+                </Button>
+              ) : (
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => {
+                    fetch('/api/automation/n8n/control', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ action: 'start' })
+                    }).then(() => {
+                      toast({ title: "Starting n8n", description: "Local automation server is starting..." });
+                      queryClient.invalidateQueries({ queryKey: ["/api/automation/status"] });
+                    });
+                  }}
+                >
+                  <Play className="w-4 h-4 mr-2" />
+                  Start n8n
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <Card>
@@ -200,11 +261,31 @@ export default function AutomationPage() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-secondary-400 text-sm font-medium">{t('automation.successRate')}</p>
-                <p className="text-3xl font-bold text-secondary-600 mt-2">94%</p>
+                <p className="text-secondary-400 text-sm font-medium">Local n8n Status</p>
+                <p className="text-xl font-bold mt-2 flex items-center">
+                  {statusLoading ? '...' : (
+                    <>
+                      <span className={`w-3 h-3 rounded-full mr-2 ${automationStatus?.n8nRunning ? 'bg-green-500' : 'bg-red-500'}`}></span>
+                      {automationStatus?.n8nRunning ? 'Running' : 'Offline'}
+                    </>
+                  )}
+                </p>
               </div>
-              <CheckCircle className="w-8 h-8 text-green-500" />
+              <Activity className={`w-8 h-8 ${automationStatus?.n8nRunning ? 'text-green-500' : 'text-red-500'}`} />
             </div>
+            {automationStatus?.n8nRunning && (
+              <div className="mt-4">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => window.open('http://localhost:5678', '_blank')}
+                  className="w-full"
+                >
+                  <Zap className="w-4 h-4 mr-2" />
+                  Open n8n Editor
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -411,6 +492,9 @@ export default function AutomationPage() {
         </TabsContent>
       </Tabs>
 
+      {/* n8n Local Server Status */}
+      <N8nStatusIndicator />
+
       {/* n8n Information Panel */}
       <Card className="mt-8">
         <CardContent className="p-6">
@@ -445,6 +529,9 @@ export default function AutomationPage() {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t('automation.newWorkflow')}</DialogTitle>
+            <DialogDescription>
+              {t('automation.newWorkflowDescription')}
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-6 p-4">
             <div className="text-center">
@@ -461,8 +548,12 @@ export default function AutomationPage() {
                 variant="outline" 
                 className="h-20 flex flex-col space-y-2"
                 onClick={() => {
-                  toast({ title: "Opening n8n Editor", description: "Redirecting to workflow builder..." });
-                  window.open('https://app.n8n.cloud/', '_blank');
+                  if (automationStatus?.n8nRunning) {
+                    window.open('http://localhost:5678', '_blank');
+                    toast({ title: "Opening Local n8n Editor", description: "Opening your local workflow builder..." });
+                  } else {
+                    toast({ title: "n8n Not Running", description: "Local n8n server is starting up...", variant: "destructive" });
+                  }
                   setIsNewWorkflowOpen(false);
                 }}
               >

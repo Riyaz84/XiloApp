@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { n8nManager } from "../n8n-server";
 
 const router = Router();
 
@@ -51,18 +52,23 @@ router.post("/trigger", async (req, res) => {
       return res.status(400).json({ error: "Workflow is disabled" });
     }
     
-    // In a real implementation, this would trigger the n8n workflow
-    // For now, we'll simulate the trigger with a delay
-    setTimeout(() => {
+    // Execute workflow using local n8n instance
+    try {
+      const result = await n8nManager.executeWorkflow(workflowId, data);
       console.log(`Triggered n8n workflow: ${workflow.n8nTemplate} with data:`, data);
-    }, 100);
-    
-    res.json({ 
-      success: true, 
-      workflowId,
-      templateName: workflow.n8nTemplate,
-      message: "Workflow triggered successfully"
-    });
+      
+      res.json({ 
+        success: true, 
+        workflowId,
+        templateName: workflow.n8nTemplate,
+        executionId: result.executionId,
+        message: "Workflow triggered successfully"
+      });
+    } catch (n8nError) {
+      console.error("n8n execution error:", n8nError);
+      const errorMessage = n8nError instanceof Error ? n8nError.message : "Unknown error";
+      res.status(500).json({ error: "Failed to execute workflow", details: errorMessage });
+    }
     
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -76,13 +82,16 @@ router.post("/trigger", async (req, res) => {
 // Get automation status and metrics
 router.get("/status", async (req, res) => {
   try {
-    // In a real implementation, this would fetch data from n8n API
+    const n8nStatus = await n8nManager.getStatus();
+    
     const status = {
       totalExecutions: 43,
-      activeWorkflows: 3,
-      pausedWorkflows: 1,
+      activeWorkflows: Object.values(availableWorkflows).filter(w => w.enabled).length,
+      pausedWorkflows: Object.values(availableWorkflows).filter(w => !w.enabled).length,
       lastExecution: new Date().toISOString(),
-      health: "healthy"
+      health: n8nStatus.running ? "healthy" : "n8n offline",
+      n8nRunning: n8nStatus.running,
+      n8nUrl: n8nStatus.url
     };
     
     res.json(status);
@@ -124,6 +133,37 @@ router.get("/executions/:workflowId", async (req, res) => {
   } catch (error) {
     console.error("Automation executions error:", error);
     res.status(500).json({ error: "Failed to fetch executions" });
+  }
+});
+
+// Get n8n server status
+router.get("/n8n/status", async (req, res) => {
+  try {
+    const status = await n8nManager.getStatus();
+    res.json(status);
+  } catch (error) {
+    console.error("n8n status error:", error);
+    res.status(500).json({ error: "Failed to get n8n status" });
+  }
+});
+
+// Start/stop n8n server
+router.post("/n8n/control", async (req, res) => {
+  try {
+    const { action } = req.body;
+    
+    if (action === "start") {
+      const started = await n8nManager.startN8n();
+      res.json({ success: started, action: "start" });
+    } else if (action === "stop") {
+      await n8nManager.stopN8n();
+      res.json({ success: true, action: "stop" });
+    } else {
+      res.status(400).json({ error: "Invalid action. Use 'start' or 'stop'" });
+    }
+  } catch (error) {
+    console.error("n8n control error:", error);
+    res.status(500).json({ error: "Failed to control n8n server" });
   }
 });
 

@@ -64,6 +64,7 @@
     "memoizee": "^0.4.17",
     "memorystore": "^1.6.7",
     "microsoft-graph": "^3.11.20",
+    "n8n": "^1.108.2",
     "nanoid": "^5.1.5",
     "natural": "^8.1.0",
     "next-themes": "^0.4.6",
