@@ -14,6 +14,7 @@ import { MeetingAnalytics } from "@/components/meeting-analytics";
 import { MeetingRecommendations } from "@/components/meeting-recommendations";
 import type { MeetingWithClient, User } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 export default function Dashboard() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -95,9 +96,9 @@ export default function Dashboard() {
         <div className="px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold text-secondary-600">Dashboard</h2>
+              <h2 className="text-2xl font-bold text-secondary-600">{t('dashboard.title')}</h2>
               <p className="text-secondary-400 text-sm">
-                Welcome back, {user?.firstName || 'User'}! Here's what's happening today.
+                {t('dashboard.welcomeBack')}, {user?.firstName || 'User'}! Here's what's happening today.
               </p>
             </div>
             
@@ -106,12 +107,15 @@ export default function Dashboard() {
               <div className="relative">
                 <input 
                   type="text" 
-                  placeholder="Search meetings, clients..." 
+                  placeholder={t('search.placeholder')} 
                   className="w-80 pl-10 pr-4 py-2 border border-secondary-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   data-testid="input-search"
                 />
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary-400 w-4 h-4" />
               </div>
+              
+              {/* Language Switcher */}
+              <LanguageSwitcher variant="dashboard" />
               
               {/* Notifications */}
               <button className="relative p-2 text-secondary-400 hover:text-secondary-600 transition-colors" data-testid="button-notifications">
@@ -143,13 +147,13 @@ export default function Dashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-secondary-400 text-sm font-medium">Today's Meetings</p>
+                  <p className="text-secondary-400 text-sm font-medium">{t('dashboard.todaysMeetings')}</p>
                   <p className="text-3xl font-bold text-secondary-600 mt-2">
                     {statsLoading ? '...' : (stats?.todayCount || 0)}
                   </p>
                   <p className="text-sm text-green-600 mt-1">
                     <TrendingUp className="w-3 h-3 inline mr-1" />
-                    Active today
+                    {t('dashboard.activeToday')}
                   </p>
                 </div>
                 <div className="w-12 h-12 bg-primary-50 rounded-lg flex items-center justify-center">
@@ -163,13 +167,13 @@ export default function Dashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-secondary-400 text-sm font-medium">Active Clients</p>
+                  <p className="text-secondary-400 text-sm font-medium">{t('dashboard.activeClients')}</p>
                   <p className="text-3xl font-bold text-secondary-600 mt-2">
                     {statsLoading ? '...' : (stats?.totalClients || 0)}
                   </p>
                   <p className="text-sm text-green-600 mt-1">
                     <TrendingUp className="w-3 h-3 inline mr-1" />
-                    Growing network
+                    {t('dashboard.growingNetwork')}
                   </p>
                 </div>
                 <div className="w-12 h-12 bg-accent-50 rounded-lg flex items-center justify-center">
@@ -183,11 +187,11 @@ export default function Dashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-secondary-400 text-sm font-medium">This Week</p>
+                  <p className="text-secondary-400 text-sm font-medium">{t('dashboard.thisWeek')}</p>
                   <p className="text-3xl font-bold text-secondary-600 mt-2">
                     {statsLoading ? '...' : (stats?.weekCount || 0)}
                   </p>
-                  <p className="text-sm text-secondary-400 mt-1">meetings scheduled</p>
+                  <p className="text-sm text-secondary-400 mt-1">{t('dashboard.meetingsScheduled')}</p>
                 </div>
                 <div className="w-12 h-12 bg-green-50 rounded-lg flex items-center justify-center">
                   <TrendingUp className="text-green-500 w-6 h-6" />
@@ -200,13 +204,13 @@ export default function Dashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-secondary-400 text-sm font-medium">Completed</p>
+                  <p className="text-secondary-400 text-sm font-medium">{t('dashboard.completed')}</p>
                   <p className="text-3xl font-bold text-secondary-600 mt-2">
                     {statsLoading ? '...' : (stats?.completedMeetings || 0)}
                   </p>
                   <p className="text-sm text-green-600 mt-1">
                     <TrendingUp className="w-3 h-3 inline mr-1" />
-                    Total completed
+                    {t('dashboard.totalCompleted')}
                   </p>
                 </div>
                 <div className="w-12 h-12 bg-yellow-50 rounded-lg flex items-center justify-center">
@@ -229,17 +233,17 @@ export default function Dashboard() {
             <Card>
               <CardHeader className="border-b border-secondary-100">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg font-semibold text-secondary-600">Today's Schedule</CardTitle>
+                  <CardTitle className="text-lg font-semibold text-secondary-600">{t('dashboard.todaysSchedule')}</CardTitle>
                   <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                     <DialogTrigger asChild>
                       <Button className="bg-primary-500 hover:bg-primary-600" data-testid="button-new-meeting">
                         <Plus className="w-4 h-4 mr-2" />
-                        New Meeting
+                        {t('meetings.new')}
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-2xl">
                       <DialogHeader>
-                        <DialogTitle>Schedule New Meeting</DialogTitle>
+                        <DialogTitle>{t('meetings.scheduleNew')}</DialogTitle>
                       </DialogHeader>
                       <MeetingForm
                         meeting={null}
@@ -265,7 +269,7 @@ export default function Dashboard() {
                 ) : todayMeetings.length === 0 ? (
                   <div className="text-center py-8">
                     <Calendar className="w-12 h-12 text-secondary-300 mx-auto mb-4" />
-                    <p className="text-secondary-400">No meetings scheduled for today</p>
+                    <p className="text-secondary-400">{t('dashboard.noMeetingsToday')}</p>
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -301,25 +305,25 @@ export default function Dashboard() {
             {/* Quick Actions */}
             <Card>
               <CardHeader className="border-b border-secondary-100">
-                <CardTitle className="text-lg font-semibold text-secondary-600">Quick Actions</CardTitle>
+                <CardTitle className="text-lg font-semibold text-secondary-600">{t('dashboard.quickActions')}</CardTitle>
               </CardHeader>
               <CardContent className="p-6">
                 <div className="grid grid-cols-2 gap-3">
                   <button className="p-4 text-center border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors group" data-testid="button-schedule">
                     <Calendar className="text-primary-500 w-6 h-6 mb-2 mx-auto group-hover:text-primary-600" />
-                    <p className="text-sm font-medium text-secondary-600">Schedule</p>
+                    <p className="text-sm font-medium text-secondary-600">{t('dashboard.schedule')}</p>
                   </button>
                   <button className="p-4 text-center border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors group" data-testid="button-add-client">
                     <Users className="text-accent-500 w-6 h-6 mb-2 mx-auto group-hover:text-accent-600" />
-                    <p className="text-sm font-medium text-secondary-600">Add Client</p>
+                    <p className="text-sm font-medium text-secondary-600">{t('dashboard.addClient')}</p>
                   </button>
                   <button className="p-4 text-center border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors group" data-testid="button-notes">
                     <Clock className="text-green-500 w-6 h-6 mb-2 mx-auto group-hover:text-green-600" />
-                    <p className="text-sm font-medium text-secondary-600">Notes</p>
+                    <p className="text-sm font-medium text-secondary-600">{t('dashboard.notes')}</p>
                   </button>
                   <button className="p-4 text-center border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors group" data-testid="button-send-email">
                     <TrendingUp className="text-yellow-500 w-6 h-6 mb-2 mx-auto group-hover:text-yellow-600" />
-                    <p className="text-sm font-medium text-secondary-600">Analytics</p>
+                    <p className="text-sm font-medium text-secondary-600">{t('dashboard.analytics')}</p>
                   </button>
                 </div>
               </CardContent>
@@ -339,7 +343,7 @@ export default function Dashboard() {
         <Card className="mt-8">
           <CardHeader className="border-b border-secondary-100">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-lg font-semibold text-secondary-600">Recent Meetings</CardTitle>
+              <CardTitle className="text-lg font-semibold text-secondary-600">{t('dashboard.recentMeetings')}</CardTitle>
               <div className="flex space-x-3">
                 <button className="text-secondary-400 hover:text-secondary-600 transition-colors" data-testid="button-filter">
                   <Clock className="w-4 h-4" />
@@ -355,9 +359,9 @@ export default function Dashboard() {
             <table className="w-full">
               <thead className="bg-secondary-50">
                 <tr>
-                  <th className="text-left p-4 text-sm font-medium text-secondary-500">Client</th>
-                  <th className="text-left p-4 text-sm font-medium text-secondary-500">Meeting Type</th>
-                  <th className="text-left p-4 text-sm font-medium text-secondary-500">Date & Time</th>
+                  <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.client')}</th>
+                  <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.meetingType')}</th>
+                  <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.dateTime')}</th>
                   <th className="text-left p-4 text-sm font-medium text-secondary-500">Status</th>
                   <th className="text-left p-4 text-sm font-medium text-secondary-500">Duration</th>
                   <th className="text-left p-4 text-sm font-medium text-secondary-500">Actions</th>
