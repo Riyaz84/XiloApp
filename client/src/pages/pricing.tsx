@@ -63,15 +63,8 @@ export default function Pricing() {
   ];
 
   const handleUpgrade = () => {
-    if (!isAuthenticated) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in to upgrade your plan.",
-        variant: "destructive"
-      });
-      return;
-    }
-    setIsPaymentDialogOpen(true);
+    // Redirect to SSO login page for secure payment processing
+    window.location.href = '/login?upgrade=pro';
   };
 
   const processStripePayment = async () => {
