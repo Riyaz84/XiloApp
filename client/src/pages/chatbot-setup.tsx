@@ -2,18 +2,25 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Terminal, Download, Play } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 export default function ChatbotSetup() {
+  const { t } = useLanguage();
+  
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white p-6">
+      <div className="absolute top-4 right-4">
+        <LanguageSwitcher />
+      </div>
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-12">
-          <Badge className="mb-4 bg-purple-600">AI Assistant Setup</Badge>
+          <Badge className="mb-4 bg-purple-600">{t('chatbotSetup.aiAssistantSetup')}</Badge>
           <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
-            MeetSync AI Assistant
+            {t('chatbotSetup.title')}
           </h1>
           <p className="text-xl text-slate-300 max-w-2xl mx-auto">
-            Set up your local LLaMA chatbot for personalized meeting assistance
+            {t('chatbotSetup.subtitle')}
           </p>
         </div>
 
@@ -22,10 +29,10 @@ export default function ChatbotSetup() {
             <CardHeader>
               <CardTitle className="text-white flex items-center gap-2">
                 <Download className="w-5 h-5 text-blue-400" />
-                Step 1: Install Ollama
+                {t('chatbotSetup.step1')}
               </CardTitle>
               <CardDescription className="text-gray-300">
-                Download and install Ollama on your local machine
+                {t('chatbotSetup.step1Desc')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -42,10 +49,10 @@ export default function ChatbotSetup() {
             <CardHeader>
               <CardTitle className="text-white flex items-center gap-2">
                 <Terminal className="w-5 h-5 text-green-400" />
-                Step 2: Download LLaMA Model
+                {t('chatbotSetup.step2')}
               </CardTitle>
               <CardDescription className="text-gray-300">
-                Pull the LLaMA 3.2 model for optimal performance
+                {t('chatbotSetup.step2Desc')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -62,10 +69,10 @@ export default function ChatbotSetup() {
             <CardHeader>
               <CardTitle className="text-white flex items-center gap-2">
                 <Play className="w-5 h-5 text-purple-400" />
-                Step 3: Start Ollama Server
+                {t('chatbotSetup.step3')}
               </CardTitle>
               <CardDescription className="text-gray-300">
-                Run Ollama in the background to enable chat functionality
+                {t('chatbotSetup.step3Desc')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -82,22 +89,22 @@ export default function ChatbotSetup() {
             <CardHeader>
               <CardTitle className="text-white flex items-center gap-2">
                 <CheckCircle className="w-5 h-5 text-green-400" />
-                You're All Set!
+                {t('chatbotSetup.allSet')}
               </CardTitle>
               <CardDescription className="text-gray-300">
-                Once Ollama is running, the AI assistant will be available
+                {t('chatbotSetup.allSetDesc')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="bg-green-900/20 border border-green-500/30 rounded-lg p-4">
                 <p className="text-green-300">
-                  ✓ Look for the purple chat button in the bottom-right corner of any dashboard page
+                  {t('chatbotSetup.benefit1')}
                 </p>
                 <p className="text-green-300">
-                  ✓ The AI assistant can help with scheduling, client management, and app features
+                  {t('chatbotSetup.benefit2')}
                 </p>
                 <p className="text-green-300">
-                  ✓ All conversations are private and processed locally on your machine
+                  {t('chatbotSetup.benefit3')}
                 </p>
               </div>
               
@@ -107,7 +114,7 @@ export default function ChatbotSetup() {
                   className="bg-purple-600 hover:bg-purple-700"
                   data-testid="button-go-dashboard"
                 >
-                  Go to Dashboard
+                  {t('chatbotSetup.goToDashboard')}
                 </Button>
                 <Button 
                   variant="outline"
@@ -115,7 +122,7 @@ export default function ChatbotSetup() {
                   className="border-gray-600 text-gray-300 hover:bg-gray-800"
                   data-testid="button-ollama-docs"
                 >
-                  Ollama Documentation
+                  {t('chatbotSetup.ollamaDocs')}
                 </Button>
               </div>
             </CardContent>

@@ -10,10 +10,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
 import type { MeetingWithClient, User } from "@shared/schema";
+import { useLanguage } from "@/lib/i18n";
 
 export default function Dashboard() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   // Authentication removed - no redirect needed

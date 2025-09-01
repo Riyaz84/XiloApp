@@ -11,10 +11,12 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Search, Mail, Phone, Building, User, Edit, Trash2 } from "lucide-react";
 import ClientForm from "@/components/client-form";
 import type { Client } from "@shared/schema";
+import { useLanguage } from "@/lib/i18n";
 
 export default function Clients() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);

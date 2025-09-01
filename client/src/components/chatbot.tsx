@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { MessageCircle, Send, Bot, User, Loader2 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/lib/i18n";
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -14,17 +15,21 @@ interface ChatMessage {
 }
 
 export function ChatbotWidget() {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: 'assistant',
-      content: 'Hello! I\'m here to help you with MeetSync Pro. Ask me about scheduling meetings, managing clients, or any features you need help with!'
-    }
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+  
+  // Initialize with welcome message when component mounts
+  useEffect(() => {
+    setMessages([{
+      role: 'assistant',
+      content: t('chat.welcome')
+    }]);
+  }, [t]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -61,15 +66,15 @@ export function ChatbotWidget() {
     } catch (error: any) {
       console.error("Chat error:", error);
       toast({
-        title: "Chat Error",
-        description: "Failed to send message. Please try again.",
+        title: t('chat.error'),
+        description: t('chat.errorMessage'),
         variant: "destructive",
       });
       
       // Add error message to chat
       setMessages([...newMessages, {
         role: 'assistant',
-        content: "I'm sorry, I'm having trouble connecting right now. Please try again in a moment."
+        content: t('chat.connectionError')
       }]);
     } finally {
       setIsLoading(false);
@@ -100,7 +105,7 @@ export function ChatbotWidget() {
           <DialogHeader>
             <DialogTitle className="text-white flex items-center gap-2">
               <Bot className="h-5 w-5 text-purple-400" />
-              MeetSync Assistant
+              {t('chat.title')}
             </DialogTitle>
           </DialogHeader>
           
@@ -156,7 +161,7 @@ export function ChatbotWidget() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  placeholder="Ask me anything about MeetSync Pro..."
+                  placeholder={t('chat.placeholder')}
                   disabled={isLoading}
                   className="flex-1 bg-gray-700 border-gray-600 text-white placeholder-gray-400"
                   data-testid="input-chat-message"

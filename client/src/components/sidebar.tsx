@@ -3,17 +3,20 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard } from "lucide-react";
 import SubscriptionBadge from "@/components/subscription-badge";
+import { useLanguage } from "@/lib/i18n";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 export default function Sidebar() {
   const [location] = useLocation();
+  const { t } = useLanguage();
 
   const navigation = [
-    { name: "Dashboard", href: "/", icon: Home },
+    { name: t('nav.dashboard'), href: "/", icon: Home },
     { name: "Calendar", href: "/calendar", icon: Calendar },
-    { name: "Clients", href: "/clients", icon: Users },
-    { name: "Meetings", href: "/meetings", icon: Clock },
-    { name: "Pricing", href: "/pricing", icon: CreditCard },
-    { name: "Analytics", href: "/analytics", icon: BarChart3 },
+    { name: t('clients.title'), href: "/clients", icon: Users },
+    { name: t('meetings.title'), href: "/meetings", icon: Clock },
+    { name: t('nav.pricing'), href: "/pricing", icon: CreditCard },
+    { name: t('dashboard.analytics'), href: "/analytics", icon: BarChart3 },
     { name: "Settings", href: "/settings", icon: Settings },
   ];
 
@@ -34,7 +37,7 @@ export default function Sidebar() {
           <div className="flex-1">
             <h1 className="text-xl font-bold text-secondary-600">MeetSync Pro</h1>
             <div className="flex items-center space-x-2 mt-1">
-              <p className="text-sm text-secondary-400">Enterprise Edition</p>
+              <p className="text-sm text-secondary-400">{t('landing.enterpriseEdition')}</p>
               <SubscriptionBadge />
             </div>
           </div>
@@ -68,7 +71,7 @@ export default function Sidebar() {
           <div className="bg-accent-50 p-4 rounded-lg">
             <div className="flex items-center space-x-2 mb-2">
               <Shield className="text-accent-600 w-4 h-4" />
-              <span className="text-sm font-medium text-accent-600">Enterprise Security</span>
+              <span className="text-sm font-medium text-accent-600">{t('features.enterpriseSecurity')}</span>
             </div>
             <p className="text-xs text-secondary-500">SSO enabled with advanced encryption</p>
           </div>
@@ -80,7 +83,7 @@ export default function Sidebar() {
               className="w-full"
               data-testid="button-logout"
             >
-              Sign Out
+              {t('nav.signout')}
             </Button>
           </div>
         </div>

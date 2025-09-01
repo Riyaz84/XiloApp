@@ -13,10 +13,12 @@ import { Plus, Search, Calendar, Clock, Edit, Trash2, MapPin, Video } from "luci
 import MeetingForm from "@/components/meeting-form";
 import VideoCall from "@/components/video-call";
 import type { MeetingWithClient } from "@shared/schema";
+import { useLanguage } from "@/lib/i18n";
 
 export default function Meetings() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
