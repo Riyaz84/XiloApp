@@ -5,7 +5,7 @@ import { signOut } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import ZiloLogo from "@assets/zilo_1756754257891.png";
+import ZiloLogo from "@assets/zilo_logo_1756754017092.png";
 
 export default function Landing() {
   const { isAuthenticated, user } = useAuth();

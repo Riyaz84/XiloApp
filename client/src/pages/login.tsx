@@ -8,13 +8,13 @@ import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import ZiloLogo from "@assets/zilo_1756754257891.png";
 
 export default function LoginPage() {
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const { t } = useLanguage();
+  const { signInDemo } = useAuth();
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
@@ -66,9 +66,6 @@ export default function LoginPage() {
       </div>
       <Card className="w-full max-w-md bg-black/40 border-gray-800 backdrop-blur-lg">
         <CardHeader className="text-center">
-          <div className="flex justify-center mb-6">
-            <img src={ZiloLogo} alt="Zilo - The complete client meeting platform" className="h-12" />
-          </div>
           <CardTitle className="text-2xl text-white">{t('login.title')}</CardTitle>
           <CardDescription className="text-gray-300">
             {t('login.subtitle')}
