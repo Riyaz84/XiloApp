@@ -24,7 +24,7 @@ export function useAuth() {
             firstName: firebaseUser.displayName?.split(' ')[0] || null,
             lastName: firebaseUser.displayName?.split(' ').slice(1).join(' ') || null,
             profileImageUrl: firebaseUser.photoURL,
-            provider: firebaseUser.providerData[0]?.providerId.includes('google') ? 'google' : 'apple'
+            provider: firebaseUser.providerData[0]?.providerId.includes('google') ? 'google' : 'email'
           });
           
           const data = await response.json();
