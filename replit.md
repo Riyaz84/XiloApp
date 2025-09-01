@@ -1,8 +1,8 @@
 # Overview
 
-MeetSync Pro is an enterprise-grade client meeting management application built for startup founders and business professionals. The application provides comprehensive tools for scheduling, tracking, and managing client meetings with advanced features like calendar integration, client database management, and enterprise security through SSO authentication.
+MeetSync Pro is an enterprise-grade client meeting management application built for startup founders and business professionals. The application provides comprehensive tools for scheduling, tracking, and managing client meetings with advanced features like calendar integration, client database management, AI chatbot assistance, and enterprise security through Firebase SSO authentication.
 
-The system follows a full-stack architecture with a React frontend and Express.js backend, utilizing PostgreSQL for data persistence and Replit Auth for enterprise authentication.
+The system follows a full-stack architecture with a React frontend and Express.js backend, utilizing PostgreSQL for data persistence and Firebase authentication for enterprise SSO. The application now includes an integrated LLaMA chatbot for intelligent meeting assistance.
 
 # User Preferences
 
@@ -34,17 +34,24 @@ Preferred communication style: Simple, everyday language.
 - **Optimized queries** with proper indexing on session expiration and user relationships
 
 ## Authentication & Authorization
-- **Replit Auth** integration with OpenID Connect for enterprise SSO
-- **Session management** using connect-pg-simple for PostgreSQL-backed sessions
-- **Passport.js** strategy for OIDC authentication flow
-- **Route protection** middleware ensuring authenticated access to API endpoints
-- **User context propagation** throughout the application stack
+- **Firebase Authentication** with Google and Apple SSO for enterprise login
+- **JWT-based authentication** with Firebase tokens for secure API access
+- **Route protection** components ensuring authenticated access to dashboard features
+- **User context propagation** throughout the application stack via React hooks
+- **Real-time authentication state** management with Firebase auth state listeners
+
+## AI Assistant Integration
+- **LLaMA Chatbot** integrated using Ollama for local AI model hosting
+- **Real-time chat interface** with streaming responses and conversation history
+- **Context-aware assistance** for meeting scheduling, client management, and app features
+- **Privacy-focused** with local model execution and no external data sharing
+- **Fallback responses** when Ollama service is unavailable
 
 ## Data Models
-- **Users**: Core user profiles with email, names, and profile images
-- **Clients**: Client information including contact details, company info, and notes
+- **Users**: Firebase-authenticated user profiles with email, names, profile images, and provider info
+- **Clients**: Client information including contact details, company info, and notes linked to users
 - **Meetings**: Comprehensive meeting records with scheduling, status tracking, and follow-up notes
-- **Sessions**: Secure session storage required for Replit Auth compliance
+- **Sessions**: Secure session storage for application state management
 
 ## External Dependencies
 
@@ -52,8 +59,8 @@ Preferred communication style: Simple, everyday language.
 - **@neondatabase/serverless**: PostgreSQL serverless database connection
 - **drizzle-orm**: Type-safe ORM for database operations
 - **express**: Web server framework
-- **passport**: Authentication middleware
-- **openid-client**: OIDC authentication client
+- **firebase**: Authentication and user management platform
+- **ollama**: Local LLaMA model hosting and chat interface
 
 ### Frontend Libraries
 - **@tanstack/react-query**: Server state management and caching

@@ -3,52 +3,87 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAuth } from "@/hooks/useAuth";
 import Landing from "@/pages/landing";
+import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import Clients from "@/pages/clients";
 import Meetings from "@/pages/meetings";
 import Calendar from "@/pages/calendar";
 import Pricing from "@/pages/pricing";
+import ChatbotSetup from "@/pages/chatbot-setup";
 import NotFound from "@/pages/not-found";
 import Sidebar from "@/components/sidebar";
+import { ChatbotWidget } from "@/components/chatbot";
 
-function Router() {
+function AuthWrapper() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-900">
+        <div className="text-white">Loading...</div>
+      </div>
+    );
+  }
+
   return (
     <Switch>
       <Route path="/" component={Landing} />
+      <Route path="/login" component={Login} />
       <Route path="/pricing" component={Pricing} />
-      <Route path="/dashboard" component={() => (
-        <div className="min-h-screen flex bg-secondary-50">
-          <Sidebar />
-          <main className="flex-1 ml-64 min-h-screen">
-            <Dashboard />
-          </main>
-        </div>
-      )} />
-      <Route path="/clients" component={() => (
-        <div className="min-h-screen flex bg-secondary-50">
-          <Sidebar />
-          <main className="flex-1 ml-64 min-h-screen">
-            <Clients />
-          </main>
-        </div>
-      )} />
-      <Route path="/meetings" component={() => (
-        <div className="min-h-screen flex bg-secondary-50">
-          <Sidebar />
-          <main className="flex-1 ml-64 min-h-screen">
-            <Meetings />
-          </main>
-        </div>
-      )} />
-      <Route path="/calendar" component={() => (
-        <div className="min-h-screen flex bg-secondary-50">
-          <Sidebar />
-          <main className="flex-1 ml-64 min-h-screen">
-            <Calendar />
-          </main>
-        </div>
-      )} />
+      <Route path="/chatbot-setup" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return <ChatbotSetup />;
+      }} />
+      <Route path="/dashboard" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return (
+          <div className="min-h-screen flex bg-secondary-50">
+            <Sidebar />
+            <main className="flex-1 ml-64 min-h-screen">
+              <Dashboard />
+            </main>
+            <ChatbotWidget />
+          </div>
+        );
+      }} />
+      <Route path="/clients" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return (
+          <div className="min-h-screen flex bg-secondary-50">
+            <Sidebar />
+            <main className="flex-1 ml-64 min-h-screen">
+              <Clients />
+            </main>
+            <ChatbotWidget />
+          </div>
+        );
+      }} />
+      <Route path="/meetings" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return (
+          <div className="min-h-screen flex bg-secondary-50">
+            <Sidebar />
+            <main className="flex-1 ml-64 min-h-screen">
+              <Meetings />
+            </main>
+            <ChatbotWidget />
+          </div>
+        );
+      }} />
+      <Route path="/calendar" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return (
+          <div className="min-h-screen flex bg-secondary-50">
+            <Sidebar />
+            <main className="flex-1 ml-64 min-h-screen">
+              <Calendar />
+            </main>
+            <ChatbotWidget />
+          </div>
+        );
+      }} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -59,7 +94,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <Router />
+        <AuthWrapper />
       </TooltipProvider>
     </QueryClientProvider>
   );

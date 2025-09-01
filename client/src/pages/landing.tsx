@@ -1,7 +1,28 @@
 import { Button } from "@/components/ui/button";
-import { Calendar, Users, BarChart3, Shield, ArrowRight, Star, CheckCircle } from "lucide-react";
+import { Calendar, Users, BarChart3, Shield, ArrowRight, Star, CheckCircle, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { signOut } from "@/lib/auth";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Landing() {
+  const { isAuthenticated, user } = useAuth();
+  const { toast } = useToast();
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast({
+        title: "Signed Out",
+        description: "You have been signed out successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to sign out",
+        variant: "destructive",
+      });
+    }
+  };
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white relative overflow-hidden">
       {/* Background decorations */}
@@ -18,7 +39,7 @@ export default function Landing() {
             </div>
             <span className="text-2xl font-bold">MeetSync Pro</span>
           </div>
-          <div className="flex space-x-6">
+          <div className="flex space-x-6 items-center">
             <Button 
               onClick={() => window.location.href = '/pricing'}
               variant="ghost"
@@ -27,13 +48,36 @@ export default function Landing() {
             >
               Pricing
             </Button>
-            <Button 
-              onClick={() => window.location.href = '/dashboard'}
-              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
-              data-testid="nav-dashboard"
-            >
-              Try Dashboard
-            </Button>
+            {isAuthenticated ? (
+              <>
+                <span className="text-white">
+                  Welcome, {user?.firstName || user?.email}!
+                </span>
+                <Button 
+                  onClick={() => window.location.href = '/dashboard'}
+                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
+                  data-testid="nav-dashboard"
+                >
+                  Dashboard
+                </Button>
+                <Button 
+                  onClick={handleSignOut}
+                  variant="ghost"
+                  className="text-white hover:text-red-200 transition-colors"
+                  data-testid="button-signout"
+                >
+                  <LogOut className="w-4 h-4" />
+                </Button>
+              </>
+            ) : (
+              <Button 
+                onClick={() => window.location.href = '/login'}
+                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
+                data-testid="nav-login"
+              >
+                Sign In
+              </Button>
+            )}
           </div>
         </nav>
 
@@ -55,12 +99,12 @@ export default function Landing() {
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Button 
-              onClick={() => window.location.href = '/dashboard'}
+              onClick={() => window.location.href = isAuthenticated ? '/dashboard' : '/login'}
               size="lg"
               className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-12 py-4 rounded-xl font-semibold text-lg transition-all duration-300 shadow-2xl hover:shadow-purple-500/25 transform hover:scale-105"
               data-testid="button-get-started"
             >
-              Get Started Free
+              {isAuthenticated ? 'Go to Dashboard' : 'Get Started Free'}
               <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
             <Button 
@@ -148,12 +192,12 @@ export default function Landing() {
           
           <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
             <Button 
-              onClick={() => window.location.href = '/dashboard'}
+              onClick={() => window.location.href = isAuthenticated ? '/dashboard' : '/login'}
               size="lg"
               className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-16 py-6 rounded-2xl font-bold text-xl transition-all duration-300 shadow-2xl hover:shadow-purple-500/30 transform hover:scale-105"
               data-testid="button-start-free"
             >
-              Start Free Trial
+              {isAuthenticated ? 'Go to Dashboard' : 'Start Free Trial'}
               <ArrowRight className="w-6 h-6 ml-3" />
             </Button>
             <div className="flex flex-col text-center">

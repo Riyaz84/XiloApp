@@ -5,8 +5,15 @@ import { storage } from "./storage";
 import { insertClientSchema, insertMeetingSchema } from "@shared/schema";
 import { hasActiveSubscription, PLANS } from "./subscription";
 import { z } from "zod";
+import authRoutes from "./routes/auth";
+import chatbotRoutes from "./routes/chatbot";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Authentication routes
+  app.use("/api/auth", authRoutes);
+  
+  // Chatbot routes
+  app.use("/api/chatbot", chatbotRoutes);
 
 
   // Client routes

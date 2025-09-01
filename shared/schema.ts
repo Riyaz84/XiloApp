@@ -25,14 +25,15 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table.
-// (IMPORTANT) This table is mandatory for Replit Auth, don't drop it.
+// User storage table for Firebase authentication
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  firebaseUid: varchar("firebase_uid").unique(),
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  provider: varchar("provider"), // 'google', 'apple'
   subscriptionStatus: varchar("subscription_status").default("free"), // 'free', 'active', 'cancelled', 'past_due'
   subscriptionId: varchar("subscription_id"),
   customerId: varchar("customer_id"),
