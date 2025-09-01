@@ -47,10 +47,26 @@ export default function SettingsPage() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-secondary-700 flex items-center">
-            <Settings className="w-8 h-8 mr-3 text-primary-500" />
-            {t('settings.title')}
-          </h1>
+          <div className="flex items-center space-x-4">
+            <button 
+              className="p-2 hover:bg-secondary-100 rounded-lg transition-colors lg:hidden"
+              data-testid="button-panel-toggle"
+              onClick={() => {
+                const sidebar = document.querySelector('aside');
+                if (sidebar) {
+                  sidebar.classList.toggle('hidden');
+                }
+              }}
+            >
+              <svg className="w-6 h-6 text-secondary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <h1 className="text-3xl font-bold text-secondary-700 flex items-center">
+              <Settings className="w-8 h-8 mr-3 text-primary-500" />
+              {t('settings.title')}
+            </h1>
+          </div>
           <p className="text-secondary-500 mt-2">
             Manage your account settings and preferences
           </p>
