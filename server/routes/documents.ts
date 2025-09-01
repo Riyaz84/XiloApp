@@ -49,7 +49,7 @@ if (!fs.existsSync(uploadsDir)) {
 // Get user documents
 router.get("/", async (req: any, res) => {
   try {
-    const userId = req.user?.uid || 'anonymous';
+    const userId = req.user?.uid || 'default-user';
     const documents = await storage.getDocuments(userId);
     res.json(documents);
   } catch (error) {
@@ -65,7 +65,7 @@ router.post("/upload", upload.single('file'), async (req: any, res) => {
       return res.status(400).json({ message: "No file uploaded" });
     }
 
-    const userId = req.user?.uid || 'anonymous';
+    const userId = req.user?.uid || 'default-user';
     const file = req.file;
     
     // Determine file type based on mime type
