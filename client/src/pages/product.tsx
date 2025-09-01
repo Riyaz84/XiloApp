@@ -23,7 +23,10 @@ import {
   MessageSquare,
   Settings,
   Database,
-  Lock
+  Lock,
+  Star,
+  ArrowRight,
+  Sparkles
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -134,40 +137,51 @@ export default function Product() {
   }, {} as Record<string, typeof allFeatures>);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white relative overflow-hidden">
+      {/* Background Effects */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(120,119,198,0.3),transparent_50%)]"></div>
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,106,173,0.2),transparent_50%)]"></div>
+      <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/20 rounded-full filter blur-3xl"></div>
+      <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-500/20 rounded-full filter blur-3xl"></div>
+      
       {/* Hero Section */}
-      <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-purple-600/10" />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+      <div className="relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
           <div className="text-center">
-            <Badge className="mb-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
-              <Zap className="h-3 w-3 mr-1" />
-              {t('product.hero.badge')}
-            </Badge>
-            <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-6">
-              {t('product.hero.title')}
+            <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-purple-500/20 to-blue-500/20 backdrop-blur-sm border border-purple-500/30 rounded-full px-8 py-4 mb-8">
+              <Sparkles className="w-5 h-5 text-purple-300" />
+              <span className="text-lg font-semibold bg-gradient-to-r from-purple-200 to-blue-200 bg-clip-text text-transparent">
+                {t('product.hero.badge')}
+              </span>
+            </div>
+            <h1 className="text-6xl lg:text-8xl font-extrabold mb-8 leading-tight">
+              <span className="bg-gradient-to-r from-white via-purple-200 to-blue-200 bg-clip-text text-transparent">
+                {t('product.hero.title')}
+              </span>
             </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
+            <p className="text-2xl lg:text-3xl text-slate-300 mb-6 max-w-4xl mx-auto leading-relaxed font-light">
               {t('product.hero.subtitle')}
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-col sm:flex-row gap-6 justify-center mt-12">
               {isAuthenticated ? (
                 <Link href="/dashboard">
-                  <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700" data-testid="button-go-dashboard">
-                    <Calendar className="h-5 w-5 mr-2" />
+                  <Button size="lg" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-12 py-6 rounded-2xl font-semibold text-xl transition-all duration-300 shadow-2xl hover:shadow-purple-500/25 transform hover:scale-105 hover:-translate-y-1" data-testid="button-go-dashboard">
+                    <Calendar className="h-6 w-6 mr-3" />
                     {t('product.hero.goToDashboard')}
+                    <ArrowRight className="h-6 w-6 ml-3" />
                   </Button>
                 </Link>
               ) : (
                 <Link href="/login">
-                  <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700" data-testid="button-get-started">
-                    <Zap className="h-5 w-5 mr-2" />
+                  <Button size="lg" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-12 py-6 rounded-2xl font-semibold text-xl transition-all duration-300 shadow-2xl hover:shadow-purple-500/25 transform hover:scale-105 hover:-translate-y-1" data-testid="button-get-started">
+                    <Zap className="h-6 w-6 mr-3" />
                     {t('product.hero.getStarted')}
+                    <ArrowRight className="h-6 w-6 ml-3" />
                   </Button>
                 </Link>
               )}
               <Link href="/pricing">
-                <Button size="lg" variant="outline" data-testid="button-view-pricing">
+                <Button size="lg" variant="outline" className="border-2 border-purple-400/50 text-purple-200 hover:bg-purple-500/20 backdrop-blur-sm px-12 py-6 rounded-2xl font-semibold text-xl transition-all duration-300" data-testid="button-view-pricing">
                   {t('product.hero.viewPricing')}
                 </Button>
               </Link>
@@ -176,234 +190,314 @@ export default function Product() {
         </div>
       </div>
 
-      {/* Features Overview */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl font-bold text-foreground mb-4">
+      {/* AI Intelligence Section */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+        <div className="text-center mb-20">
+          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-500/20 to-pink-500/20 backdrop-blur-sm border border-purple-500/30 rounded-full px-6 py-3 mb-8">
+            <Brain className="w-5 h-5 text-purple-300" />
+            <span className="text-sm font-medium text-purple-200">AI INTELLIGENCE</span>
+          </div>
+          <h2 className="text-5xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent mb-6">
             {t('product.features.title')}
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-xl text-slate-300 max-w-3xl mx-auto">
             {t('product.features.subtitle')}
           </p>
         </div>
 
-        {/* Feature Categories */}
-        <div className="space-y-16">
-          {Object.entries(featuresByCategory).map(([category, features]) => (
-            <div key={category}>
-              <div className="flex items-center mb-8">
-                <div className="flex items-center gap-2">
-                  {category === 'AI Intelligence' && <Brain className="h-6 w-6 text-purple-600" />}
-                  {category === 'Core Platform' && <Settings className="h-6 w-6 text-blue-600" />}
-                  {category === 'Analytics' && <TrendingUp className="h-6 w-6 text-green-600" />}
-                  {category === 'Enterprise' && <Lock className="h-6 w-6 text-orange-600" />}
-                  <h3 className="text-2xl font-bold text-foreground">{category}</h3>
+        {/* AI Features Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-24">
+          {aiFeatures.map((feature, index) => (
+            <Card key={index} className="group bg-gradient-to-br from-slate-800/50 to-purple-900/30 backdrop-blur-sm border border-purple-500/20 hover:border-purple-400/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-purple-500/20">
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="p-3 rounded-xl bg-gradient-to-br from-purple-500/20 to-blue-500/20 backdrop-blur-sm border border-purple-400/30 group-hover:scale-110 transition-all duration-300">
+                    <div className="text-purple-300 group-hover:text-purple-200 transition-colors">
+                      {feature.icon}
+                    </div>
+                  </div>
+                  <CardTitle className="text-xl text-white group-hover:text-purple-200 transition-colors">{feature.title}</CardTitle>
                 </div>
-                <div className="flex-1 ml-4">
-                  <Separator />
+              </CardHeader>
+              <CardContent>
+                <p className="text-slate-300 leading-relaxed">{feature.description}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Core Platform Section */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 backdrop-blur-sm border border-blue-500/30 rounded-full px-6 py-3 mb-8">
+            <Settings className="w-5 h-5 text-blue-300" />
+            <span className="text-sm font-medium text-blue-200">CORE PLATFORM</span>
+          </div>
+          <h3 className="text-4xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent mb-4">
+            Complete Meeting Management
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-24">
+          {coreFeatures.map((feature, index) => (
+            <Card key={index} className="group bg-gradient-to-br from-slate-800/50 to-blue-900/30 backdrop-blur-sm border border-blue-500/20 hover:border-blue-400/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-500/20">
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="p-3 rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 backdrop-blur-sm border border-blue-400/30 group-hover:scale-110 transition-all duration-300">
+                    <div className="text-blue-300 group-hover:text-blue-200 transition-colors">
+                      {feature.icon}
+                    </div>
+                  </div>
+                  <CardTitle className="text-xl text-white group-hover:text-blue-200 transition-colors">{feature.title}</CardTitle>
                 </div>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {features.map((feature, index) => (
-                  <Card key={index} className="group hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
-                    <CardHeader>
-                      <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 rounded-lg bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900/20 dark:to-purple-900/20 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
-                          {feature.icon}
-                        </div>
-                        <CardTitle className="text-lg">{feature.title}</CardTitle>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-muted-foreground">{feature.description}</p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
+              </CardHeader>
+              <CardContent>
+                <p className="text-slate-300 leading-relaxed">{feature.description}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Enterprise Security Section */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-green-500/20 to-emerald-500/20 backdrop-blur-sm border border-green-500/30 rounded-full px-6 py-3 mb-8">
+            <Shield className="w-5 h-5 text-green-300" />
+            <span className="text-sm font-medium text-green-200">ENTERPRISE SECURITY</span>
+          </div>
+          <h3 className="text-4xl font-bold bg-gradient-to-r from-white to-green-200 bg-clip-text text-transparent mb-4">
+            Bank-Level Security & Compliance
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24">
+          {enterpriseFeatures.map((feature, index) => (
+            <Card key={index} className="group bg-gradient-to-br from-slate-800/50 to-green-900/30 backdrop-blur-sm border border-green-500/20 hover:border-green-400/40 transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-green-500/20">
+              <CardHeader className="pb-4">
+                <div className="text-center mb-4">
+                  <div className="inline-flex p-3 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 backdrop-blur-sm border border-green-400/30 group-hover:scale-110 transition-all duration-300 mb-4">
+                    <div className="text-green-300 group-hover:text-green-200 transition-colors">
+                      {feature.icon}
+                    </div>
+                  </div>
+                  <CardTitle className="text-lg text-white group-hover:text-green-200 transition-colors">{feature.title}</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="text-center">
+                <p className="text-slate-300 text-sm leading-relaxed">{feature.description}</p>
+              </CardContent>
+            </Card>
           ))}
         </div>
       </div>
 
       {/* Key Benefits Section */}
-      <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/10 dark:to-purple-900/10 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-foreground mb-4">
+      <div className="relative py-32 bg-gradient-to-br from-slate-800/50 to-purple-800/30 backdrop-blur-sm">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(168,85,247,0.1),transparent_70%)]"></div>
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-20">
+            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500/20 to-red-500/20 backdrop-blur-sm border border-orange-500/30 rounded-full px-6 py-3 mb-8">
+              <Star className="w-5 h-5 text-orange-300" />
+              <span className="text-sm font-medium text-orange-200">PREMIUM BENEFITS</span>
+            </div>
+            <h2 className="text-5xl font-bold bg-gradient-to-r from-white to-orange-200 bg-clip-text text-transparent mb-6">
               {t('product.benefits.title')}
             </h2>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-xl text-slate-300 max-w-2xl mx-auto">
               {t('product.benefits.subtitle')}
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 text-white mb-4">
-                <TrendingUp className="h-8 w-8" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            <div className="group text-center transform hover:scale-105 transition-all duration-300">
+              <div className="relative mb-8">
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-3xl blur opacity-30 group-hover:opacity-50 transition-opacity"></div>
+                <div className="relative inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-br from-blue-600 to-purple-600 text-white shadow-2xl">
+                  <TrendingUp className="h-12 w-12" />
+                </div>
               </div>
-              <h3 className="text-xl font-semibold mb-2">{t('product.benefits.productivity.title')}</h3>
-              <p className="text-muted-foreground">{t('product.benefits.productivity.description')}</p>
+              <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-blue-200 transition-colors">{t('product.benefits.productivity.title')}</h3>
+              <p className="text-slate-300 text-lg leading-relaxed">{t('product.benefits.productivity.description')}</p>
             </div>
             
-            <div className="text-center">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-green-600 to-blue-600 text-white mb-4">
-                <Brain className="h-8 w-8" />
+            <div className="group text-center transform hover:scale-105 transition-all duration-300">
+              <div className="relative mb-8">
+                <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl blur opacity-30 group-hover:opacity-50 transition-opacity"></div>
+                <div className="relative inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-br from-purple-600 to-pink-600 text-white shadow-2xl">
+                  <Brain className="h-12 w-12" />
+                </div>
               </div>
-              <h3 className="text-xl font-semibold mb-2">{t('product.benefits.intelligence.title')}</h3>
-              <p className="text-muted-foreground">{t('product.benefits.intelligence.description')}</p>
+              <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-purple-200 transition-colors">{t('product.benefits.intelligence.title')}</h3>
+              <p className="text-slate-300 text-lg leading-relaxed">{t('product.benefits.intelligence.description')}</p>
             </div>
             
-            <div className="text-center">
-              <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-purple-600 to-pink-600 text-white mb-4">
-                <Shield className="h-8 w-8" />
+            <div className="group text-center transform hover:scale-105 transition-all duration-300">
+              <div className="relative mb-8">
+                <div className="absolute inset-0 bg-gradient-to-r from-green-500 to-emerald-500 rounded-3xl blur opacity-30 group-hover:opacity-50 transition-opacity"></div>
+                <div className="relative inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-br from-green-600 to-emerald-600 text-white shadow-2xl">
+                  <Shield className="h-12 w-12" />
+                </div>
               </div>
-              <h3 className="text-xl font-semibold mb-2">{t('product.benefits.security.title')}</h3>
-              <p className="text-muted-foreground">{t('product.benefits.security.description')}</p>
+              <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-green-200 transition-colors">{t('product.benefits.security.title')}</h3>
+              <p className="text-slate-300 text-lg leading-relaxed">{t('product.benefits.security.description')}</p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Technical Specifications */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-foreground mb-4">
+      {/* Technical Excellence Section */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+        <div className="text-center mb-20">
+          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 backdrop-blur-sm border border-cyan-500/30 rounded-full px-6 py-3 mb-8">
+            <Database className="w-5 h-5 text-cyan-300" />
+            <span className="text-sm font-medium text-cyan-200">TECHNICAL EXCELLENCE</span>
+          </div>
+          <h2 className="text-4xl font-bold bg-gradient-to-r from-white to-cyan-200 bg-clip-text text-transparent mb-6">
             {t('product.technical.title')}
           </h2>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-xl text-slate-300 max-w-3xl mx-auto">
             {t('product.technical.subtitle')}
           </p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="text-center">
-            <CardContent className="pt-6">
-              <Database className="h-8 w-8 mx-auto mb-3 text-blue-600" />
-              <h4 className="font-semibold mb-2">{t('product.technical.database.title')}</h4>
-              <p className="text-sm text-muted-foreground">{t('product.technical.database.description')}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <Card className="group bg-gradient-to-br from-slate-800/60 to-blue-900/40 backdrop-blur-sm border border-blue-500/20 hover:border-blue-400/40 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/20">
+            <CardContent className="text-center pt-8 pb-6">
+              <div className="inline-flex p-4 rounded-2xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 backdrop-blur-sm border border-blue-400/30 group-hover:scale-110 transition-all duration-300 mb-6">
+                <Database className="h-8 w-8 text-blue-300 group-hover:text-blue-200 transition-colors" />
+              </div>
+              <h4 className="font-bold text-lg text-white mb-3 group-hover:text-blue-200 transition-colors">{t('product.technical.database.title')}</h4>
+              <p className="text-slate-300 text-sm leading-relaxed">{t('product.technical.database.description')}</p>
             </CardContent>
           </Card>
           
-          <Card className="text-center">
-            <CardContent className="pt-6">
-              <Brain className="h-8 w-8 mx-auto mb-3 text-purple-600" />
-              <h4 className="font-semibold mb-2">{t('product.technical.ai.title')}</h4>
-              <p className="text-sm text-muted-foreground">{t('product.technical.ai.description')}</p>
+          <Card className="group bg-gradient-to-br from-slate-800/60 to-purple-900/40 backdrop-blur-sm border border-purple-500/20 hover:border-purple-400/40 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-purple-500/20">
+            <CardContent className="text-center pt-8 pb-6">
+              <div className="inline-flex p-4 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 backdrop-blur-sm border border-purple-400/30 group-hover:scale-110 transition-all duration-300 mb-6">
+                <Brain className="h-8 w-8 text-purple-300 group-hover:text-purple-200 transition-colors" />
+              </div>
+              <h4 className="font-bold text-lg text-white mb-3 group-hover:text-purple-200 transition-colors">{t('product.technical.ai.title')}</h4>
+              <p className="text-slate-300 text-sm leading-relaxed">{t('product.technical.ai.description')}</p>
             </CardContent>
           </Card>
           
-          <Card className="text-center">
-            <CardContent className="pt-6">
-              <Shield className="h-8 w-8 mx-auto mb-3 text-green-600" />
-              <h4 className="font-semibold mb-2">{t('product.technical.security.title')}</h4>
-              <p className="text-sm text-muted-foreground">{t('product.technical.security.description')}</p>
+          <Card className="group bg-gradient-to-br from-slate-800/60 to-green-900/40 backdrop-blur-sm border border-green-500/20 hover:border-green-400/40 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-green-500/20">
+            <CardContent className="text-center pt-8 pb-6">
+              <div className="inline-flex p-4 rounded-2xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 backdrop-blur-sm border border-green-400/30 group-hover:scale-110 transition-all duration-300 mb-6">
+                <Shield className="h-8 w-8 text-green-300 group-hover:text-green-200 transition-colors" />
+              </div>
+              <h4 className="font-bold text-lg text-white mb-3 group-hover:text-green-200 transition-colors">{t('product.technical.security.title')}</h4>
+              <p className="text-slate-300 text-sm leading-relaxed">{t('product.technical.security.description')}</p>
             </CardContent>
           </Card>
           
-          <Card className="text-center">
-            <CardContent className="pt-6">
-              <Globe className="h-8 w-8 mx-auto mb-3 text-orange-600" />
-              <h4 className="font-semibold mb-2">{t('product.technical.platform.title')}</h4>
-              <p className="text-sm text-muted-foreground">{t('product.technical.platform.description')}</p>
+          <Card className="group bg-gradient-to-br from-slate-800/60 to-orange-900/40 backdrop-blur-sm border border-orange-500/20 hover:border-orange-400/40 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl hover:shadow-orange-500/20">
+            <CardContent className="text-center pt-8 pb-6">
+              <div className="inline-flex p-4 rounded-2xl bg-gradient-to-br from-orange-500/20 to-red-500/20 backdrop-blur-sm border border-orange-400/30 group-hover:scale-110 transition-all duration-300 mb-6">
+                <Globe className="h-8 w-8 text-orange-300 group-hover:text-orange-200 transition-colors" />
+              </div>
+              <h4 className="font-bold text-lg text-white mb-3 group-hover:text-orange-200 transition-colors">{t('product.technical.platform.title')}</h4>
+              <p className="text-slate-300 text-sm leading-relaxed">{t('product.technical.platform.description')}</p>
             </CardContent>
           </Card>
         </div>
       </div>
 
       {/* Use Cases Section */}
-      <div className="bg-gradient-to-r from-gray-50 to-blue-50 dark:from-gray-800 dark:to-blue-900/10 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-foreground mb-4">
+      <div className="relative py-32 bg-gradient-to-br from-indigo-900/30 to-slate-800/50 backdrop-blur-sm">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_70%,rgba(99,102,241,0.1),transparent_70%)]"></div>
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-20">
+            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 backdrop-blur-sm border border-indigo-500/30 rounded-full px-6 py-3 mb-8">
+              <Target className="w-5 h-5 text-indigo-300" />
+              <span className="text-sm font-medium text-indigo-200">USE CASES</span>
+            </div>
+            <h2 className="text-5xl font-bold bg-gradient-to-r from-white to-indigo-200 bg-clip-text text-transparent mb-6">
               {t('product.useCases.title')}
             </h2>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-xl text-slate-300 max-w-2xl mx-auto">
               {t('product.useCases.subtitle')}
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/20 text-blue-600">
-                    <TrendingUp className="h-6 w-6" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <Card className="group bg-gradient-to-br from-slate-800/70 to-blue-900/50 backdrop-blur-sm border border-blue-500/30 hover:border-blue-400/50 transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:shadow-blue-500/25">
+              <CardHeader className="pb-6">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 backdrop-blur-sm border border-blue-400/30 group-hover:scale-110 transition-all duration-300">
+                    <TrendingUp className="h-8 w-8 text-blue-300 group-hover:text-blue-200 transition-colors" />
                   </div>
-                  <CardTitle>{t('product.useCases.startup.title')}</CardTitle>
+                  <CardTitle className="text-2xl text-white group-hover:text-blue-200 transition-colors">{t('product.useCases.startup.title')}</CardTitle>
                 </div>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground mb-4">{t('product.useCases.startup.description')}</p>
-                <ul className="space-y-2 text-sm">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                    {t('product.useCases.startup.feature1')}
+                <p className="text-slate-300 text-lg mb-6 leading-relaxed">{t('product.useCases.startup.description')}</p>
+                <ul className="space-y-3">
+                  <li className="flex items-center gap-3">
+                    <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
+                    <span className="text-slate-300">{t('product.useCases.startup.feature1')}</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                    {t('product.useCases.startup.feature2')}
+                  <li className="flex items-center gap-3">
+                    <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
+                    <span className="text-slate-300">{t('product.useCases.startup.feature2')}</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                    {t('product.useCases.startup.feature3')}
+                  <li className="flex items-center gap-3">
+                    <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
+                    <span className="text-slate-300">{t('product.useCases.startup.feature3')}</span>
                   </li>
                 </ul>
               </CardContent>
             </Card>
 
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/20 text-purple-600">
-                    <Users className="h-6 w-6" />
+            <Card className="group bg-gradient-to-br from-slate-800/70 to-purple-900/50 backdrop-blur-sm border border-purple-500/30 hover:border-purple-400/50 transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:shadow-purple-500/25">
+              <CardHeader className="pb-6">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 backdrop-blur-sm border border-purple-400/30 group-hover:scale-110 transition-all duration-300">
+                    <Users className="h-8 w-8 text-purple-300 group-hover:text-purple-200 transition-colors" />
                   </div>
-                  <CardTitle>{t('product.useCases.consultant.title')}</CardTitle>
+                  <CardTitle className="text-2xl text-white group-hover:text-purple-200 transition-colors">{t('product.useCases.consultant.title')}</CardTitle>
                 </div>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground mb-4">{t('product.useCases.consultant.description')}</p>
-                <ul className="space-y-2 text-sm">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                    {t('product.useCases.consultant.feature1')}
+                <p className="text-slate-300 text-lg mb-6 leading-relaxed">{t('product.useCases.consultant.description')}</p>
+                <ul className="space-y-3">
+                  <li className="flex items-center gap-3">
+                    <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
+                    <span className="text-slate-300">{t('product.useCases.consultant.feature1')}</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                    {t('product.useCases.consultant.feature2')}
+                  <li className="flex items-center gap-3">
+                    <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
+                    <span className="text-slate-300">{t('product.useCases.consultant.feature2')}</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                    {t('product.useCases.consultant.feature3')}
+                  <li className="flex items-center gap-3">
+                    <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
+                    <span className="text-slate-300">{t('product.useCases.consultant.feature3')}</span>
                   </li>
                 </ul>
               </CardContent>
             </Card>
 
-            <Card className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/20 text-green-600">
-                    <Target className="h-6 w-6" />
+            <Card className="group bg-gradient-to-br from-slate-800/70 to-green-900/50 backdrop-blur-sm border border-green-500/30 hover:border-green-400/50 transition-all duration-500 hover:-translate-y-3 hover:shadow-2xl hover:shadow-green-500/25">
+              <CardHeader className="pb-6">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 backdrop-blur-sm border border-green-400/30 group-hover:scale-110 transition-all duration-300">
+                    <Target className="h-8 w-8 text-green-300 group-hover:text-green-200 transition-colors" />
                   </div>
-                  <CardTitle>{t('product.useCases.enterprise.title')}</CardTitle>
+                  <CardTitle className="text-2xl text-white group-hover:text-green-200 transition-colors">{t('product.useCases.enterprise.title')}</CardTitle>
                 </div>
               </CardHeader>
               <CardContent>
-                <p className="text-muted-foreground mb-4">{t('product.useCases.enterprise.description')}</p>
-                <ul className="space-y-2 text-sm">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                    {t('product.useCases.enterprise.feature1')}
+                <p className="text-slate-300 text-lg mb-6 leading-relaxed">{t('product.useCases.enterprise.description')}</p>
+                <ul className="space-y-3">
+                  <li className="flex items-center gap-3">
+                    <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
+                    <span className="text-slate-300">{t('product.useCases.enterprise.feature1')}</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                    {t('product.useCases.enterprise.feature2')}
+                  <li className="flex items-center gap-3">
+                    <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
+                    <span className="text-slate-300">{t('product.useCases.enterprise.feature2')}</span>
                   </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle className="h-4 w-4 text-green-500" />
-                    {t('product.useCases.enterprise.feature3')}
+                  <li className="flex items-center gap-3">
+                    <CheckCircle className="h-5 w-5 text-green-400 flex-shrink-0" />
+                    <span className="text-slate-300">{t('product.useCases.enterprise.feature3')}</span>
                   </li>
                 </ul>
               </CardContent>
@@ -412,40 +506,51 @@ export default function Product() {
         </div>
       </div>
 
-      {/* CTA Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <Card className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
-          <CardContent className="text-center py-12">
-            <h2 className="text-3xl font-bold mb-4">
-              {t('product.cta.title')}
-            </h2>
-            <p className="text-xl mb-8 text-blue-100">
-              {t('product.cta.subtitle')}
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              {isAuthenticated ? (
-                <Link href="/dashboard">
-                  <Button size="lg" variant="secondary" data-testid="button-dashboard-cta">
-                    <Calendar className="h-5 w-5 mr-2" />
-                    {t('product.cta.goToDashboard')}
+      {/* Final CTA Section */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 mb-16">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-700 p-1">
+          <div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-blue-500/20 backdrop-blur-sm"></div>
+          <div className="relative bg-gradient-to-br from-slate-900/90 to-purple-900/90 backdrop-blur-sm rounded-3xl">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/10 rounded-full filter blur-2xl"></div>
+            <div className="absolute bottom-0 left-0 w-48 h-48 bg-blue-500/10 rounded-full filter blur-2xl"></div>
+            <div className="relative z-10 text-center py-20 px-8">
+              <div className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-500/20 to-blue-500/20 backdrop-blur-sm border border-purple-500/30 rounded-full px-6 py-3 mb-8">
+                <Sparkles className="w-5 h-5 text-purple-300" />
+                <span className="text-sm font-medium text-purple-200">GET STARTED TODAY</span>
+              </div>
+              <h2 className="text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-white via-purple-100 to-blue-100 bg-clip-text text-transparent">
+                {t('product.cta.title')}
+              </h2>
+              <p className="text-2xl text-slate-300 mb-12 max-w-3xl mx-auto font-light leading-relaxed">
+                {t('product.cta.subtitle')}
+              </p>
+              <div className="flex flex-col sm:flex-row gap-6 justify-center">
+                {isAuthenticated ? (
+                  <Link href="/dashboard">
+                    <Button size="lg" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-12 py-6 rounded-2xl font-semibold text-xl transition-all duration-300 shadow-2xl hover:shadow-purple-500/25 transform hover:scale-105 hover:-translate-y-1" data-testid="button-dashboard-cta">
+                      <Calendar className="h-6 w-6 mr-3" />
+                      {t('product.cta.goToDashboard')}
+                      <ArrowRight className="h-6 w-6 ml-3" />
+                    </Button>
+                  </Link>
+                ) : (
+                  <Link href="/login">
+                    <Button size="lg" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-12 py-6 rounded-2xl font-semibold text-xl transition-all duration-300 shadow-2xl hover:shadow-purple-500/25 transform hover:scale-105 hover:-translate-y-1" data-testid="button-start-free-cta">
+                      <Zap className="h-6 w-6 mr-3" />
+                      {t('product.cta.startFree')}
+                      <ArrowRight className="h-6 w-6 ml-3" />
+                    </Button>
+                  </Link>
+                )}
+                <Link href="/pricing">
+                  <Button size="lg" variant="outline" className="border-2 border-purple-400/50 text-purple-200 hover:bg-purple-500/20 backdrop-blur-sm px-12 py-6 rounded-2xl font-semibold text-xl transition-all duration-300" data-testid="button-pricing-cta">
+                    {t('product.cta.viewPricing')}
                   </Button>
                 </Link>
-              ) : (
-                <Link href="/login">
-                  <Button size="lg" variant="secondary" data-testid="button-start-free-cta">
-                    <Zap className="h-5 w-5 mr-2" />
-                    {t('product.cta.startFree')}
-                  </Button>
-                </Link>
-              )}
-              <Link href="/pricing">
-                <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-blue-600" data-testid="button-pricing-cta">
-                  {t('product.cta.viewPricing')}
-                </Button>
-              </Link>
+              </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </div>
   );
