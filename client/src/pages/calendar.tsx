@@ -1,14 +1,12 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ChevronLeft, ChevronRight, Plus, Upload, FileText, Image, File, Download, Trash2 } from "lucide-react";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
 import MeetingDetail from "@/components/meeting-detail";
 import type { MeetingWithClient } from "@shared/schema";
@@ -20,10 +18,6 @@ export default function Calendar() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedMeeting, setSelectedMeeting] = useState<MeetingWithClient | null>(null);
   const [isMeetingDetailOpen, setIsMeetingDetailOpen] = useState(false);
-  
-  // Document management state
-  const [isDragActive, setIsDragActive] = useState(false);
-  const { toast } = useToast();
 
   // Get first and last day of current month
   const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
@@ -37,42 +31,6 @@ export default function Calendar() {
     retry: false,
   });
 
-  // Document queries
-  const { data: documents = [], isLoading: documentsLoading } = useQuery({
-    queryKey: ["/api/documents"],
-    queryFn: () => fetch("/api/documents").then(res => res.json()),
-  });
-
-  // Document mutations
-  const uploadMutation = useMutation({
-    mutationFn: async (formData: FormData) => {
-      const response = await fetch("/api/documents/upload", {
-        method: "POST",
-        body: formData,
-      });
-      if (!response.ok) throw new Error("Upload failed");
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/documents"] });
-      toast({ title: "Document uploaded successfully" });
-    },
-    onError: () => {
-      toast({ title: "Upload failed", description: "Please try again", variant: "destructive" });
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const response = await fetch(`/api/documents/${id}`, { method: "DELETE" });
-      if (!response.ok) throw new Error("Delete failed");
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/documents"] });
-      toast({ title: "Document deleted successfully" });
-    },
-  });
 
   const navigateMonth = (direction: 'prev' | 'next') => {
     setCurrentDate(new Date(
@@ -143,38 +101,6 @@ export default function Calendar() {
     return colors[status as keyof typeof colors] || "#6b7280"; // gray-500
   };
 
-  // Document helper functions
-  const getFileIcon = (type: string) => {
-    if (type.startsWith('image/')) return <Image className="w-4 h-4 text-blue-500" />;
-    if (type === 'application/pdf') return <FileText className="w-4 h-4 text-red-500" />;
-    return <File className="w-4 h-4 text-gray-500" />;
-  };
-
-  const handleFileUpload = (files: FileList | null) => {
-    if (!files) return;
-    
-    Array.from(files).forEach(file => {
-      const formData = new FormData();
-      formData.append('document', file);
-      uploadMutation.mutate(formData);
-    });
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragActive(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragActive(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragActive(false);
-    handleFileUpload(e.dataTransfer.files);
-  };
 
   const today = new Date().toISOString().split('T')[0];
   const days = getDaysInMonth();
@@ -412,110 +338,6 @@ export default function Calendar() {
           </div>
         </div>
 
-        {/* Document Library Section */}
-        <div className="mt-8">
-          <Card>
-            <CardHeader className="border-b border-secondary-100">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-xl font-bold text-secondary-600">Document Library</CardTitle>
-                <div className="flex items-center space-x-3">
-                  <input
-                    type="file"
-                    multiple
-                    onChange={(e) => handleFileUpload(e.target.files)}
-                    className="hidden"
-                    id="document-upload"
-                    data-testid="input-document-upload"
-                  />
-                  <label
-                    htmlFor="document-upload"
-                    className="inline-flex items-center px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg cursor-pointer transition-colors"
-                    data-testid="button-upload-document"
-                  >
-                    <Upload className="w-4 h-4 mr-2" />
-                    Upload Documents
-                  </label>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-6">
-              {/* Drag and Drop Zone */}
-              <div
-                className={`
-                  border-2 border-dashed rounded-lg p-8 text-center transition-colors mb-6
-                  ${isDragActive ? 'border-primary-400 bg-primary-50' : 'border-secondary-200 hover:border-secondary-300'}
-                `}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-                data-testid="dropzone-documents"
-              >
-                <Upload className="w-12 h-12 text-secondary-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-secondary-600 mb-2">
-                  Drag and drop your documents here
-                </h3>
-                <p className="text-secondary-400 text-sm">
-                  or click the upload button above • Supports PDF, images, and more
-                </p>
-              </div>
-
-              {/* Document Grid */}
-              {documentsLoading ? (
-                <div className="flex items-center justify-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div>
-                </div>
-              ) : documents.length === 0 ? (
-                <div className="text-center py-8">
-                  <FileText className="w-16 h-16 text-secondary-300 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-secondary-500 mb-2">No documents yet</h3>
-                  <p className="text-secondary-400">Upload your first document to get started</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {documents.map((document: any) => (
-                    <Card key={document.id} className="hover:shadow-md transition-shadow" data-testid={`document-${document.id}`}>
-                      <CardContent className="p-4">
-                        <div className="flex items-start justify-between mb-3">
-                          {getFileIcon(document.type)}
-                          <div className="flex space-x-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => window.open(`/api/documents/${document.id}/download`, '_blank')}
-                              data-testid={`button-download-${document.id}`}
-                            >
-                              <Download className="w-3 h-3" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => deleteMutation.mutate(document.id)}
-                              disabled={deleteMutation.isPending}
-                              data-testid={`button-delete-${document.id}`}
-                            >
-                              <Trash2 className="w-3 h-3" />
-                            </Button>
-                          </div>
-                        </div>
-                        <h3 className="font-medium text-secondary-700 text-sm mb-2 line-clamp-2">
-                          {document.filename}
-                        </h3>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-secondary-400">
-                            {(document.size / 1024).toFixed(1)} KB
-                          </span>
-                          <span className="text-xs text-secondary-400">
-                            {new Date(document.uploadedAt).toLocaleDateString()}
-                          </span>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
 
         {/* Meeting Detail Dialog */}
         <MeetingDetail
