@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Video call styles */
+.camera-video {
+  transform: scaleX(-1);
+}
+
+.screen-share-video {
+  transform: none !important;
+}
+
 :root {
   /* Primary colors - Blue */
   --primary-50: hsl(213, 100%, 96%);
