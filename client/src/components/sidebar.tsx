@@ -19,7 +19,6 @@ export default function Sidebar() {
     { name: "Personal Tasks", href: "/todo", icon: List },
     { name: "AI Insights", href: "/ai-insights", icon: Brain },
     { name: t('automation.workflows'), href: "/automation", icon: Zap },
-    { name: "Plugin Download", href: "/plugin-download", icon: Download },
     { name: t('nav.pricing'), href: "/pricing", icon: CreditCard },
     { name: "Settings", href: "/settings", icon: Settings },
   ];
