@@ -52,7 +52,7 @@ const translations = {
     "features.realTimeAnalyticsDesc": "Live insights and performance metrics",
     
     // Login Page
-    "login.title": "Welcome to MeetSync Pro",
+    "login.title": "Welcome to RIA MeetSync",
     "login.subtitle": "Sign in to access your client meeting management dashboard",
     "login.continueWithGoogle": "Continue with Google",
     "login.continueWithApple": "Continue with Apple", 
@@ -140,8 +140,8 @@ const translations = {
     
     // Chatbot
     "chat.title": "MeetSync Assistant",
-    "chat.placeholder": "Ask me anything about MeetSync Pro...",
-    "chat.welcome": "Hello! I'm here to help you with MeetSync Pro. Ask me about scheduling meetings, managing clients, or any features you need help with!",
+    "chat.placeholder": "Ask me anything about RIA MeetSync...",
+    "chat.welcome": "Hello! I'm here to help you with RIA MeetSync. Ask me about scheduling meetings, managing clients, or any features you need help with!",
     "chat.error": "Chat Error",
     "chat.errorMessage": "Failed to send message. Please try again.",
     "chat.connectionError": "I'm sorry, I'm having trouble connecting right now. Please try again in a moment.",
@@ -256,7 +256,7 @@ const translations = {
     "product.features.aiAssistant.title": "AI Assistant",
     "product.features.aiAssistant.description": "Local LLaMA chatbot for personalized meeting assistance and support",
     
-    "product.benefits.title": "Why Choose MeetSync Pro",
+    "product.benefits.title": "Why Choose RIA MeetSync",
     "product.benefits.subtitle": "Built for ambitious professionals who demand excellence",
     "product.benefits.productivity.title": "3x Productivity",
     "product.benefits.productivity.description": "AI automation and intelligent workflows save hours every week",
@@ -346,7 +346,7 @@ const translations = {
     "features.realTimeAnalyticsDesc": "Insights en direct et métriques de performance",
     
     // Login Page
-    "login.title": "Bienvenue sur MeetSync Pro",
+    "login.title": "Bienvenue sur RIA MeetSync",
     "login.subtitle": "Connectez-vous pour accéder à votre tableau de bord de gestion des réunions clients",
     "login.continueWithGoogle": "Continuer avec Google",
     "login.continueWithApple": "Continuer avec Apple",
@@ -434,8 +434,8 @@ const translations = {
     
     // Chatbot
     "chat.title": "Assistant MeetSync",
-    "chat.placeholder": "Demandez-moi n'importe quoi sur MeetSync Pro...",
-    "chat.welcome": "Bonjour ! Je suis là pour vous aider avec MeetSync Pro. Posez-moi des questions sur la planification de réunions, la gestion des clients, ou toute fonctionnalité dont vous avez besoin d'aide !",
+    "chat.placeholder": "Demandez-moi n'importe quoi sur RIA MeetSync...",
+    "chat.welcome": "Bonjour ! Je suis là pour vous aider avec RIA MeetSync. Posez-moi des questions sur la planification de réunions, la gestion des clients, ou toute fonctionnalité dont vous avez besoin d'aide !",
     "chat.error": "Erreur de chat",
     "chat.errorMessage": "Échec d'envoi du message. Veuillez réessayer.",
     "chat.connectionError": "Je suis désolé, j'ai des problèmes de connexion en ce moment. Veuillez réessayer dans un moment.",
@@ -550,7 +550,7 @@ const translations = {
     "product.features.aiAssistant.title": "Assistant IA",
     "product.features.aiAssistant.description": "Chatbot LLaMA local pour assistance personnalisée aux réunions et support",
     
-    "product.benefits.title": "Pourquoi Choisir MeetSync Pro",
+    "product.benefits.title": "Pourquoi Choisir RIA MeetSync",
     "product.benefits.subtitle": "Conçu pour les professionnels ambitieux qui exigent l'excellence",
     "product.benefits.productivity.title": "3x Productivité",
     "product.benefits.productivity.description": "L'automatisation IA et les workflows intelligents économisent des heures chaque semaine",

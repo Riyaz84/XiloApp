@@ -21,7 +21,7 @@ router.post("/chat", async (req, res) => {
     const messages = [
       {
         role: 'system',
-        content: 'You are a helpful assistant for MeetSync Pro, an enterprise client meeting management application. Help users with questions about scheduling meetings, managing clients, and using the application features. Be professional, concise, and helpful.'
+        content: 'You are a helpful assistant for RIA MeetSync, an enterprise client meeting management application. Help users with questions about scheduling meetings, managing clients, and using the application features. Be professional, concise, and helpful.'
       },
       ...history,
       { role: 'user', content: message }
@@ -55,7 +55,7 @@ router.post("/chat", async (req, res) => {
       
       const fallbackResponse = {
         role: 'assistant',
-        content: "I'm here to help you with MeetSync Pro! However, the AI assistant is currently setting up. Please try again in a moment, or feel free to ask me about scheduling meetings, managing clients, or any other features of the application."
+        content: "I'm here to help you with RIA MeetSync! However, the AI assistant is currently setting up. Please try again in a moment, or feel free to ask me about scheduling meetings, managing clients, or any other features of the application."
       };
 
       res.json({

@@ -36,7 +36,7 @@ export default function Sidebar() {
             <Calendar className="text-white w-6 h-6" />
           </div>
           <div className="flex-1">
-            <h1 className="text-xl font-bold text-secondary-600">MeetSync Pro</h1>
+            <h1 className="text-xl font-bold text-secondary-600">RIA MeetSync</h1>
             <div className="flex items-center space-x-2 mt-1">
               <p className="text-sm text-secondary-400">{t('landing.enterpriseEdition')}</p>
               <SubscriptionBadge />
