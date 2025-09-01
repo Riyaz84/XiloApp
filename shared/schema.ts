@@ -125,6 +125,20 @@ export const searchIndex = pgTable("search_index", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const meetingChecklists = pgTable("meeting_checklists", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  meetingId: varchar("meeting_id").notNull().references(() => meetings.id, { onDelete: "cascade" }),
+  title: varchar("title").notNull(),
+  items: jsonb("items").notNull(), // Array of checklist items with completion status
+  isTemplate: integer("is_template").default(0), // 0 = false, 1 = true
+  templateType: varchar("template_type"), // 'strategy_review', 'product_demo', etc.
+  aiGenerated: integer("ai_generated").default(1), // 0 = false, 1 = true
+  completionPercentage: integer("completion_percentage").default(0),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   clients: many(clients),
@@ -132,6 +146,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   emailThreads: many(emailThreads),
   recommendations: many(meetingRecommendations),
   searchIndex: many(searchIndex),
+  checklists: many(meetingChecklists),
 }));
 
 export const clientsRelations = relations(clients, ({ one, many }) => ({
@@ -152,6 +167,7 @@ export const meetingsRelations = relations(meetings, ({ one, many }) => ({
     references: [clients.id],
   }),
   recommendations: many(meetingRecommendations),
+  checklists: many(meetingChecklists),
 }));
 
 export const emailThreadsRelations = relations(emailThreads, ({ one }) => ({
@@ -180,6 +196,17 @@ export const searchIndexRelations = relations(searchIndex, ({ one }) => ({
   user: one(users, {
     fields: [searchIndex.userId],
     references: [users.id],
+  }),
+}));
+
+export const meetingChecklistsRelations = relations(meetingChecklists, ({ one }) => ({
+  user: one(users, {
+    fields: [meetingChecklists.userId],
+    references: [users.id],
+  }),
+  meeting: one(meetings, {
+    fields: [meetingChecklists.meetingId],
+    references: [meetings.id],
   }),
 }));
 
@@ -219,6 +246,13 @@ export const insertSearchIndexSchema = createInsertSchema(searchIndex).omit({
   updatedAt: true,
 });
 
+export const insertMeetingChecklistSchema = createInsertSchema(meetingChecklists).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -237,6 +271,9 @@ export type MeetingRecommendation = typeof meetingRecommendations.$inferSelect;
 
 export type InsertSearchIndex = z.infer<typeof insertSearchIndexSchema>;
 export type SearchIndex = typeof searchIndex.$inferSelect;
+
+export type InsertMeetingChecklist = z.infer<typeof insertMeetingChecklistSchema>;
+export type MeetingChecklist = typeof meetingChecklists.$inferSelect;
 
 // Meeting with client data
 export type MeetingWithClient = Meeting & {

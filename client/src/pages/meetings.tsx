@@ -15,6 +15,7 @@ import VideoCall from "@/components/video-call";
 import { MeetingTranscript } from "@/components/meeting-transcript";
 import { MeetingAnalytics } from "@/components/meeting-analytics";
 import { MeetingRecommendations } from "@/components/meeting-recommendations";
+import { MeetingPreparationChecklist } from "@/components/meeting-preparation-checklist";
 import type { MeetingWithClient } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
 
@@ -366,7 +367,10 @@ export default function Meetings() {
                 {selectedMeeting.title} - AI Insights
               </DialogTitle>
             </DialogHeader>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 overflow-y-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 overflow-y-auto">
+              <div className="space-y-4">
+                <MeetingPreparationChecklist meeting={selectedMeeting} />
+              </div>
               <div className="space-y-4">
                 <MeetingTranscript meeting={selectedMeeting} />
               </div>

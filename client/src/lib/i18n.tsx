@@ -196,6 +196,24 @@ const translations = {
     "email.keyDecisions": "Key Decisions",
     "email.nextSteps": "Next Steps",
     
+    // Meeting Preparation
+    "meetings.preparation.title": "Meeting Preparation",
+    "meetings.preparation.noChecklist": "No preparation checklist found for this meeting.",
+    "meetings.preparation.generating": "Generating checklist...",
+    "meetings.preparation.generateChecklist": "Generate AI Checklist",
+    "meetings.preparation.completed": "completed",
+    "meetings.preparation.items": "items",
+    "meetings.preparation.allComplete": "All preparation tasks completed!",
+    "meetings.preparation.categories.preparation": "Preparation",
+    "meetings.preparation.categories.technical": "Technical Setup",
+    "meetings.preparation.categories.logistics": "Logistics",
+    "meetings.preparation.categories.strategy": "Strategy",
+    "meetings.preparation.categories.data": "Data & Analytics",
+    "meetings.preparation.categories.sales": "Sales",
+    "meetings.preparation.categories.research": "Research",
+    "meetings.preparation.categories.follow-up": "Follow-up",
+    "meetings.preparation.categories.contingency": "Contingency Planning",
+    
     // Common
     "common.loading": "Loading...",
     "common.error": "Error",
@@ -385,6 +403,24 @@ const translations = {
     "email.smartReply": "Réponse intelligente",
     "email.keyDecisions": "Décisions clés",
     "email.nextSteps": "Prochaines étapes",
+    
+    // Meeting Preparation
+    "meetings.preparation.title": "Préparation de réunion",
+    "meetings.preparation.noChecklist": "Aucune liste de préparation trouvée pour cette réunion.",
+    "meetings.preparation.generating": "Génération de la liste...",
+    "meetings.preparation.generateChecklist": "Générer une liste IA",
+    "meetings.preparation.completed": "terminé",
+    "meetings.preparation.items": "éléments",
+    "meetings.preparation.allComplete": "Toutes les tâches de préparation sont terminées !",
+    "meetings.preparation.categories.preparation": "Préparation",
+    "meetings.preparation.categories.technical": "Configuration technique",
+    "meetings.preparation.categories.logistics": "Logistique",
+    "meetings.preparation.categories.strategy": "Stratégie",
+    "meetings.preparation.categories.data": "Données et analytiques",
+    "meetings.preparation.categories.sales": "Ventes",
+    "meetings.preparation.categories.research": "Recherche",
+    "meetings.preparation.categories.follow-up": "Suivi",
+    "meetings.preparation.categories.contingency": "Planification de contingence",
     
     // Common
     "common.loading": "Chargement...",

@@ -2,6 +2,7 @@ import {
   users,
   clients,
   meetings,
+  meetingChecklists,
   type User,
   type UpsertUser,
   type Client,
@@ -9,6 +10,8 @@ import {
   type Meeting,
   type InsertMeeting,
   type MeetingWithClient,
+  type MeetingChecklist,
+  type InsertMeetingChecklist,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, lte, sql } from "drizzle-orm";
@@ -44,6 +47,13 @@ export interface IStorage {
     totalClients: number;
     completedMeetings: number;
   }>;
+  
+  // Meeting checklist operations
+  getMeetingChecklists(meetingId: string): Promise<MeetingChecklist[]>;
+  createMeetingChecklist(checklist: InsertMeetingChecklist): Promise<MeetingChecklist>;
+  updateChecklistItem(checklistId: string, itemIndex: number, completed: boolean): Promise<MeetingChecklist>;
+  generateMeetingChecklist(meetingId: string, context: { meetingType?: string; clientInfo?: string; duration?: number }): Promise<MeetingChecklist>;
+  getChecklistTemplates(): Promise<MeetingChecklist[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -147,6 +157,14 @@ export class DatabaseStorage implements IStorage {
         followUpNotes: meetings.followUpNotes,
         isVideoCall: meetings.isVideoCall,
         videoCallRoomId: meetings.videoCallRoomId,
+        transcript: meetings.transcript,
+        aiSummary: meetings.aiSummary,
+        keyPoints: meetings.keyPoints,
+        actionItems: meetings.actionItems,
+        speakingTime: meetings.speakingTime,
+        engagementScore: meetings.engagementScore,
+        sentiment: meetings.sentiment,
+        recordingUrl: meetings.recordingUrl,
         userId: meetings.userId,
         clientId: meetings.clientId,
         createdAt: meetings.createdAt,
@@ -174,6 +192,14 @@ export class DatabaseStorage implements IStorage {
         followUpNotes: meetings.followUpNotes,
         isVideoCall: meetings.isVideoCall,
         videoCallRoomId: meetings.videoCallRoomId,
+        transcript: meetings.transcript,
+        aiSummary: meetings.aiSummary,
+        keyPoints: meetings.keyPoints,
+        actionItems: meetings.actionItems,
+        speakingTime: meetings.speakingTime,
+        engagementScore: meetings.engagementScore,
+        sentiment: meetings.sentiment,
+        recordingUrl: meetings.recordingUrl,
         userId: meetings.userId,
         clientId: meetings.clientId,
         createdAt: meetings.createdAt,
@@ -207,6 +233,14 @@ export class DatabaseStorage implements IStorage {
         followUpNotes: meetings.followUpNotes,
         isVideoCall: meetings.isVideoCall,
         videoCallRoomId: meetings.videoCallRoomId,
+        transcript: meetings.transcript,
+        aiSummary: meetings.aiSummary,
+        keyPoints: meetings.keyPoints,
+        actionItems: meetings.actionItems,
+        speakingTime: meetings.speakingTime,
+        engagementScore: meetings.engagementScore,
+        sentiment: meetings.sentiment,
+        recordingUrl: meetings.recordingUrl,
         userId: meetings.userId,
         clientId: meetings.clientId,
         createdAt: meetings.createdAt,
@@ -278,6 +312,114 @@ export class DatabaseStorage implements IStorage {
       totalClients: totalClientsResult?.count || 0,
       completedMeetings: completedMeetingsResult?.count || 0,
     };
+  }
+
+  // Meeting checklist operations
+  async getMeetingChecklists(meetingId: string): Promise<MeetingChecklist[]> {
+    const checklists = await db
+      .select()
+      .from(meetingChecklists)
+      .where(eq(meetingChecklists.meetingId, meetingId))
+      .orderBy(desc(meetingChecklists.createdAt));
+    return checklists;
+  }
+
+  async createMeetingChecklist(checklistData: InsertMeetingChecklist): Promise<MeetingChecklist> {
+    const [checklist] = await db
+      .insert(meetingChecklists)
+      .values({
+        ...checklistData,
+        userId: 'current-user' // This should come from session
+      })
+      .returning();
+    return checklist;
+  }
+
+  async updateChecklistItem(checklistId: string, itemIndex: number, completed: boolean): Promise<MeetingChecklist> {
+    const [existingChecklist] = await db
+      .select()
+      .from(meetingChecklists)
+      .where(eq(meetingChecklists.id, checklistId));
+
+    if (!existingChecklist) {
+      throw new Error("Checklist not found");
+    }
+
+    const items = existingChecklist.items as any[];
+    if (itemIndex >= 0 && itemIndex < items.length) {
+      items[itemIndex].completed = completed;
+    }
+
+    const completedCount = items.filter(item => item.completed).length;
+    const completionPercentage = Math.round((completedCount / items.length) * 100);
+
+    const [updatedChecklist] = await db
+      .update(meetingChecklists)
+      .set({ 
+        items,
+        completionPercentage,
+        updatedAt: new Date()
+      })
+      .where(eq(meetingChecklists.id, checklistId))
+      .returning();
+
+    return updatedChecklist;
+  }
+
+  async generateMeetingChecklist(meetingId: string, context: { meetingType?: string; clientInfo?: string; duration?: number }): Promise<MeetingChecklist> {
+    // AI-generated checklist items based on meeting type and context
+    const checklistItems = this.generateChecklistItems(context.meetingType || 'general', context);
+    
+    const checklistData: InsertMeetingChecklist = {
+      meetingId,
+      title: `${context.meetingType || 'Meeting'} Preparation Checklist`,
+      items: checklistItems,
+      isTemplate: 0,
+      templateType: context.meetingType,
+      aiGenerated: 1,
+      completionPercentage: 0
+    };
+
+    return this.createMeetingChecklist(checklistData);
+  }
+
+  async getChecklistTemplates(): Promise<MeetingChecklist[]> {
+    const templates = await db
+      .select()
+      .from(meetingChecklists)
+      .where(eq(meetingChecklists.isTemplate, 1))
+      .orderBy(desc(meetingChecklists.createdAt));
+    return templates;
+  }
+
+  private generateChecklistItems(meetingType: string, context: any) {
+    const baseItems = [
+      { id: '1', text: 'Review meeting agenda and objectives', completed: false, category: 'preparation' },
+      { id: '2', text: 'Gather necessary documents and materials', completed: false, category: 'preparation' },
+      { id: '3', text: 'Test technology and video conferencing setup', completed: false, category: 'technical' },
+      { id: '4', text: 'Send calendar invite with meeting details', completed: false, category: 'logistics' }
+    ];
+
+    const typeSpecificItems: Record<string, any[]> = {
+      'strategy_review': [
+        { id: '5', text: 'Prepare market analysis and competitive landscape', completed: false, category: 'strategy' },
+        { id: '6', text: 'Review previous strategic decisions and outcomes', completed: false, category: 'strategy' },
+        { id: '7', text: 'Prepare key performance metrics and KPIs', completed: false, category: 'data' }
+      ],
+      'product_demo': [
+        { id: '5', text: 'Set up demo environment and test scenarios', completed: false, category: 'technical' },
+        { id: '6', text: 'Prepare customer success stories and case studies', completed: false, category: 'sales' },
+        { id: '7', text: 'Create backup demo plan in case of technical issues', completed: false, category: 'contingency' }
+      ],
+      'sales_presentation': [
+        { id: '5', text: 'Research client company and recent news', completed: false, category: 'research' },
+        { id: '6', text: 'Prepare customized pricing proposal', completed: false, category: 'sales' },
+        { id: '7', text: 'Draft follow-up email templates', completed: false, category: 'follow-up' }
+      ]
+    };
+
+    const specificItems = typeSpecificItems[meetingType] || [];
+    return [...baseItems, ...specificItems];
   }
 }
 

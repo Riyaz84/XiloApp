@@ -11,6 +11,7 @@ import searchRoutes from "./routes/search";
 import recommendationsRoutes from "./routes/recommendations";
 import analyticsRoutes from "./routes/analytics";
 import emailRoutes from "./routes/email";
+import checklistRoutes from "./routes/checklist";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -23,6 +24,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/search", searchRoutes);
   app.use("/api/recommendations", recommendationsRoutes);
   app.use("/api/analytics", analyticsRoutes);
+  app.use("/api/checklists", checklistRoutes);
 
 
   // Client routes
