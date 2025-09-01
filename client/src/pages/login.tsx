@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { signInWithGoogle, signInWithEmail, signUpWithEmail, resetPassword } from "@/lib/auth";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -170,12 +170,12 @@ export default function LoginPage() {
       <div className="relative z-10 flex items-center justify-center min-h-screen p-4">
         <Card className="w-full max-w-md bg-gradient-to-br from-slate-800/50 to-purple-900/30 backdrop-blur-sm border border-purple-500/20">
           <CardHeader className="text-center">
-            <div className="flex items-center justify-center space-x-3 mb-6">
-              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
+            <Link href="/" className="flex items-center justify-center space-x-3 mb-6 cursor-pointer group transition-all duration-200 hover:scale-105">
+              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center group-hover:shadow-lg group-hover:shadow-purple-500/25 transition-all duration-200">
                 <Calendar className="w-7 h-7 text-white" />
               </div>
-              <span className="text-3xl font-bold text-white">Zilo</span>
-            </div>
+              <span className="text-3xl font-bold text-white group-hover:text-purple-200 transition-colors duration-200">Zilo</span>
+            </Link>
             <CardTitle className="text-2xl font-semibold text-white leading-tight">Welcome Back</CardTitle>
             <CardDescription className="text-slate-200 text-base leading-relaxed mt-2">
               Sign in to your account or create a new one
