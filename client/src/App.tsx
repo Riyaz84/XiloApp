@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import Landing from "@/pages/landing";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
+import TimerPage from "@/pages/timer-page";
 import Clients from "@/pages/clients";
 import Meetings from "@/pages/meetings";
 import Calendar from "@/pages/calendar";
@@ -53,6 +54,18 @@ function AuthWrapper() {
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Dashboard />
+            </main>
+            <ChatbotWidget />
+          </div>
+        );
+      }} />
+      <Route path="/timer" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return (
+          <div className="min-h-screen flex bg-background">
+            <Sidebar />
+            <main className="flex-1 ml-64 min-h-screen">
+              <TimerPage />
             </main>
             <ChatbotWidget />
           </div>

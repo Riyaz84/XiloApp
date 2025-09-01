@@ -417,10 +417,6 @@ export default function Dashboard() {
           <SearchCopilot />
         </div>
 
-        {/* Timer Section */}
-        <div className="mb-8">
-          <Timer />
-        </div>
 
         {/* Document Management Section */}
         <Card className="mb-8">
