@@ -59,7 +59,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const remoteVideoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
-  const backgroundImageRef = useRef<HTMLImageElement>(null);
+  const backgroundImageRef = useRef<HTMLImageElement | null>(null);
   const segmentationRef = useRef<SelfieSegmentation | null>(null);
   const faceMeshRef = useRef<FaceMesh | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -165,7 +165,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
               } else {
                 // Load the image
                 if (!backgroundImageRef.current) {
-                  backgroundImageRef.current = new Image();
+                  backgroundImageRef.current = document.createElement('img');
                 }
                 backgroundImageRef.current.crossOrigin = 'anonymous';
                 backgroundImageRef.current.onload = () => {
@@ -281,7 +281,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
       setSelectedBackground('custom');
       
       // Preload the image to ensure it's ready for canvas rendering
-      const preloadImg = new Image();
+      const preloadImg = document.createElement('img');
       preloadImg.onload = () => {
         console.log('Custom background image loaded successfully');
       };
