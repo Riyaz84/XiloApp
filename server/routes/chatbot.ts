@@ -11,6 +11,58 @@ const ollamaClient = new Ollama({
   host: 'http://127.0.0.1:11434' // Default Ollama host
 });
 
+// Generate contextual fallback responses when LLaMA is not available
+function generateContextualFallback(message: string, context?: { section?: string; documentId?: string; data?: any }): string {
+  const lowerMessage = message.toLowerCase();
+  
+  // Common questions and responses
+  if (lowerMessage.includes('help') || lowerMessage.includes('how')) {
+    if (context?.section === 'meetings') {
+      return "I can help you with meetings! You can schedule new meetings, manage existing ones, set up recurring meetings, and track meeting outcomes. Try creating a meeting by clicking the 'New Meeting' button, or ask me about specific meeting management features.";
+    } else if (context?.section === 'clients') {
+      return "I can help you manage your clients! You can add new clients, update contact information, track client interactions, and view client history. Try adding a new client or ask me about organizing your client relationships.";
+    } else if (context?.section === 'calendar') {
+      return "I can help you with calendar management! You can view your schedule, check for conflicts, plan your time, and integrate with external calendars. Ask me about scheduling strategies or time management tips.";
+    } else if (context?.section === 'timer') {
+      return "I can help you with time tracking! The timer lets you track work sessions, categorize your time, and associate sessions with specific meetings or tasks. Try starting a timer and I can guide you through the features.";
+    } else if (context?.section === 'documents') {
+      return "I can help you with document management! You can upload documents, organize files, and even use AI analysis to summarize and extract key points from your documents. Try uploading a document and using the analysis features.";
+    }
+  }
+  
+  if (lowerMessage.includes('meeting') || lowerMessage.includes('schedule')) {
+    return "For meeting management, you can create new meetings, set recurring schedules, invite participants, and track outcomes. Would you like help with scheduling a specific type of meeting or managing your existing meetings?";
+  }
+  
+  if (lowerMessage.includes('client') || lowerMessage.includes('contact')) {
+    return "For client management, you can add client information, track communication history, organize contacts by categories, and set follow-up reminders. What specific aspect of client management can I help you with?";
+  }
+  
+  if (lowerMessage.includes('time') || lowerMessage.includes('track')) {
+    return "The timer feature helps you track work sessions and productivity. You can categorize your time, associate sessions with meetings, and view detailed history. Would you like help with time tracking or productivity tips?";
+  }
+  
+  if (lowerMessage.includes('document') || lowerMessage.includes('file')) {
+    return "For document management, you can upload various file types, organize them, and use AI analysis for summaries and key insights. The system supports PDFs, Word docs, images, and more. What kind of document help do you need?";
+  }
+  
+  // Default contextual response
+  const sectionHelp = {
+    dashboard: "From the dashboard, you can see your meeting overview, recent activities, and key metrics. What would you like to focus on?",
+    meetings: "In the Meetings section, you can create, schedule, and manage all your meetings. What meeting task can I help you with?",
+    clients: "In the Clients section, you can manage your client relationships and contact information. How can I help with your clients?",
+    calendar: "The Calendar helps you visualize and manage your schedule. What scheduling help do you need?",
+    timer: "The Timer tracks your work sessions and productivity. Would you like help with time management?",
+    documents: "The Documents section stores and analyzes your files. What document management help do you need?",
+    automation: "Automation helps streamline your workflow. What processes would you like to automate?",
+    settings: "In Settings, you can customize your RIA MeetSync experience. What would you like to configure?"
+  };
+  
+  const contextResponse = context?.section ? sectionHelp[context.section as keyof typeof sectionHelp] : null;
+  
+  return contextResponse || "I'm here to help you with RIA MeetSync! I can assist with meetings, clients, time tracking, documents, and more. What specific area would you like help with?";
+}
+
 // Generate contextual system prompts based on current page/section
 function getContextualPrompt(context?: { section?: string; documentId?: string; data?: any }): string {
   const basePrompt = 'You are a helpful assistant for RIA MeetSync, an enterprise client meeting management application.';
@@ -147,7 +199,7 @@ router.post("/chat", async (req, res) => {
       // Fallback to intelligent response generation if Ollama is not available
       console.warn("Ollama not available, using fallback:", ollamaError?.message || ollamaError);
       
-      let fallbackContent = "I'm here to help you with RIA MeetSync! However, the AI assistant is currently setting up. Please try again in a moment, or feel free to ask me about scheduling meetings, managing clients, or any other features of the application.";
+      let fallbackContent = generateContextualFallback(message, context);
       
       // Check if this is a meeting description generation request
       if (message.toLowerCase().includes('generate a professional meeting description') || 
