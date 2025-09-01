@@ -34,11 +34,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Automation routes
   app.use("/api/automation", automationRoutes);
 
-  // n8n dashboard route - proxy to local n8n server
+  // n8n dashboard route - serve our visual workflow builder
   app.get("/dashboard/n8n*", (req, res) => {
-    // Redirect to the actual n8n server running on port 5678
-    const n8nUrl = `http://localhost:5678${req.path.replace('/dashboard/n8n', '')}`;
-    res.redirect(302, n8nUrl);
+    // Since n8n has startup issues in Replit, redirect to our automation page
+    res.redirect(302, "/automation");
   });
 
 

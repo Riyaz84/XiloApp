@@ -127,6 +127,18 @@ function AuthWrapper() {
           </div>
         );
       }} />
+      <Route path="/dashboard/n8n" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return (
+          <div className="min-h-screen flex bg-secondary-50">
+            <Sidebar />
+            <main className="flex-1 ml-64 min-h-screen">
+              <Automation />
+            </main>
+            <ChatbotWidget />
+          </div>
+        );
+      }} />
       <Route component={NotFound} />
     </Switch>
   );

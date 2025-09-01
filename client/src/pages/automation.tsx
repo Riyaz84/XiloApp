@@ -20,6 +20,13 @@ export default function AutomationPage() {
   const [isNewWorkflowOpen, setIsNewWorkflowOpen] = useState(false);
   const [selectedTab, setSelectedTab] = useState("workflows");
   const [showVisualBuilder, setShowVisualBuilder] = useState(false);
+  
+  // Auto-open visual builder if accessed via /dashboard/n8n
+  useEffect(() => {
+    if (window.location.pathname.includes('/dashboard/n8n')) {
+      setShowVisualBuilder(true);
+    }
+  }, []);
 
   const { data: automationStatus, isLoading: statusLoading } = useQuery<{
     totalExecutions: number;
