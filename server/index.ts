@@ -68,9 +68,21 @@ app.use((req, res, next) => {
     port,
     host: "0.0.0.0",
     reusePort: true,
-  }, () => {
+  }, async () => {
     log(`serving on port ${port}`);
-    log("n8n automation available - start manually via /automation page");
+    
+    // Auto-start n8n automation server
+    try {
+      log("Starting n8n automation server...");
+      const n8nStarted = await n8nManager.startN8n();
+      if (n8nStarted) {
+        log("n8n automation server startup initiated - will be ready in 30-60 seconds");
+      } else {
+        log("n8n automation server failed to start - check configuration");
+      }
+    } catch (error) {
+      log(`n8n automation server error: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
     
     // Notification service temporarily disabled during database migration
     // const notificationService = getNotificationService(storage);
