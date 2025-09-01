@@ -167,6 +167,23 @@ export default function Product() {
                 Home
               </Button>
             </Link>
+            <Button 
+              onClick={() => window.location.href = '/product'}
+              variant="ghost"
+              className="text-purple-200 hover:text-white transition-colors"
+              data-testid="nav-product"
+            >
+              Product
+            </Button>
+            <Link href="/use-cases">
+              <Button 
+                variant="ghost"
+                className="text-white hover:text-purple-200 transition-colors"
+                data-testid="nav-usecases"
+              >
+                Use Cases
+              </Button>
+            </Link>
             <Link href="/pricing">
               <Button 
                 variant="ghost"
