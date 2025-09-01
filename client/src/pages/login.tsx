@@ -176,27 +176,27 @@ export default function LoginPage() {
               </div>
               <span className="text-3xl font-bold text-white group-hover:text-purple-200 transition-colors duration-200">Zilo</span>
             </Link>
-            <CardTitle className="text-2xl font-semibold text-white leading-tight">Welcome Back</CardTitle>
+            <CardTitle className="text-2xl font-semibold text-white leading-tight">{t('login.title')}</CardTitle>
             <CardDescription className="text-slate-200 text-base leading-relaxed mt-2">
-              Sign in to your account or create a new one
+              {t('login.subtitle')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <Tabs value={currentTab} onValueChange={setCurrentTab} className="w-full">
               <TabsList className="grid w-full grid-cols-3 bg-slate-800/70 border border-slate-700/50">
-                <TabsTrigger value="login" className="text-slate-200 font-medium data-[state=active]:bg-purple-600 data-[state=active]:text-white">Login</TabsTrigger>
-                <TabsTrigger value="signup" className="text-slate-200 font-medium data-[state=active]:bg-purple-600 data-[state=active]:text-white">Sign Up</TabsTrigger>
-                <TabsTrigger value="forgot" className="text-slate-200 font-medium data-[state=active]:bg-purple-600 data-[state=active]:text-white">Forgot</TabsTrigger>
+                <TabsTrigger value="login" className="text-slate-200 font-medium data-[state=active]:bg-purple-600 data-[state=active]:text-white">{t('login.tabLogin')}</TabsTrigger>
+                <TabsTrigger value="signup" className="text-slate-200 font-medium data-[state=active]:bg-purple-600 data-[state=active]:text-white">{t('login.tabSignUp')}</TabsTrigger>
+                <TabsTrigger value="forgot" className="text-slate-200 font-medium data-[state=active]:bg-purple-600 data-[state=active]:text-white">{t('login.tabForgot')}</TabsTrigger>
               </TabsList>
               
               <TabsContent value="login" className="space-y-4">
                 <form onSubmit={loginForm.handleSubmit(handleEmailSignIn)} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="login-email" className="text-white font-medium text-sm">Email</Label>
+                    <Label htmlFor="login-email" className="text-white font-medium text-sm">{t('form.email')}</Label>
                     <Input
                       id="login-email"
                       type="email"
-                      placeholder="Enter your email"
+                      placeholder={t('login.emailPlaceholder')}
                       className="bg-slate-800/70 border-slate-600/50 text-white placeholder:text-slate-300 h-11 text-base focus:border-purple-400 focus:ring-1 focus:ring-purple-400"
                       {...loginForm.register("email")}
                       data-testid="input-login-email"
@@ -207,12 +207,12 @@ export default function LoginPage() {
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="login-password" className="text-white font-medium text-sm">Password</Label>
+                    <Label htmlFor="login-password" className="text-white font-medium text-sm">{t('form.password')}</Label>
                     <div className="relative">
                       <Input
                         id="login-password"
                         type={showPassword ? "text" : "password"}
-                        placeholder="Enter your password"
+                        placeholder={t('login.passwordPlaceholder')}
                         className="bg-slate-800/70 border-slate-600/50 text-white placeholder:text-slate-300 pr-10 h-11 text-base focus:border-purple-400 focus:ring-1 focus:ring-purple-400"
                         {...loginForm.register("password")}
                         data-testid="input-login-password"
@@ -243,7 +243,7 @@ export default function LoginPage() {
                     data-testid="button-email-signin"
                   >
                     {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                    Sign In
+                    {t('login.signIn')}
                   </Button>
                 </form>
               </TabsContent>
@@ -255,7 +255,7 @@ export default function LoginPage() {
                     <Input
                       id="signup-email"
                       type="email"
-                      placeholder="Enter your email"
+                      placeholder={t('login.emailPlaceholder')}
                       className="bg-slate-800/50 border-purple-500/30 text-white placeholder:text-slate-400"
                       {...signUpForm.register("email")}
                       data-testid="input-signup-email"
@@ -314,7 +314,7 @@ export default function LoginPage() {
                     <Input
                       id="forgot-email"
                       type="email"
-                      placeholder="Enter your email"
+                      placeholder={t('login.emailPlaceholder')}
                       className="bg-slate-800/50 border-purple-500/30 text-white placeholder:text-slate-400"
                       {...forgotPasswordForm.register("email")}
                       data-testid="input-forgot-email"
@@ -363,11 +363,11 @@ export default function LoginPage() {
                   <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                 </svg>
               )}
-              Continue with Google
+              {t('login.continueWithGoogle')}
             </Button>
             
             <div className="text-center text-sm text-slate-300 mt-6 leading-relaxed">
-              By continuing, you agree to our Terms of Service and Privacy Policy
+              {t('login.termsAgreement')}
             </div>
           </CardContent>
         </Card>

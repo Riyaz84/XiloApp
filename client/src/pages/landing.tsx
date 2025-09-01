@@ -52,7 +52,7 @@ export default function Landing() {
               className="text-white hover:text-purple-200 transition-colors"
               data-testid="nav-product"
             >
-              Product
+              {t('nav.product')}
             </Button>
             <Button 
               onClick={() => window.location.href = '/use-cases'}
@@ -60,7 +60,7 @@ export default function Landing() {
               className="text-white hover:text-purple-200 transition-colors"
               data-testid="nav-usecases"
             >
-              Use Cases
+              {t('nav.usecases')}
             </Button>
             <Button 
               onClick={() => window.location.href = '/pricing'}

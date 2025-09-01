@@ -13,6 +13,8 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 const translations = {
   en: {
     // Navigation
+    "nav.product": "Product",
+    "nav.usecases": "Use Cases",
     "nav.pricing": "Pricing",
     "nav.dashboard": "Dashboard", 
     "nav.signin": "Sign In",
@@ -52,11 +54,17 @@ const translations = {
     "features.realTimeAnalyticsDesc": "Live insights and performance metrics",
     
     // Login Page
-    "login.title": "Welcome to Zilo",
-    "login.subtitle": "Sign in to access your client meeting management dashboard",
+    "login.title": "Welcome Back",
+    "login.subtitle": "Sign in to your account or create a new one",
+    "login.tabLogin": "Login",
+    "login.tabSignUp": "Sign Up", 
+    "login.tabForgot": "Forgot",
+    "login.emailPlaceholder": "Enter your email",
+    "login.passwordPlaceholder": "Enter your password",
+    "login.signIn": "Sign In",
     "login.continueWithGoogle": "Continue with Google",
     "login.continueWithApple": "Continue with Apple", 
-    "login.termsAgreement": "By signing in, you agree to our terms of service and privacy policy.",
+    "login.termsAgreement": "By continuing, you agree to our Terms of Service and Privacy Policy",
     "login.success": "Success!",
     "login.googleSuccess": "Signed in with Google successfully",
     "login.appleSuccess": "Signed in with Apple successfully",
@@ -178,6 +186,7 @@ const translations = {
     // Forms
     "form.name": "Name",
     "form.email": "Email",
+    "form.password": "Password",
     "form.phone": "Phone",
     "form.company": "Company",
     "form.position": "Position",
@@ -362,6 +371,8 @@ const translations = {
   },
   fr: {
     // Navigation
+    "nav.product": "Produit",
+    "nav.usecases": "Cas d'Usage",
     "nav.pricing": "Tarifs",
     "nav.dashboard": "Tableau de bord",
     "nav.signin": "Se connecter",
@@ -401,11 +412,17 @@ const translations = {
     "features.realTimeAnalyticsDesc": "Insights en direct et métriques de performance",
     
     // Login Page
-    "login.title": "Bienvenue sur Zilo",
-    "login.subtitle": "Connectez-vous pour accéder à votre tableau de bord de gestion des réunions clients",
+    "login.title": "Bon Retour",
+    "login.subtitle": "Connectez-vous à votre compte ou créez-en un nouveau",
+    "login.tabLogin": "Connexion",
+    "login.tabSignUp": "S'inscrire", 
+    "login.tabForgot": "Oublié",
+    "login.emailPlaceholder": "Entrez votre email",
+    "login.passwordPlaceholder": "Entrez votre mot de passe",
+    "login.signIn": "Se Connecter",
     "login.continueWithGoogle": "Continuer avec Google",
     "login.continueWithApple": "Continuer avec Apple",
-    "login.termsAgreement": "En vous connectant, vous acceptez nos conditions d'utilisation et notre politique de confidentialité.",
+    "login.termsAgreement": "En continuant, vous acceptez nos Conditions de Service et Politique de Confidentialité",
     "login.success": "Succès !",
     "login.googleSuccess": "Connecté avec Google avec succès",
     "login.appleSuccess": "Connecté avec Apple avec succès", 
@@ -527,6 +544,7 @@ const translations = {
     // Forms
     "form.name": "Nom",
     "form.email": "Email",
+    "form.password": "Mot de passe",
     "form.phone": "Téléphone",
     "form.company": "Entreprise",
     "form.position": "Poste",
