@@ -88,6 +88,18 @@ export default function Calendar() {
     return colors[status as keyof typeof colors] || "bg-gray-500";
   };
 
+  const getStatusHexColor = (status: string) => {
+    const colors = {
+      confirmed: "#10b981",      // green-500
+      pending: "#eab308",        // yellow-500  
+      completed: "#059669",      // green-600
+      cancelled: "#ef4444",      // red-500
+      rescheduled: "#ca8a04",    // yellow-600
+      scheduled: "#3b82f6",      // blue-500
+    };
+    return colors[status as keyof typeof colors] || "#6b7280"; // gray-500
+  };
+
   const today = new Date().toISOString().split('T')[0];
   const days = getDaysInMonth();
 
@@ -213,9 +225,9 @@ export default function Calendar() {
                           {dayMeetings.slice(0, 3).map((meeting) => (
                             <div
                               key={meeting.id}
-                              className="text-xs p-1 rounded bg-white shadow-sm border-l-2 truncate cursor-pointer hover:bg-secondary-50 transition-colors"
-                              style={{ borderLeftColor: getStatusColor(meeting.status).replace('bg-', '#') }}
-                              title={`${meeting.time} - ${meeting.title} with ${meeting.client.name}`}
+                              className="text-xs p-1 rounded bg-white shadow-sm border-l-4 truncate cursor-pointer hover:bg-secondary-50 transition-colors"
+                              style={{ borderLeftColor: getStatusHexColor(meeting.status) }}
+                              title={`${meeting.time} - ${meeting.title} with ${meeting.client.name} (${meeting.status})`}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setSelectedMeeting(meeting);
@@ -313,6 +325,10 @@ export default function Calendar() {
                   <div className="flex items-center space-x-2">
                     <div className="w-3 h-3 rounded-full bg-red-500"></div>
                     <span className="text-sm text-secondary-600">Cancelled</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-3 h-3 rounded-full bg-yellow-600"></div>
+                    <span className="text-sm text-secondary-600">Rescheduled</span>
                   </div>
                 </div>
               </CardContent>
