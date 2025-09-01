@@ -95,6 +95,11 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const recordingStartTime = useRef<number>(0);
+  
+  // Auto recording countdown state
+  const [isCountdownActive, setIsCountdownActive] = useState(false);
+  const [countdownNumber, setCountdownNumber] = useState(3);
+  const countdownTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Initialize MediaPipe models
   useEffect(() => {
@@ -763,6 +768,46 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
     }
   };
 
+  // Auto recording with countdown
+  const startAutoRecording = () => {
+    if (isRecording || isCountdownActive) return;
+    
+    setIsCountdownActive(true);
+    setCountdownNumber(3);
+    
+    const countdown = (num: number) => {
+      if (num > 0) {
+        setCountdownNumber(num);
+        countdownTimeoutRef.current = setTimeout(() => {
+          countdown(num - 1);
+        }, 1000);
+      } else {
+        setIsCountdownActive(false);
+        startRecording();
+      }
+    };
+    
+    countdown(3);
+  };
+
+  const cancelAutoRecording = () => {
+    if (countdownTimeoutRef.current) {
+      clearTimeout(countdownTimeoutRef.current);
+      countdownTimeoutRef.current = null;
+    }
+    setIsCountdownActive(false);
+    setCountdownNumber(3);
+  };
+
+  // Cleanup countdown on unmount
+  useEffect(() => {
+    return () => {
+      if (countdownTimeoutRef.current) {
+        clearTimeout(countdownTimeoutRef.current);
+      }
+    };
+  }, []);
+
   const stopScreenShare = async () => {
     try {
       // Use stored camera stream or get new one
@@ -905,6 +950,28 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
                 muted
                 className={`w-full h-full object-cover ${isScreenSharing ? 'screen-share-video' : 'camera-video'} ${selectedBackground !== 'none' ? 'virtual-background-active' : ''}`}
               />
+              
+              {/* Countdown Overlay */}
+              {isCountdownActive && (
+                <div className="absolute inset-0 bg-black bg-opacity-85 flex items-center justify-center z-50">
+                  <div className="text-center">
+                    <div className="text-9xl font-bold text-white mb-6 animate-bounce">
+                      {countdownNumber}
+                    </div>
+                    <div className="text-white text-2xl mb-8 font-semibold">
+                      Recording starts in {countdownNumber}...
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={cancelAutoRecording}
+                      className="bg-white bg-opacity-20 text-white border-white hover:bg-white hover:bg-opacity-30 px-8 py-3"
+                      data-testid="button-cancel-countdown"
+                    >
+                      Cancel Auto Record
+                    </Button>
+                  </div>
+                </div>
+              )}
               {selectedBackground !== 'none' && (
                 <div className="absolute top-2 left-2 bg-purple-600 text-white px-2 py-1 rounded-md text-xs flex items-center">
                   <Image className="w-3 h-3 mr-1" />
@@ -1041,8 +1108,26 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
             onClick={isRecording ? stopRecording : startRecording}
             className={`rounded-full w-12 h-12 ${isRecording ? 'animate-pulse' : ''}`}
             data-testid="button-record"
+            disabled={isCountdownActive}
           >
             {isRecording ? <Square className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
+          </Button>
+          
+          {/* Auto Record Button */}
+          <Button
+            variant={isCountdownActive ? "default" : "secondary"}
+            size="lg"
+            onClick={isCountdownActive ? cancelAutoRecording : startAutoRecording}
+            className={`rounded-full w-12 h-12 ${isCountdownActive ? 'animate-pulse bg-orange-500 hover:bg-orange-600' : ''}`}
+            data-testid="button-auto-record"
+            disabled={isRecording}
+            title={isCountdownActive ? 'Cancel countdown' : 'Auto record (3-2-1 countdown)'}
+          >
+            {isCountdownActive ? (
+              <span className="text-lg font-bold">{countdownNumber}</span>
+            ) : (
+              <span className="text-xs font-bold">123</span>
+            )}
           </Button>
           
           <Button
