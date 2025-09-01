@@ -5,6 +5,7 @@ import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, 
 import SubscriptionBadge from "@/components/subscription-badge";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import ziloLogo from "@/assets/zilo-logo.png";
 
 export default function Sidebar() {
   const [location] = useLocation();
@@ -36,9 +37,7 @@ export default function Sidebar() {
     <aside className="w-64 bg-white shadow-lg border-r border-secondary-100 fixed h-full z-30 lg:block" data-testid="sidebar">
       <div className="p-6 border-b border-secondary-100">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
-            <Calendar className="text-white w-6 h-6" />
-          </div>
+          <img src={ziloLogo} alt="Zilo Logo" className="w-10 h-10 rounded-lg" />
           <div className="flex-1">
             <h1 className="text-xl font-bold text-secondary-600">Zilo</h1>
             <div className="flex items-center space-x-2 mt-1">

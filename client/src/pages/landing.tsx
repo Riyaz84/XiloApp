@@ -5,6 +5,7 @@ import { signOut } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import ziloLogo from "@/assets/zilo-logo.png";
 
 export default function Landing() {
   const { isAuthenticated, user } = useAuth();
@@ -39,9 +40,7 @@ export default function Landing() {
         {/* Navigation */}
         <nav className="flex justify-between items-center mb-16">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
-              <Calendar className="w-6 h-6 text-white" />
-            </div>
+            <img src={ziloLogo} alt="Zilo Logo" className="w-10 h-10 rounded-xl" />
             <span className="text-2xl font-bold">Zilo</span>
           </div>
           <div className="flex space-x-6 items-center">
