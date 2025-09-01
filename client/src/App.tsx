@@ -17,6 +17,7 @@ import ChatbotSetup from "@/pages/chatbot-setup";
 import AIInsights from "@/pages/ai-insights";
 import PluginDownload from "@/pages/plugin-download";
 import Automation from "@/pages/automation";
+import Settings from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 import Sidebar from "@/components/sidebar";
 import { ChatbotWidget } from "@/components/chatbot";
@@ -134,6 +135,18 @@ function AuthWrapper() {
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Automation />
+            </main>
+            <ChatbotWidget />
+          </div>
+        );
+      }} />
+      <Route path="/settings" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return (
+          <div className="min-h-screen flex bg-secondary-50">
+            <Sidebar />
+            <main className="flex-1 ml-64 min-h-screen">
+              <Settings />
             </main>
             <ChatbotWidget />
           </div>
