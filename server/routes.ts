@@ -6,6 +6,7 @@ import { insertClientSchema, insertMeetingSchema } from "@shared/schema";
 import { hasActiveSubscription, PLANS } from "./subscription";
 import { z } from "zod";
 import { sendEmail, generateMeetingConfirmationEmail } from "./email-service";
+import { getNotificationService } from "./notification-service";
 import authRoutes from "./routes/auth";
 import chatbotRoutes from "./routes/chatbot";
 import searchRoutes from "./routes/search";
@@ -392,6 +393,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
     });
+  });
+
+  // Test endpoints for notification service
+  app.get("/api/notifications/status", async (req: any, res) => {
+    try {
+      const notificationService = getNotificationService(storage);
+      res.json({
+        isRunning: notificationService.isServiceRunning(),
+        message: notificationService.isServiceRunning() 
+          ? "Notification service is running and checking for meeting reminders" 
+          : "Notification service is not running"
+      });
+    } catch (error) {
+      console.error("Error checking notification status:", error);
+      res.status(500).json({ message: "Failed to check notification status" });
+    }
+  });
+
+  app.post("/api/notifications/test-reminder/:meetingId", async (req: any, res) => {
+    try {
+      const { meetingId } = req.params;
+      const notificationService = getNotificationService(storage);
+      const success = await notificationService.sendTestReminder(meetingId);
+      
+      if (success) {
+        res.json({ message: "Test reminder sent successfully" });
+      } else {
+        res.status(400).json({ message: "Failed to send test reminder" });
+      }
+    } catch (error) {
+      console.error("Error sending test reminder:", error);
+      res.status(500).json({ message: "Failed to send test reminder" });
+    }
   });
   
   return httpServer;

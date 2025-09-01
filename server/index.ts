@@ -2,6 +2,8 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { n8nManager } from "./n8n-server";
+import { getNotificationService } from "./notification-service";
+import { storage } from "./storage";
 
 const app = express();
 app.use(express.json());
@@ -69,5 +71,10 @@ app.use((req, res, next) => {
   }, () => {
     log(`serving on port ${port}`);
     log("n8n automation available - start manually via /automation page");
+    
+    // Start notification service for meeting reminders
+    const notificationService = getNotificationService(storage);
+    notificationService.start();
+    log("Meeting reminder notification service started");
   });
 })();
