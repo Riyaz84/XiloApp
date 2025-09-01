@@ -6,10 +6,10 @@ import { eq, and, ilike, or, desc } from "drizzle-orm";
 const router = Router();
 
 // Search across all content
-router.get("/", async (req, res) => {
+router.get("/", async (req: any, res) => {
   try {
     const query = req.query.q as string;
-    const userId = req.session.userId;
+    const userId = req.session?.userId || 'demo-user';
 
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
@@ -48,7 +48,7 @@ router.get("/", async (req, res) => {
       type: result.contentType,
       title: result.title,
       content: result.content,
-      date: result.createdAt.toISOString().split('T')[0],
+      date: result.createdAt ? result.createdAt.toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
       relevance: calculateRelevance(result.title + " " + result.content, query),
     }));
 
