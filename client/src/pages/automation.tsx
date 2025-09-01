@@ -11,6 +11,7 @@ import { Zap, Play, Pause, Settings2, Mail, Bot, Calendar, Users, Activity, Cloc
 import { useLanguage } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import { N8nStatusIndicator } from "@/components/N8nStatusIndicator";
+import { VisualWorkflowBuilder } from "@/components/VisualWorkflowBuilder";
 
 export default function AutomationPage() {
   const { t } = useLanguage();
@@ -18,6 +19,7 @@ export default function AutomationPage() {
   const queryClient = useQueryClient();
   const [isNewWorkflowOpen, setIsNewWorkflowOpen] = useState(false);
   const [selectedTab, setSelectedTab] = useState("workflows");
+  const [showVisualBuilder, setShowVisualBuilder] = useState(false);
 
   const { data: automationStatus, isLoading: statusLoading } = useQuery<{
     totalExecutions: number;
@@ -548,12 +550,7 @@ export default function AutomationPage() {
                 variant="outline" 
                 className="h-20 flex flex-col space-y-2"
                 onClick={() => {
-                  if (automationStatus?.n8nRunning) {
-                    window.open('http://localhost:5678', '_blank');
-                    toast({ title: "Opening Local n8n Editor", description: "Opening your local workflow builder..." });
-                  } else {
-                    toast({ title: "n8n Not Running", description: "Local n8n server is starting up...", variant: "destructive" });
-                  }
+                  setShowVisualBuilder(true);
                   setIsNewWorkflowOpen(false);
                 }}
               >
@@ -573,6 +570,19 @@ export default function AutomationPage() {
               </Button>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Visual Workflow Builder Modal */}
+      <Dialog open={showVisualBuilder} onOpenChange={setShowVisualBuilder}>
+        <DialogContent className="max-w-[95vw] max-h-[95vh] overflow-auto">
+          <DialogHeader>
+            <DialogTitle>Visual Workflow Builder</DialogTitle>
+            <DialogDescription>
+              Create automation workflows with a simple drag-and-drop interface
+            </DialogDescription>
+          </DialogHeader>
+          <VisualWorkflowBuilder onClose={() => setShowVisualBuilder(false)} />
         </DialogContent>
       </Dialog>
     </div>

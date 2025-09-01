@@ -22,7 +22,7 @@ class N8nManager {
       this.startTime = Date.now();
       console.log('Starting local n8n instance on port 5678...');
       
-      // Start n8n with minimal configuration for Replit
+      // Start n8n with simplified configuration for Replit
       this.n8nProcess = spawn('npx', ['n8n', 'start'], {
         env: {
           ...process.env,
@@ -31,10 +31,20 @@ class N8nManager {
           N8N_PROTOCOL: 'http',
           DB_TYPE: 'sqlite',
           DB_SQLITE_DATABASE: path.join(process.cwd(), 'n8n-data', 'database.sqlite'),
+          DB_SQLITE_POOL_SIZE: '3',
           N8N_USER_FOLDER: path.join(process.cwd(), 'n8n-data'),
           N8N_BASIC_AUTH_ACTIVE: 'false',
           N8N_SECURE_COOKIE: 'false',
-          N8N_PERSONALIZATION_ENABLED: 'false'
+          N8N_PERSONALIZATION_ENABLED: 'false',
+          N8N_DIAGNOSTICS_ENABLED: 'false',
+          N8N_VERSION_NOTIFICATIONS_ENABLED: 'false',
+          N8N_TEMPLATES_ENABLED: 'false',
+          N8N_ONBOARDING_FLOW_DISABLED: 'true',
+          N8N_RUNNERS_ENABLED: 'true',
+          N8N_LICENSE_AUTO_RENEWAL_ENABLED: 'false',
+          GENERIC_TIMEZONE: 'UTC',
+          NODE_ENV: 'development',
+          N8N_LOG_LEVEL: 'info'
         },
         stdio: ['ignore', 'pipe', 'pipe'],
         detached: false

@@ -94,7 +94,10 @@ export function N8nStatusIndicator() {
                 <Button 
                   variant="outline" 
                   size="sm"
-                  onClick={() => window.open('http://localhost:5678', '_blank')}
+                  onClick={() => {
+                    const n8nUrl = `${window.location.protocol}//${window.location.hostname}:5678`;
+                    window.open(n8nUrl, '_blank');
+                  }}
                 >
                   <Zap className="w-3 h-3 mr-1" />
                   Open
