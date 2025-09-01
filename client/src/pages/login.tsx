@@ -176,44 +176,44 @@ export default function LoginPage() {
               </div>
               <span className="text-3xl font-bold text-white">Zilo</span>
             </div>
-            <CardTitle className="text-2xl text-white">Welcome Back</CardTitle>
-            <CardDescription className="text-slate-300">
+            <CardTitle className="text-2xl font-semibold text-white leading-tight">Welcome Back</CardTitle>
+            <CardDescription className="text-slate-200 text-base leading-relaxed mt-2">
               Sign in to your account or create a new one
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <Tabs value={currentTab} onValueChange={setCurrentTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-3 bg-slate-800/50">
-                <TabsTrigger value="login" className="text-white data-[state=active]:bg-purple-600">Login</TabsTrigger>
-                <TabsTrigger value="signup" className="text-white data-[state=active]:bg-purple-600">Sign Up</TabsTrigger>
-                <TabsTrigger value="forgot" className="text-white data-[state=active]:bg-purple-600">Forgot</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-3 bg-slate-800/70 border border-slate-700/50">
+                <TabsTrigger value="login" className="text-slate-200 font-medium data-[state=active]:bg-purple-600 data-[state=active]:text-white">Login</TabsTrigger>
+                <TabsTrigger value="signup" className="text-slate-200 font-medium data-[state=active]:bg-purple-600 data-[state=active]:text-white">Sign Up</TabsTrigger>
+                <TabsTrigger value="forgot" className="text-slate-200 font-medium data-[state=active]:bg-purple-600 data-[state=active]:text-white">Forgot</TabsTrigger>
               </TabsList>
               
               <TabsContent value="login" className="space-y-4">
                 <form onSubmit={loginForm.handleSubmit(handleEmailSignIn)} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="login-email" className="text-white">Email</Label>
+                    <Label htmlFor="login-email" className="text-white font-medium text-sm">Email</Label>
                     <Input
                       id="login-email"
                       type="email"
                       placeholder="Enter your email"
-                      className="bg-slate-800/50 border-purple-500/30 text-white placeholder:text-slate-400"
+                      className="bg-slate-800/70 border-slate-600/50 text-white placeholder:text-slate-300 h-11 text-base focus:border-purple-400 focus:ring-1 focus:ring-purple-400"
                       {...loginForm.register("email")}
                       data-testid="input-login-email"
                     />
                     {loginForm.formState.errors.email && (
-                      <p className="text-red-400 text-sm">{loginForm.formState.errors.email.message}</p>
+                      <p className="text-red-300 text-sm font-medium">{loginForm.formState.errors.email.message}</p>
                     )}
                   </div>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="login-password" className="text-white">Password</Label>
+                    <Label htmlFor="login-password" className="text-white font-medium text-sm">Password</Label>
                     <div className="relative">
                       <Input
                         id="login-password"
                         type={showPassword ? "text" : "password"}
                         placeholder="Enter your password"
-                        className="bg-slate-800/50 border-purple-500/30 text-white placeholder:text-slate-400 pr-10"
+                        className="bg-slate-800/70 border-slate-600/50 text-white placeholder:text-slate-300 pr-10 h-11 text-base focus:border-purple-400 focus:ring-1 focus:ring-purple-400"
                         {...loginForm.register("password")}
                         data-testid="input-login-password"
                       />
@@ -232,14 +232,14 @@ export default function LoginPage() {
                       </Button>
                     </div>
                     {loginForm.formState.errors.password && (
-                      <p className="text-red-400 text-sm">{loginForm.formState.errors.password.message}</p>
+                      <p className="text-red-300 text-sm font-medium">{loginForm.formState.errors.password.message}</p>
                     )}
                   </div>
                   
                   <Button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
+                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold text-base h-11 shadow-lg"
                     data-testid="button-email-signin"
                   >
                     {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
@@ -366,7 +366,7 @@ export default function LoginPage() {
               Continue with Google
             </Button>
             
-            <div className="text-center text-sm text-slate-400 mt-6">
+            <div className="text-center text-sm text-slate-300 mt-6 leading-relaxed">
               By continuing, you agree to our Terms of Service and Privacy Policy
             </div>
           </CardContent>
