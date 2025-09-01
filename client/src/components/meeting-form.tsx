@@ -254,15 +254,26 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
             name="location"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Location</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="Office, Zoom, etc."
-                    {...field}
-                    value={field.value || ""}
-                    data-testid="input-meeting-location"
-                  />
-                </FormControl>
+                <FormLabel>Meeting Location/Platform</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value || ""}>
+                  <FormControl>
+                    <SelectTrigger data-testid="select-meeting-location">
+                      <SelectValue placeholder="Select meeting platform or location" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="zoom">Zoom Meeting</SelectItem>
+                    <SelectItem value="microsoft-teams">Microsoft Teams</SelectItem>
+                    <SelectItem value="google-meet">Google Meet</SelectItem>
+                    <SelectItem value="office">Office Meeting Room</SelectItem>
+                    <SelectItem value="online">Online (Other Platform)</SelectItem>
+                    <SelectItem value="phone">Phone Call</SelectItem>
+                    <SelectItem value="client-office">Client Office</SelectItem>
+                    <SelectItem value="coffee-shop">Coffee Shop/Café</SelectItem>
+                    <SelectItem value="restaurant">Restaurant</SelectItem>
+                    <SelectItem value="custom">Custom Location</SelectItem>
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}
