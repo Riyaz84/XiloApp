@@ -145,8 +145,12 @@ export function Timer({ className }: TimerProps) {
   };
 
   const stopTimer = () => {
+    console.log('Stop timer called, time:', time, 'isLabelDialogOpen:', isLabelDialogOpen);
     if (time > 0) {
+      setIsRunning(false);
+      setIsPaused(false);
       setIsLabelDialogOpen(true);
+      console.log('Opening label dialog');
     } else {
       resetTimer();
     }
@@ -585,8 +589,13 @@ export function Timer({ className }: TimerProps) {
         )}
 
         {/* Label Dialog */}
+        {isLabelDialogOpen && (
+          <div className="fixed top-4 right-4 bg-red-500 text-white p-2 rounded z-50">
+            Dialog should be open
+          </div>
+        )}
         <Dialog open={isLabelDialogOpen} onOpenChange={setIsLabelDialogOpen}>
-          <DialogContent className="max-w-md">
+          <DialogContent className="max-w-md" style={{ zIndex: 1000 }}>
             <DialogHeader>
               <DialogTitle>Save Timer Session</DialogTitle>
             </DialogHeader>
