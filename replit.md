@@ -1,6 +1,6 @@
 # Overview
 
-RIA MeetSync is an enterprise-grade client meeting management application built for startup founders and business professionals. The application provides comprehensive tools for scheduling, tracking, and managing client meetings with advanced features like calendar integration, client database management, AI chatbot assistance, and enterprise security through Firebase SSO authentication.
+Zilo is an enterprise-grade client meeting management application built for startup founders and business professionals. The application provides comprehensive tools for scheduling, tracking, and managing client meetings with advanced features like calendar integration, client database management, AI chatbot assistance, and enterprise security through Firebase SSO authentication.
 
 The system follows a full-stack architecture with a React frontend and Express.js backend, utilizing PostgreSQL for data persistence and Firebase authentication for enterprise SSO. The application now includes an integrated LLaMA chatbot for intelligent meeting assistance.
 

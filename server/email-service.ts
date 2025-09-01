@@ -75,7 +75,7 @@ ${organizerName ? `This meeting has been scheduled by ${organizerName}.` : ''}
 If you need to reschedule or have any questions, please let us know.
 
 Best regards,
-RIA MeetSync Team
+Zilo Team
   `.trim();
 
   const html = `
@@ -144,10 +144,10 @@ RIA MeetSync Team
     
     <div class="footer">
       <p>Best regards,<br>
-      <strong>RIA MeetSync Team</strong></p>
+      <strong>Zilo Team</strong></p>
       
       <p style="font-size: 12px; margin-top: 20px;">
-        This is an automated confirmation email from RIA MeetSync.
+        This is an automated confirmation email from Zilo.
       </p>
     </div>
   </div>
@@ -194,7 +194,7 @@ Please make sure you're ready to join at the scheduled time.
 ${organizerName ? `Meeting organized by ${organizerName}.` : ''}
 
 Best regards,
-RIA MeetSync Team
+Zilo Team
   `.trim();
 
   const html = `
@@ -267,10 +267,10 @@ RIA MeetSync Team
     
     <div class="footer">
       <p>Best regards,<br>
-      <strong>RIA MeetSync Team</strong></p>
+      <strong>Zilo Team</strong></p>
       
       <p style="font-size: 12px; margin-top: 20px;">
-        This is an automated reminder email from RIA MeetSync.
+        This is an automated reminder email from Zilo.
       </p>
     </div>
   </div>

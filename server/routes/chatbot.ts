@@ -55,17 +55,17 @@ function generateContextualFallback(message: string, context?: { section?: strin
     timer: "The Timer tracks your work sessions and productivity. Would you like help with time management?",
     documents: "The Documents section stores and analyzes your files. What document management help do you need?",
     automation: "Automation helps streamline your workflow. What processes would you like to automate?",
-    settings: "In Settings, you can customize your RIA MeetSync experience. What would you like to configure?"
+    settings: "In Settings, you can customize your Zilo experience. What would you like to configure?"
   };
   
   const contextResponse = context?.section ? sectionHelp[context.section as keyof typeof sectionHelp] : null;
   
-  return contextResponse || "I'm here to help you with RIA MeetSync! I can assist with meetings, clients, time tracking, documents, and more. What specific area would you like help with?";
+  return contextResponse || "I'm here to help you with Zilo! I can assist with meetings, clients, time tracking, documents, and more. What specific area would you like help with?";
 }
 
 // Generate contextual system prompts based on current page/section
 function getContextualPrompt(context?: { section?: string; documentId?: string; data?: any }): string {
-  const basePrompt = 'You are a helpful assistant for RIA MeetSync, an enterprise client meeting management application.';
+  const basePrompt = 'You are a helpful assistant for Zilo, an enterprise client meeting management application.';
   
   if (!context?.section) {
     return `${basePrompt} Help users with questions about scheduling meetings, managing clients, and using the application features. Be professional, concise, and helpful.`;
@@ -94,7 +94,7 @@ function getContextualPrompt(context?: { section?: string; documentId?: string; 
       return `${basePrompt} You are currently helping the user with Automation features. Assist with workflow automation, process optimization, task scheduling, and efficiency improvements. Help them set up automated processes for meetings, client follow-ups, and administrative tasks.`;
       
     case 'settings':
-      return `${basePrompt} You are currently helping the user with application Settings. Assist with configuration options, preference customization, integration setup, and account management. Help them optimize their RIA MeetSync experience according to their specific needs.`;
+      return `${basePrompt} You are currently helping the user with application Settings. Assist with configuration options, preference customization, integration setup, and account management. Help them optimize their Zilo experience according to their specific needs.`;
       
     default:
       return `${basePrompt} Help users with questions about scheduling meetings, managing clients, and using the application features. Be professional, concise, and helpful.`;
@@ -280,7 +280,7 @@ router.post("/analyze-document", async (req, res) => {
         messages: [
           {
             role: 'system',
-            content: 'You are a document analysis assistant for RIA MeetSync. Analyze documents and provide helpful insights, summaries, and suggestions for business meetings and client management. Be professional and focus on actionable insights.'
+            content: 'You are a document analysis assistant for Zilo. Analyze documents and provide helpful insights, summaries, and suggestions for business meetings and client management. Be professional and focus on actionable insights.'
           },
           { role: 'user', content: analysisPrompt }
         ],

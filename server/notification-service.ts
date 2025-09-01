@@ -82,7 +82,7 @@ export class NotificationService {
     }
 
     // Get organizer name (you can enhance this by getting user info from database)
-    const organizerName = meeting.user ? `${meeting.user.firstName || ''} ${meeting.user.lastName || ''}`.trim() : 'RIA MeetSync Team';
+    const organizerName = meeting.user ? `${meeting.user.firstName || ''} ${meeting.user.lastName || ''}`.trim() : 'Zilo Team';
 
     const emailContent = generateMeetingReminderEmail(
       meeting.client.name,

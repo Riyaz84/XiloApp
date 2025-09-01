@@ -21,8 +21,8 @@ const translations = {
     
     // Landing Page
     "landing.title": "Meet. Sync. Succeed.",
-    "landing.subtitle": "Transform your client relationships with intelligent meeting management designed for ambitious entrepreneurs",
-    "landing.description": "Schedule smarter, track better, grow faster with enterprise-grade tools",
+    "landing.subtitle": "The complete client meeting platform that transforms how entrepreneurs manage relationships, close deals, and scale their business",
+    "landing.description": "Video calls with auto-recording, smart scheduling, document management with AI analysis, time tracking, and powerful automation - all in one unified platform designed for growth-focused professionals",
     "landing.getStarted": "Get Started Free",
     "landing.viewPricing": "View Pricing",
     "landing.tryDashboard": "Try Dashboard",
@@ -33,15 +33,15 @@ const translations = {
     "landing.enterpriseEdition": "Enterprise Edition",
     "landing.readyToTransform": "Ready to Transform Your Meetings?",
     "landing.joinThousands": "Join thousands of entrepreneurs who've revolutionized their client relationships",
-    "landing.everythingYouNeed": "Everything You Need to Scale",
+    "landing.everythingYouNeed": "The Complete Client Meeting Management Platform",
     
     // Features
-    "features.smartScheduling": "Smart Scheduling",
-    "features.smartSchedulingDesc": "AI-powered scheduling with automatic conflict detection, timezone management, and intelligent meeting suggestions",
-    "features.clientIntelligence": "Client Intelligence", 
-    "features.clientIntelligenceDesc": "Comprehensive client profiles with meeting history, preferences, and automated follow-up reminders",
-    "features.growthAnalytics": "Growth Analytics",
-    "features.growthAnalyticsDesc": "Advanced insights and reporting to track client relationships, meeting effectiveness, and business growth",
+    "features.smartScheduling": "Advanced Meeting Platform",
+    "features.smartSchedulingDesc": "Complete video calling with auto-recording, smart scheduling with conflict detection, and integrated timer tracking to maximize meeting productivity",
+    "features.clientIntelligence": "AI-Powered Intelligence", 
+    "features.clientIntelligenceDesc": "Smart document analysis with AI summarization, contextual chatbot assistance for each section, and comprehensive client relationship management with meeting history",
+    "features.growthAnalytics": "Complete Automation",
+    "features.growthAnalyticsDesc": "Advanced analytics, workflow automation, calendar integration, and enterprise security with Firebase SSO - everything you need to scale your client operations",
     "features.enterpriseSecurity": "Enterprise Security",
     "features.enterpriseSecurityDesc": "Bank-level encryption and compliance",
     "features.uptime": "99.9% Uptime",
@@ -52,7 +52,7 @@ const translations = {
     "features.realTimeAnalyticsDesc": "Live insights and performance metrics",
     
     // Login Page
-    "login.title": "Welcome to RIA MeetSync",
+    "login.title": "Welcome to Zilo",
     "login.subtitle": "Sign in to access your client meeting management dashboard",
     "login.continueWithGoogle": "Continue with Google",
     "login.continueWithApple": "Continue with Apple", 
@@ -195,8 +195,8 @@ const translations = {
     
     // Chatbot
     "chat.title": "RIA Meetsync Assistant",
-    "chat.placeholder": "Ask me anything about RIA MeetSync...",
-    "chat.welcome": "Hello! I'm here to help you with RIA MeetSync. Ask me about scheduling meetings, managing clients, or any features you need help with!",
+    "chat.placeholder": "Ask me anything about Zilo...",
+    "chat.welcome": "Hello! I'm here to help you with Zilo. Ask me about scheduling meetings, managing clients, or any features you need help with!",
     "chat.error": "Chat Error",
     "chat.errorMessage": "Failed to send message. Please try again.",
     "chat.connectionError": "I'm sorry, I'm having trouble connecting right now. Please try again in a moment.",
@@ -311,7 +311,7 @@ const translations = {
     "product.features.aiAssistant.title": "AI Assistant",
     "product.features.aiAssistant.description": "Local LLaMA chatbot for personalized meeting assistance and support",
     
-    "product.benefits.title": "Why Choose RIA MeetSync",
+    "product.benefits.title": "Why Choose Zilo",
     "product.benefits.subtitle": "Built for ambitious professionals who demand excellence",
     "product.benefits.productivity.title": "3x Productivity",
     "product.benefits.productivity.description": "AI automation and intelligent workflows save hours every week",
@@ -370,8 +370,8 @@ const translations = {
     
     // Landing Page
     "landing.title": "Rencontrer. Synchroniser. Réussir.",
-    "landing.subtitle": "Transformez vos relations clients avec une gestion intelligente des réunions conçue pour les entrepreneurs ambitieux",
-    "landing.description": "Planifiez plus intelligemment, suivez mieux, grandissez plus vite avec des outils de niveau entreprise",
+    "landing.subtitle": "La plateforme complète de réunions clients qui transforme la façon dont les entrepreneurs gèrent les relations, concluent des affaires et développent leur entreprise",
+    "landing.description": "Appels vidéo avec enregistrement automatique, planification intelligente, gestion de documents avec analyse IA, suivi du temps et automatisation puissante - tout dans une plateforme unifiée conçue pour les professionnels axés sur la croissance",
     "landing.getStarted": "Commencer gratuitement",
     "landing.viewPricing": "Voir les tarifs",
     "landing.tryDashboard": "Essayer le tableau de bord",
@@ -382,15 +382,15 @@ const translations = {
     "landing.enterpriseEdition": "Édition Enterprise",
     "landing.readyToTransform": "Prêt à transformer vos réunions ?",
     "landing.joinThousands": "Rejoignez des milliers d'entrepreneurs qui ont révolutionné leurs relations clients",
-    "landing.everythingYouNeed": "Tout ce dont vous avez besoin pour grandir",
+    "landing.everythingYouNeed": "La Plateforme Complète de Gestion des Réunions Clients",
     
     // Features
-    "features.smartScheduling": "Planification intelligente",
-    "features.smartSchedulingDesc": "Planification alimentée par l'IA avec détection automatique des conflits, gestion des fuseaux horaires et suggestions de réunions intelligentes",
-    "features.clientIntelligence": "Intelligence client",
-    "features.clientIntelligenceDesc": "Profils clients complets avec historique des réunions, préférences et rappels de suivi automatisés",
-    "features.growthAnalytics": "Analytiques de croissance",
-    "features.growthAnalyticsDesc": "Insights avancés et rapports pour suivre les relations clients, l'efficacité des réunions et la croissance de l'entreprise",
+    "features.smartScheduling": "Plateforme de Réunion Avancée",
+    "features.smartSchedulingDesc": "Appels vidéo complets avec enregistrement automatique, planification intelligente avec détection de conflits et suivi de temps intégré pour maximiser la productivité des réunions",
+    "features.clientIntelligence": "Intelligence Alimentée par l'IA",
+    "features.clientIntelligenceDesc": "Analyse intelligente de documents avec résumé IA, assistance chatbot contextuelle pour chaque section et gestion complète des relations clients avec historique des réunions",
+    "features.growthAnalytics": "Automatisation Complète",
+    "features.growthAnalyticsDesc": "Analytiques avancées, automatisation des flux de travail, intégration calendrier et sécurité d'entreprise avec Firebase SSO - tout ce dont vous avez besoin pour développer vos opérations clients",
     "features.enterpriseSecurity": "Sécurité d'entreprise",
     "features.enterpriseSecurityDesc": "Chiffrement et conformité au niveau bancaire",
     "features.uptime": "99,9% de disponibilité",
@@ -401,7 +401,7 @@ const translations = {
     "features.realTimeAnalyticsDesc": "Insights en direct et métriques de performance",
     
     // Login Page
-    "login.title": "Bienvenue sur RIA MeetSync",
+    "login.title": "Bienvenue sur Zilo",
     "login.subtitle": "Connectez-vous pour accéder à votre tableau de bord de gestion des réunions clients",
     "login.continueWithGoogle": "Continuer avec Google",
     "login.continueWithApple": "Continuer avec Apple",
@@ -544,8 +544,8 @@ const translations = {
     
     // Chatbot
     "chat.title": "Assistant RIA Meetsync",
-    "chat.placeholder": "Demandez-moi n'importe quoi sur RIA MeetSync...",
-    "chat.welcome": "Bonjour ! Je suis là pour vous aider avec RIA MeetSync. Posez-moi des questions sur la planification de réunions, la gestion des clients, ou toute fonctionnalité dont vous avez besoin d'aide !",
+    "chat.placeholder": "Demandez-moi n'importe quoi sur Zilo...",
+    "chat.welcome": "Bonjour ! Je suis là pour vous aider avec Zilo. Posez-moi des questions sur la planification de réunions, la gestion des clients, ou toute fonctionnalité dont vous avez besoin d'aide !",
     "chat.error": "Erreur de chat",
     "chat.errorMessage": "Échec d'envoi du message. Veuillez réessayer.",
     "chat.connectionError": "Je suis désolé, j'ai des problèmes de connexion en ce moment. Veuillez réessayer dans un moment.",
@@ -660,7 +660,7 @@ const translations = {
     "product.features.aiAssistant.title": "Assistant IA",
     "product.features.aiAssistant.description": "Chatbot LLaMA local pour assistance personnalisée aux réunions et support",
     
-    "product.benefits.title": "Pourquoi Choisir RIA MeetSync",
+    "product.benefits.title": "Pourquoi Choisir Zilo",
     "product.benefits.subtitle": "Conçu pour les professionnels ambitieux qui exigent l'excellence",
     "product.benefits.productivity.title": "3x Productivité",
     "product.benefits.productivity.description": "L'automatisation IA et les workflows intelligents économisent des heures chaque semaine",
@@ -712,10 +712,10 @@ const translations = {
 };
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>('fr');
+  const [language, setLanguageState] = useState<Language>('en');
 
   useEffect(() => {
-    const saved = localStorage.getItem('meetsync-language') as Language;
+    const saved = localStorage.getItem('zilo-language') as Language;
     if (saved && (saved === 'en' || saved === 'fr')) {
       setLanguageState(saved);
     }
@@ -723,7 +723,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem('meetsync-language', lang);
+    localStorage.setItem('zilo-language', lang);
   };
 
   const t = (key: string): string => {

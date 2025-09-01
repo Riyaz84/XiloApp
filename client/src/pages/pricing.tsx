@@ -121,7 +121,7 @@ export default function Pricing() {
         <div className="text-center mb-12">
           <div className="flex items-center justify-center mb-4">
             <Crown className="w-8 h-8 text-yellow-500 mr-2" />
-            <h1 className="text-4xl font-bold text-gray-900">RIA MeetSync</h1>
+            <h1 className="text-4xl font-bold text-gray-900">Zilo</h1>
           </div>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Unlock the full potential of your client meetings with our premium features
@@ -236,7 +236,7 @@ export default function Pricing() {
         {/* Feature Details */}
         <div className="bg-white rounded-xl shadow-lg p-8 mb-12">
           <h3 className="text-2xl font-bold text-center mb-8 text-gray-900">
-            What Makes RIA MeetSync Special?
+            What Makes Zilo Special?
           </h3>
           <div className="grid md:grid-cols-3 gap-8">
             {planFeatures.slice(0, 3).map((feature, index) => (
@@ -282,7 +282,7 @@ export default function Pricing() {
             <DialogTitle>Choose Payment Method</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <p className="text-gray-600">Select your preferred payment method for RIA MeetSync:</p>
+            <p className="text-gray-600">Select your preferred payment method for Zilo:</p>
             
             <Tabs value={selectedPaymentMethod} onValueChange={(value) => setSelectedPaymentMethod(value as 'stripe' | 'paypal')}>
               <TabsList className="grid w-full grid-cols-2">

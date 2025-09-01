@@ -156,7 +156,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             meetingWithClient.duration || 60,
             meetingWithClient.location || 'TBD',
             meetingWithClient.description || undefined,
-            'RIA MeetSync' // You can get the organizer name from session if needed
+            'Zilo' // You can get the organizer name from session if needed
           );
 
           await sendEmail({
