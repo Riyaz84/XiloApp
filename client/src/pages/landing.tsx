@@ -7,17 +7,25 @@ import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
 
 export default function Landing() {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, isDemoMode, signOutDemo } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
 
   const handleSignOut = async () => {
     try {
-      await signOut();
-      toast({
-        title: t('auth.signedOut'),
-        description: t('auth.signedOutSuccess'),
-      });
+      if (isDemoMode) {
+        signOutDemo();
+        toast({
+          title: "Demo Mode Ended",
+          description: "You've been signed out of demo mode",
+        });
+      } else {
+        await signOut();
+        toast({
+          title: t('auth.signedOut'),
+          description: t('auth.signedOutSuccess'),
+        });
+      }
     } catch (error) {
       toast({
         title: t('common.error'),
