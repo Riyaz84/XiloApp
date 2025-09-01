@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, Upload, FileText, Image, File, Download, Trash2 } from "lucide-react";
+import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, Upload, FileText, Image, File, Download, Trash2, Eye, X } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
 import { SearchCopilot } from "@/components/search-copilot";
 import { MeetingAnalytics } from "@/components/meeting-analytics";
@@ -24,6 +24,7 @@ export default function Dashboard() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [previewImage, setPreviewImage] = useState<{ url: string; name: string } | null>(null);
 
   // Authentication removed - no redirect needed
 
@@ -178,13 +179,21 @@ export default function Dashboard() {
     setIsDragOver(false);
   };
 
-  const getFileIcon = (type: string) => {
-    switch (type) {
-      case 'image': return <Image className="w-6 h-6 text-blue-500" />;
-      case 'pdf': return <FileText className="w-6 h-6 text-red-500" />;
-      case 'document': return <File className="w-6 h-6 text-green-500" />;
-      default: return <File className="w-6 h-6 text-gray-500" />;
+  const getFileIcon = (type: string, mimeType?: string) => {
+    if (type === 'image') {
+      return <Image className="w-6 h-6 text-blue-500" />;
     }
+    if (type === 'pdf') {
+      return <FileText className="w-6 h-6 text-red-500" />;
+    }
+    if (type === 'document') {
+      if (mimeType?.includes('word')) return <File className="w-6 h-6 text-blue-600" />;
+      if (mimeType?.includes('excel')) return <File className="w-6 h-6 text-green-600" />;
+      if (mimeType?.includes('powerpoint')) return <File className="w-6 h-6 text-orange-600" />;
+      if (mimeType === 'text/plain') return <FileText className="w-6 h-6 text-gray-600" />;
+      return <File className="w-6 h-6 text-green-500" />;
+    }
+    return <File className="w-6 h-6 text-gray-500" />;
   };
 
   const formatFileSize = (bytes: number) => {
@@ -193,6 +202,26 @@ export default function Dashboard() {
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  const getDocumentTypeBadge = (type: string, mimeType?: string) => {
+    if (type === 'image') {
+      if (mimeType?.includes('jpeg') || mimeType?.includes('jpg')) return 'JPG';
+      if (mimeType?.includes('png')) return 'PNG';
+      if (mimeType?.includes('gif')) return 'GIF';
+      if (mimeType?.includes('webp')) return 'WEBP';
+      if (mimeType?.includes('svg')) return 'SVG';
+      return 'IMG';
+    }
+    if (type === 'pdf') return 'PDF';
+    if (type === 'document') {
+      if (mimeType?.includes('word')) return 'DOC';
+      if (mimeType?.includes('excel')) return 'XLS';
+      if (mimeType?.includes('powerpoint')) return 'PPT';
+      if (mimeType === 'text/plain') return 'TXT';
+      return 'DOC';
+    }
+    return 'FILE';
   };
 
   const automationWorkflows = [
@@ -474,8 +503,26 @@ export default function Dashboard() {
                     <Card key={document.id} className="hover:shadow-md transition-shadow">
                       <CardContent className="p-4">
                         <div className="flex items-start justify-between mb-3">
-                          {getFileIcon(document.type)}
+                          <div className="flex items-center space-x-2">
+                            {getFileIcon(document.type, document.mimeType)}
+                            <Badge variant="secondary" className="text-xs">
+                              {getDocumentTypeBadge(document.type, document.mimeType)}
+                            </Badge>
+                          </div>
                           <div className="flex space-x-1">
+                            {document.type === 'image' && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setPreviewImage({ 
+                                  url: `/api/documents/${document.id}/download`, 
+                                  name: document.name 
+                                })}
+                                data-testid={`button-preview-${document.id}`}
+                              >
+                                <Eye className="w-3 h-3" />
+                              </Button>
+                            )}
                             <Button
                               variant="ghost"
                               size="sm"
@@ -741,6 +788,45 @@ export default function Dashboard() {
             </table>
           </div>
         </Card>
+
+        {/* Image Preview Modal */}
+        {previewImage && (
+          <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+            <div className="relative max-w-4xl max-h-[90vh] bg-white rounded-lg overflow-hidden">
+              <div className="flex items-center justify-between p-4 border-b">
+                <h3 className="text-lg font-semibold text-secondary-700 truncate">
+                  {previewImage.name}
+                </h3>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setPreviewImage(null)}
+                  data-testid="button-close-preview"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="p-4">
+                <img
+                  src={previewImage.url}
+                  alt={previewImage.name}
+                  className="max-w-full max-h-[70vh] object-contain mx-auto"
+                  data-testid="image-preview"
+                />
+              </div>
+              <div className="flex justify-center p-4 border-t bg-secondary-50">
+                <Button
+                  variant="outline"
+                  onClick={() => window.open(previewImage.url, '_blank')}
+                  data-testid="button-open-full-size"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Open Full Size
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
