@@ -139,7 +139,7 @@ const translations = {
     "form.saving": "Saving...",
     
     // Chatbot
-    "chat.title": "MeetSync Assistant",
+    "chat.title": "RIA Meetsync Assistant",
     "chat.placeholder": "Ask me anything about RIA MeetSync...",
     "chat.welcome": "Hello! I'm here to help you with RIA MeetSync. Ask me about scheduling meetings, managing clients, or any features you need help with!",
     "chat.error": "Chat Error",
@@ -147,7 +147,7 @@ const translations = {
     "chat.connectionError": "I'm sorry, I'm having trouble connecting right now. Please try again in a moment.",
     
     // Chatbot Setup
-    "chatbotSetup.title": "MeetSync AI Assistant",
+    "chatbotSetup.title": "RIA Meetsync AI Assistant",
     "chatbotSetup.subtitle": "Set up your local LLaMA chatbot for personalized meeting assistance",
     "chatbotSetup.aiAssistantSetup": "AI Assistant Setup",
     "chatbotSetup.step1": "Step 1: Install Ollama",
@@ -433,7 +433,7 @@ const translations = {
     "form.saving": "Enregistrement...",
     
     // Chatbot
-    "chat.title": "Assistant MeetSync",
+    "chat.title": "Assistant RIA Meetsync",
     "chat.placeholder": "Demandez-moi n'importe quoi sur RIA MeetSync...",
     "chat.welcome": "Bonjour ! Je suis là pour vous aider avec RIA MeetSync. Posez-moi des questions sur la planification de réunions, la gestion des clients, ou toute fonctionnalité dont vous avez besoin d'aide !",
     "chat.error": "Erreur de chat",
@@ -441,7 +441,7 @@ const translations = {
     "chat.connectionError": "Je suis désolé, j'ai des problèmes de connexion en ce moment. Veuillez réessayer dans un moment.",
     
     // Chatbot Setup
-    "chatbotSetup.title": "Assistant IA MeetSync",
+    "chatbotSetup.title": "Assistant IA RIA Meetsync",
     "chatbotSetup.subtitle": "Configurez votre chatbot LLaMA local pour une assistance personnalisée aux réunions",
     "chatbotSetup.aiAssistantSetup": "Configuration de l'assistant IA",
     "chatbotSetup.step1": "Étape 1 : Installer Ollama",
