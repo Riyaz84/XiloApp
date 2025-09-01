@@ -39,9 +39,11 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const [showSettings, setShowSettings] = useState(false);
   
   const localVideoRef = useRef<HTMLVideoElement>(null);
+  const pipVideoRef = useRef<HTMLVideoElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const peerConnections = useRef<Map<string, RTCPeerConnection>>(new Map());
   const remoteVideoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
+  const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   
   const [callDuration, setCallDuration] = useState(0);
   const callStartTime = useRef<number>(Date.now());
@@ -271,7 +273,15 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
           audio: true
         });
         
-        // Replace video track in all peer connections
+        // Store current camera stream for PiP
+        if (localStream) {
+          setCameraStream(localStream);
+          if (pipVideoRef.current) {
+            pipVideoRef.current.srcObject = localStream;
+          }
+        }
+        
+        // Replace video track in all peer connections with screen
         const videoTrack = screenStream.getVideoTracks()[0];
         peerConnections.current.forEach(pc => {
           const sender = pc.getSenders().find(s => 
@@ -282,6 +292,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
           }
         });
         
+        // Show screen in main video element
         if (localVideoRef.current) {
           localVideoRef.current.srcObject = screenStream;
         }
@@ -302,14 +313,14 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
 
   const stopScreenShare = async () => {
     try {
-      // Get camera stream again
-      const cameraStream = await navigator.mediaDevices.getUserMedia({
+      // Use stored camera stream or get new one
+      const videoStream = cameraStream || await navigator.mediaDevices.getUserMedia({
         video: true,
         audio: true
       });
       
       // Replace screen track with camera track
-      const videoTrack = cameraStream.getVideoTracks()[0];
+      const videoTrack = videoStream.getVideoTracks()[0];
       peerConnections.current.forEach(pc => {
         const sender = pc.getSenders().find(s => 
           s.track && s.track.kind === 'video'
@@ -320,10 +331,16 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
       });
       
       if (localVideoRef.current) {
-        localVideoRef.current.srcObject = cameraStream;
+        localVideoRef.current.srcObject = videoStream;
       }
       
-      setLocalStream(cameraStream);
+      // Clear PiP
+      if (pipVideoRef.current) {
+        pipVideoRef.current.srcObject = null;
+      }
+      setCameraStream(null);
+      
+      setLocalStream(videoStream);
       setIsScreenSharing(false);
     } catch (error) {
       console.error('Error stopping screen share:', error);
@@ -426,10 +443,31 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
                   </div>
                 </div>
               )}
+              
+              {/* Picture-in-Picture Camera when Screen Sharing */}
+              {isScreenSharing && cameraStream && (
+                <div className="absolute top-4 right-4 w-32 h-24 bg-black rounded-lg overflow-hidden border-2 border-white shadow-lg pip-window cursor-pointer">
+                  <video
+                    ref={pipVideoRef}
+                    autoPlay
+                    muted
+                    className="w-full h-full object-cover camera-video"
+                  />
+                  <div className="absolute bottom-1 left-1 bg-black bg-opacity-60 text-white px-1 py-0.5 rounded text-xs">
+                    You
+                  </div>
+                  {!isAudioEnabled && (
+                    <div className="absolute top-1 right-1 bg-red-500 rounded-full p-0.5">
+                      <MicOff className="w-2 h-2 text-white" />
+                    </div>
+                  )}
+                </div>
+              )}
+              
               <div className="absolute bottom-2 left-2 bg-black bg-opacity-60 text-white px-2 py-1 rounded text-sm">
-                You {isScreenSharing && '(Screen)'}
+                {isScreenSharing ? 'Screen Share' : 'You'}
               </div>
-              {!isAudioEnabled && (
+              {!isAudioEnabled && !isScreenSharing && (
                 <div className="absolute top-2 right-2 bg-red-500 rounded-full p-1">
                   <MicOff className="w-3 h-3 text-white" />
                 </div>

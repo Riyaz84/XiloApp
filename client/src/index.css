@@ -11,6 +11,12 @@
   transform: none !important;
 }
 
+/* Picture-in-Picture hover effects */
+.pip-window:hover {
+  transform: scale(1.05);
+  transition: transform 0.2s ease;
+}
+
 :root {
   /* Primary colors - Blue */
   --primary-50: hsl(213, 100%, 96%);
