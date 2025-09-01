@@ -45,6 +45,14 @@ export default function Landing() {
           <div className="flex space-x-6 items-center">
             <LanguageSwitcher />
             <Button 
+              onClick={() => window.location.href = '/product'}
+              variant="ghost"
+              className="text-white hover:text-purple-200 transition-colors"
+              data-testid="nav-product"
+            >
+              Product
+            </Button>
+            <Button 
               onClick={() => window.location.href = '/pricing'}
               variant="ghost"
               className="text-white hover:text-purple-200 transition-colors"
