@@ -25,7 +25,6 @@ export default function Calendar() {
   const { data: meetings = [] } = useQuery<MeetingWithClient[]>({
     queryKey: ["/api/meetings", "calendar", startDate, endDate],
     queryFn: () => fetch(`/api/meetings?startDate=${startDate}&endDate=${endDate}`).then(res => res.json()),
-    enabled: isAuthenticated,
     retry: false,
   });
 
