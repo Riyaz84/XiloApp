@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Check, Star, Calendar, Users, Shield, Video, Zap, Crown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import ZiloLogo from "@assets/zilo_1756754257891.png";
 
 export default function Pricing() {
   const { user, isAuthenticated } = useAuth();
@@ -120,8 +121,7 @@ export default function Pricing() {
         {/* Header */}
         <div className="text-center mb-12">
           <div className="flex items-center justify-center mb-4">
-            <Crown className="w-8 h-8 text-yellow-500 mr-2" />
-            <h1 className="text-4xl font-bold text-gray-900">Zilo</h1>
+            <img src={ZiloLogo} alt="Zilo - The complete client meeting platform" className="h-10" />
           </div>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Unlock the full potential of your client meetings with our premium features

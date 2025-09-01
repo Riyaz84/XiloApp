@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import ZiloLogo from "@assets/zilo_1756754257891.png";
 
 export default function Product() {
   const { isAuthenticated } = useAuth();
@@ -149,11 +150,8 @@ export default function Product() {
       <nav className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="flex justify-between items-center">
           <Link href="/">
-            <div className="flex items-center space-x-3 cursor-pointer group">
-              <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Calendar className="w-6 h-6 text-white" />
-              </div>
-              <span className="text-2xl font-bold group-hover:text-purple-200 transition-colors">Zilo</span>
+            <div className="flex items-center cursor-pointer group">
+              <img src={ZiloLogo} alt="Zilo - The complete client meeting platform" className="h-8 group-hover:scale-110 transition-transform" />
             </div>
           </Link>
           <div className="flex items-center space-x-6">
