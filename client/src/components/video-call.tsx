@@ -12,7 +12,9 @@ import {
   PhoneOff,
   Users,
   Settings,
-  Maximize2
+  Maximize2,
+  Circle,
+  Square
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -47,6 +49,13 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   
   const [callDuration, setCallDuration] = useState(0);
   const callStartTime = useRef<number>(Date.now());
+  
+  // Recording state
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordedChunks, setRecordedChunks] = useState<Blob[]>([]);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const [recordingDuration, setRecordingDuration] = useState(0);
+  const recordingStartTime = useRef<number>(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -55,6 +64,20 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
     
     return () => clearInterval(timer);
   }, []);
+
+  // Recording timer
+  useEffect(() => {
+    let recordingTimer: NodeJS.Timeout;
+    if (isRecording) {
+      recordingTimer = setInterval(() => {
+        setRecordingDuration(Math.floor((Date.now() - recordingStartTime.current) / 1000));
+      }, 1000);
+    }
+    
+    return () => {
+      if (recordingTimer) clearInterval(recordingTimer);
+    };
+  }, [isRecording]);
 
   // Handle PiP video stream assignment
   useEffect(() => {
@@ -294,7 +317,6 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
       if (!isScreenSharing) {
         const screenStream = await navigator.mediaDevices.getDisplayMedia({
           video: {
-            mediaSource: 'screen',
             width: { ideal: 1920 },
             height: { ideal: 1080 },
             frameRate: { ideal: 30 }
@@ -344,6 +366,71 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
       }
     } catch (error) {
       console.error('Error sharing screen:', error);
+    }
+  };
+
+  const startRecording = async () => {
+    try {
+      // Create a mixed stream with all participants
+      const mixedStream = new MediaStream();
+      
+      // Add local stream tracks
+      if (localStream) {
+        localStream.getTracks().forEach(track => {
+          mixedStream.addTrack(track.clone());
+        });
+      }
+      
+      // Add remote streams (audio only, video is complex to mix)
+      participants.forEach(participant => {
+        if (participant.stream) {
+          participant.stream.getAudioTracks().forEach(track => {
+            mixedStream.addTrack(track.clone());
+          });
+        }
+      });
+      
+      const mediaRecorder = new MediaRecorder(mixedStream, {
+        mimeType: 'video/webm;codecs=vp9'
+      });
+      
+      const chunks: Blob[] = [];
+      
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          chunks.push(event.data);
+        }
+      };
+      
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `call-recording-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.webm`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        setRecordedChunks([]);
+      };
+      
+      mediaRecorderRef.current = mediaRecorder;
+      mediaRecorder.start();
+      setIsRecording(true);
+      recordingStartTime.current = Date.now();
+      setRecordingDuration(0);
+      
+    } catch (error) {
+      console.error('Error starting recording:', error);
+    }
+  };
+  
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
     }
   };
 
@@ -428,6 +515,14 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
           <span className="text-sm text-gray-300">
             {formatDuration(callDuration)}
           </span>
+          {isRecording && (
+            <div className="flex items-center space-x-2 bg-red-600 px-3 py-1 rounded-full">
+              <Circle className="w-3 h-3 text-white animate-pulse fill-current" />
+              <span className="text-white text-xs font-medium">
+                REC {formatDuration(recordingDuration)}
+              </span>
+            </div>
+          )}
         </div>
         
         <Button
@@ -595,6 +690,17 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
               <Monitor className="w-5 h-5" />
             </Button>
           )}
+          
+          {/* Record Button */}
+          <Button
+            variant={isRecording ? "destructive" : "secondary"}
+            size="lg"
+            onClick={isRecording ? stopRecording : startRecording}
+            className={`rounded-full w-12 h-12 ${isRecording ? 'animate-pulse' : ''}`}
+            data-testid="button-record"
+          >
+            {isRecording ? <Square className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
+          </Button>
           
           <Button
             variant="secondary"
