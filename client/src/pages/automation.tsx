@@ -200,7 +200,7 @@ export default function AutomationPage() {
                 <Button 
                   variant="outline" 
                   size="sm"
-                  onClick={() => window.open('http://localhost:5678', '_blank')}
+                  onClick={() => window.open('http://localhost:5678/', '_blank')}
                 >
                   <Zap className="w-4 h-4 mr-2" />
                   Open n8n Editor
@@ -280,7 +280,7 @@ export default function AutomationPage() {
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  onClick={() => window.open('http://localhost:5678', '_blank')}
+                  onClick={() => window.open('http://localhost:5678/', '_blank')}
                   className="w-full"
                 >
                   <Zap className="w-4 h-4 mr-2" />
