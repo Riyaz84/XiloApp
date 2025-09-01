@@ -563,7 +563,12 @@ export default function AutomationPage() {
                 onClick={() => {
                   setSelectedTab("templates");
                   setIsNewWorkflowOpen(false);
+                  toast({ 
+                    title: "Template Gallery", 
+                    description: "Browse pre-built workflow templates below" 
+                  });
                 }}
+                data-testid="button-from-template"
               >
                 <Package className="w-6 h-6" />
                 <span className="text-sm">{t('automation.fromTemplate')}</span>
