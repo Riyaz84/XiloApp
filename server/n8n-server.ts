@@ -40,11 +40,13 @@ class N8nManager {
           N8N_VERSION_NOTIFICATIONS_ENABLED: 'false',
           N8N_TEMPLATES_ENABLED: 'false',
           N8N_ONBOARDING_FLOW_DISABLED: 'true',
-          N8N_RUNNERS_ENABLED: 'true',
+          N8N_RUNNERS_ENABLED: 'false',
           N8N_LICENSE_AUTO_RENEWAL_ENABLED: 'false',
           GENERIC_TIMEZONE: 'UTC',
           NODE_ENV: 'development',
-          N8N_LOG_LEVEL: 'info'
+          N8N_LOG_LEVEL: 'warn',
+          N8N_DISABLE_PRODUCTION_MAIN_PROCESS: 'true',
+          N8N_INSIGHTS_ENABLED: 'false'
         },
         stdio: ['ignore', 'pipe', 'pipe'],
         detached: false

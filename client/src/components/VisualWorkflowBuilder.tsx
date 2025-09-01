@@ -183,7 +183,13 @@ export function VisualWorkflowBuilder({ onClose }: { onClose: () => void }) {
                     variant="outline"
                     size="sm"
                     className="w-full justify-start h-auto p-3"
-                    onClick={() => addNode(trigger, 'trigger')}
+                    onClick={() => {
+                      addNode(trigger, 'trigger');
+                      toast({
+                        title: "Trigger Added",
+                        description: `Added "${trigger.name}" to your workflow`
+                      });
+                    }}
                   >
                     <div className="flex items-center space-x-2">
                       {trigger.icon}
@@ -206,7 +212,13 @@ export function VisualWorkflowBuilder({ onClose }: { onClose: () => void }) {
                     variant="outline"
                     size="sm"
                     className="w-full justify-start h-auto p-3"
-                    onClick={() => addNode(action, 'action')}
+                    onClick={() => {
+                      addNode(action, 'action');
+                      toast({
+                        title: "Action Added",
+                        description: `Added "${action.name}" to your workflow`
+                      });
+                    }}
                   >
                     <div className="flex items-center space-x-2">
                       {action.icon}
@@ -229,7 +241,13 @@ export function VisualWorkflowBuilder({ onClose }: { onClose: () => void }) {
                     variant="outline"
                     size="sm"
                     className="w-full justify-start h-auto p-3"
-                    onClick={() => addNode(condition, 'condition')}
+                    onClick={() => {
+                      addNode(condition, 'condition');
+                      toast({
+                        title: "Condition Added",
+                        description: `Added "${condition.name}" to your workflow`
+                      });
+                    }}
                   >
                     <div className="flex items-center space-x-2">
                       {condition.icon}
@@ -295,7 +313,13 @@ export function VisualWorkflowBuilder({ onClose }: { onClose: () => void }) {
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => removeNode(node.id)}
+                              onClick={() => {
+                                removeNode(node.id);
+                                toast({
+                                  title: "Node Removed",
+                                  description: `Removed "${node.name}" from workflow`
+                                });
+                              }}
                             >
                               ×
                             </Button>
