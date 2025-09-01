@@ -5,7 +5,7 @@ import { signOut } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import ziloLogo from "@/assets/zilo-logo.png";
+import ZiloLogo from "@assets/zilo_logo_1756754017092.png";
 
 export default function Landing() {
   const { isAuthenticated, user } = useAuth();
@@ -39,9 +39,8 @@ export default function Landing() {
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-12">
         {/* Navigation */}
         <nav className="flex justify-between items-center mb-16">
-          <div className="flex items-center space-x-3">
-            <img src={ziloLogo} alt="Zilo Logo" className="w-10 h-10 rounded-xl" />
-            <span className="text-2xl font-bold">Zilo</span>
+          <div className="flex items-center">
+            <img src={ZiloLogo} alt="Zilo - The complete client meeting platform" className="h-8" />
           </div>
           <div className="flex space-x-6 items-center">
             <LanguageSwitcher />

@@ -2,10 +2,10 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain, Package, Download, Zap, CheckSquare, List, Timer as TimerIcon, FileText } from "lucide-react";
+import ZiloLogo from "@assets/zilo_logo_1756754017092.png";
 import SubscriptionBadge from "@/components/subscription-badge";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import ziloLogo from "@/assets/zilo-logo.png";
 
 export default function Sidebar() {
   const [location] = useLocation();
@@ -37,10 +37,9 @@ export default function Sidebar() {
     <aside className="w-64 bg-white shadow-lg border-r border-secondary-100 fixed h-full z-30 lg:block" data-testid="sidebar">
       <div className="p-6 border-b border-secondary-100">
         <div className="flex items-center space-x-3">
-          <img src={ziloLogo} alt="Zilo Logo" className="w-10 h-10 rounded-lg" />
           <div className="flex-1">
-            <h1 className="text-xl font-bold text-secondary-600">Zilo</h1>
-            <div className="flex items-center space-x-2 mt-1">
+            <img src={ZiloLogo} alt="Zilo - The complete client meeting platform" className="h-6 mb-2" />
+            <div className="flex items-center space-x-2">
               <p className="text-sm text-secondary-400">{t('landing.enterpriseEdition')}</p>
               <SubscriptionBadge />
             </div>
