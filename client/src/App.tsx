@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider, useLanguage } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
+import { useEffect } from "react";
 import Landing from "@/pages/landing";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
@@ -49,7 +50,7 @@ function AuthWrapper() {
       <Route path="/dashboard" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
-          <div className="min-h-screen flex bg-secondary-50">
+          <div className="min-h-screen flex bg-background">
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Dashboard />
@@ -61,7 +62,7 @@ function AuthWrapper() {
       <Route path="/clients" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
-          <div className="min-h-screen flex bg-secondary-50">
+          <div className="min-h-screen flex bg-background">
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Clients />
@@ -73,7 +74,7 @@ function AuthWrapper() {
       <Route path="/meetings" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
-          <div className="min-h-screen flex bg-secondary-50">
+          <div className="min-h-screen flex bg-background">
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Meetings />
@@ -85,7 +86,7 @@ function AuthWrapper() {
       <Route path="/calendar" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
-          <div className="min-h-screen flex bg-secondary-50">
+          <div className="min-h-screen flex bg-background">
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Calendar />
@@ -97,7 +98,7 @@ function AuthWrapper() {
       <Route path="/ai-insights" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
-          <div className="min-h-screen flex bg-secondary-50">
+          <div className="min-h-screen flex bg-background">
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <AIInsights />
@@ -109,7 +110,7 @@ function AuthWrapper() {
       <Route path="/plugin-download" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
-          <div className="min-h-screen flex bg-secondary-50">
+          <div className="min-h-screen flex bg-background">
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <PluginDownload />
@@ -121,7 +122,7 @@ function AuthWrapper() {
       <Route path="/automation" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
-          <div className="min-h-screen flex bg-secondary-50">
+          <div className="min-h-screen flex bg-background">
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Automation />
@@ -133,7 +134,7 @@ function AuthWrapper() {
       <Route path="/dashboard/n8n" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
-          <div className="min-h-screen flex bg-secondary-50">
+          <div className="min-h-screen flex bg-background">
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Automation />
@@ -145,7 +146,7 @@ function AuthWrapper() {
       <Route path="/settings" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
-          <div className="min-h-screen flex bg-secondary-50">
+          <div className="min-h-screen flex bg-background">
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Settings />
@@ -157,7 +158,7 @@ function AuthWrapper() {
       <Route path="/tasks" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
-          <div className="min-h-screen flex bg-secondary-50">
+          <div className="min-h-screen flex bg-background">
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Tasks />
@@ -169,7 +170,7 @@ function AuthWrapper() {
       <Route path="/todo" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
-          <div className="min-h-screen flex bg-secondary-50">
+          <div className="min-h-screen flex bg-background">
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Todo />
@@ -184,6 +185,19 @@ function AuthWrapper() {
 }
 
 function App() {
+  useEffect(() => {
+    // Initialize dark mode on app start
+    const savedDarkMode = localStorage.getItem('darkMode');
+    const isDarkMode = savedDarkMode === 'true' || 
+      (!savedDarkMode && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>

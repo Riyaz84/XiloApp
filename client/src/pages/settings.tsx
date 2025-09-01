@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,37 @@ export default function SettingsPage() {
   const [pushNotifications, setPushNotifications] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [autoBackup, setAutoBackup] = useState(true);
+
+  useEffect(() => {
+    // Load dark mode preference from localStorage
+    const savedDarkMode = localStorage.getItem('darkMode');
+    const isDarkMode = savedDarkMode === 'true' || 
+      (!savedDarkMode && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    
+    setDarkMode(isDarkMode);
+    
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, []);
+
+  const handleDarkModeToggle = (checked: boolean) => {
+    setDarkMode(checked);
+    if (checked) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('darkMode', 'true');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('darkMode', 'false');
+    }
+    
+    toast({
+      title: "Theme Updated",
+      description: `Switched to ${checked ? 'dark' : 'light'} mode`
+    });
+  };
 
   const handleSaveProfile = () => {
     toast({
@@ -238,7 +269,8 @@ export default function SettingsPage() {
                   </div>
                   <Switch 
                     checked={darkMode} 
-                    onCheckedChange={setDarkMode}
+                    onCheckedChange={handleDarkModeToggle}
+                    data-testid="switch-dark-mode"
                   />
                 </div>
 
