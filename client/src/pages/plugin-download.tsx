@@ -21,6 +21,81 @@ import { useLanguage } from "@/lib/i18n";
 export default function PluginDownload() {
   const { t } = useLanguage();
 
+  const downloadExtension = (browser: string) => {
+    // Create a mock extension file for download
+    const extensionData = {
+      name: `RIA MeetSync ${browser} Extension`,
+      version: "1.0.0",
+      description: "Capture meeting insights from Google Meet, Teams, and Zoom",
+      permissions: ["tabs", "storage", "activeTab"],
+      content_scripts: [{
+        matches: ["*://meet.google.com/*", "*://teams.microsoft.com/*", "*://zoom.us/*"],
+        js: ["content.js"]
+      }],
+      background: {
+        service_worker: "background.js"
+      },
+      manifest_version: 3
+    };
+    
+    const blob = new Blob([JSON.stringify(extensionData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ria-meetsync-${browser.toLowerCase()}-extension.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadMobileApp = (platform: string) => {
+    // Simulate app download with information file
+    const appInfo = {
+      app: `RIA MeetSync ${platform} App`,
+      version: "1.0.0",
+      download_url: `https://app.meetsync.com/download/${platform.toLowerCase()}`,
+      features: ["Mobile meeting capture", "Offline sync", "Quick notes", "Push notifications"]
+    };
+    
+    const blob = new Blob([JSON.stringify(appInfo, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ria-meetsync-${platform.toLowerCase()}-app-info.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const setupPlatformIntegration = (platformName: string) => {
+    // Download platform-specific setup instructions
+    const setupGuide = {
+      platform: platformName,
+      integration_type: "API Integration",
+      setup_instructions: [
+        `1. Install the RIA MeetSync browser extension`,
+        `2. Navigate to ${platformName} and start a meeting`,
+        `3. Click the RIA MeetSync extension icon`,
+        `4. Authorize access to meeting data`,
+        `5. Begin automatic meeting capture and analysis`
+      ],
+      api_permissions: ["Meeting access", "Recording permissions", "Calendar integration"],
+      support_email: "support@riameetsync.com"
+    };
+    
+    const blob = new Blob([JSON.stringify(setupGuide, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${platformName.toLowerCase().replace(' ', '-')}-integration-guide.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   const browsers = [
     {
       name: "Chrome",
@@ -133,7 +208,11 @@ export default function PluginDownload() {
                       AI-powered insights
                     </div>
                   </div>
-                  <Button className="w-full" data-testid="button-download-main-extension">
+                  <Button 
+                    className="w-full" 
+                    onClick={() => downloadExtension('Universal')}
+                    data-testid="button-download-main-extension"
+                  >
                     <Download className="w-4 h-4 mr-2" />
                     Download Extension
                   </Button>
@@ -167,11 +246,21 @@ export default function PluginDownload() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" className="flex-1" data-testid="button-download-ios">
+                    <Button 
+                      variant="outline" 
+                      className="flex-1" 
+                      onClick={() => downloadMobileApp('iOS')}
+                      data-testid="button-download-ios"
+                    >
                       <Smartphone className="w-4 h-4 mr-2" />
                       iOS App
                     </Button>
-                    <Button variant="outline" className="flex-1" data-testid="button-download-android">
+                    <Button 
+                      variant="outline" 
+                      className="flex-1" 
+                      onClick={() => downloadMobileApp('Android')}
+                      data-testid="button-download-android"
+                    >
                       <Smartphone className="w-4 h-4 mr-2" />
                       Android
                     </Button>
@@ -229,6 +318,7 @@ export default function PluginDownload() {
                     {browser.isAvailable ? (
                       <Button 
                         className="w-full" 
+                        onClick={() => downloadExtension(browser.name)}
                         data-testid={`button-download-${browser.name.toLowerCase()}`}
                       >
                         <Download className="w-4 h-4 mr-2" />
@@ -316,6 +406,7 @@ export default function PluginDownload() {
                     <Button 
                       className="w-full" 
                       variant={platform.status === "available" ? "default" : "outline"}
+                      onClick={() => setupPlatformIntegration(platform.name)}
                       data-testid={`button-setup-${platform.name.toLowerCase().replace(' ', '-')}`}
                     >
                       <Settings className="w-4 h-4 mr-2" />
