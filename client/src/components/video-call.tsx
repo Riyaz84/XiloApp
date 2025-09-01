@@ -20,6 +20,7 @@ interface VideoCallProps {
   roomId: string;
   meetingId?: string;
   onEndCall: () => void;
+  audioOnly?: boolean;
 }
 
 interface Participant {
@@ -27,10 +28,10 @@ interface Participant {
   stream?: MediaStream;
 }
 
-export default function VideoCall({ roomId, meetingId, onEndCall }: VideoCallProps) {
+export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = false }: VideoCallProps) {
   const { user } = useAuth();
   const [isConnected, setIsConnected] = useState(false);
-  const [isVideoEnabled, setIsVideoEnabled] = useState(true);
+  const [isVideoEnabled, setIsVideoEnabled] = useState(!audioOnly);
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [participants, setParticipants] = useState<Map<string, Participant>>(new Map());
@@ -73,9 +74,9 @@ export default function VideoCall({ roomId, meetingId, onEndCall }: VideoCallPro
 
   const initializeCall = async () => {
     try {
-      // Get user media
+      // Get user media (video only if not audio-only mode)
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
+        video: !audioOnly,
         audio: true
       });
       
@@ -382,63 +383,92 @@ export default function VideoCall({ roomId, meetingId, onEndCall }: VideoCallPro
         </Button>
       </div>
       
-      {/* Video Grid */}
-      <div className="flex-1 p-4 grid gap-4" style={{
+      {/* Video/Audio Grid */}
+      <div className={`flex-1 p-4 ${audioOnly ? 'flex flex-col justify-center items-center' : 'grid gap-4'}`} style={audioOnly ? {} : {
         gridTemplateColumns: participants.size === 0 ? '1fr' : 
                            participants.size === 1 ? '1fr 1fr' :
                            participants.size <= 3 ? 'repeat(2, 1fr)' :
                            'repeat(3, 1fr)'
       }}>
-        {/* Local Video */}
-        <Card className="relative overflow-hidden bg-gray-900">
-          <CardContent className="p-0 h-full">
-            <video
-              ref={localVideoRef}
-              autoPlay
-              muted
-              className="w-full h-full object-cover"
-              style={{ transform: 'scaleX(-1)' }}
-            />
-            {!isVideoEnabled && (
-              <div className="absolute inset-0 bg-gray-800 flex items-center justify-center">
-                <div className="w-16 h-16 bg-gray-600 rounded-full flex items-center justify-center">
-                  <span className="text-white text-xl font-semibold">
-                    {user?.firstName?.[0]}{user?.lastName?.[0]}
-                  </span>
-                </div>
-              </div>
-            )}
-            <div className="absolute bottom-2 left-2 bg-black bg-opacity-60 text-white px-2 py-1 rounded text-sm">
-              You {isScreenSharing && '(Screen)'}
+{audioOnly ? (
+          /* Audio-Only View */
+          <div className="text-center">
+            <div className="bg-gray-800 rounded-full p-8 w-32 h-32 mx-auto mb-4 flex items-center justify-center">
+              <span className="text-white text-4xl font-semibold">
+                {user?.firstName?.[0]}{user?.lastName?.[0]}
+              </span>
             </div>
+            <div className="text-white text-lg mb-2">You</div>
             {!isAudioEnabled && (
-              <div className="absolute top-2 right-2 bg-red-500 rounded-full p-1">
-                <MicOff className="w-3 h-3 text-white" />
+              <div className="flex items-center justify-center text-red-400">
+                <MicOff className="w-4 h-4 mr-2" />
+                <span>Muted</span>
               </div>
             )}
-          </CardContent>
-        </Card>
-        
-        {/* Remote Videos */}
-        {Array.from(participants.entries()).map(([userId, participant]) => (
-          <Card key={userId} className="relative overflow-hidden bg-gray-900">
+          </div>
+        ) : (
+          /* Video View */
+          <Card className="relative overflow-hidden bg-gray-900">
             <CardContent className="p-0 h-full">
               <video
-                ref={(ref) => {
-                  if (ref && participant.stream) {
-                    ref.srcObject = participant.stream;
-                    remoteVideoRefs.current.set(userId, ref);
-                  }
-                }}
+                ref={localVideoRef}
                 autoPlay
+                muted
                 className="w-full h-full object-cover"
+                style={{ transform: 'scaleX(-1)' }}
               />
+              {!isVideoEnabled && (
+                <div className="absolute inset-0 bg-gray-800 flex items-center justify-center">
+                  <div className="w-16 h-16 bg-gray-600 rounded-full flex items-center justify-center">
+                    <span className="text-white text-xl font-semibold">
+                      {user?.firstName?.[0]}{user?.lastName?.[0]}
+                    </span>
+                  </div>
+                </div>
+              )}
               <div className="absolute bottom-2 left-2 bg-black bg-opacity-60 text-white px-2 py-1 rounded text-sm">
-                Participant {userId.slice(-4)}
+                You {isScreenSharing && '(Screen)'}
               </div>
+              {!isAudioEnabled && (
+                <div className="absolute top-2 right-2 bg-red-500 rounded-full p-1">
+                  <MicOff className="w-3 h-3 text-white" />
+                </div>
+              )}
             </CardContent>
           </Card>
-        ))}
+        )}
+        
+        {/* Remote Participants */}
+        {Array.from(participants.entries()).map(([userId, participant]) =>
+          audioOnly ? (
+            <div key={userId} className="text-center mt-4">
+              <div className="bg-gray-700 rounded-full p-6 w-24 h-24 mx-auto mb-2 flex items-center justify-center">
+                <span className="text-white text-2xl font-semibold">
+                  {userId.slice(-2)}
+                </span>
+              </div>
+              <div className="text-white">Participant {userId.slice(-4)}</div>
+            </div>
+          ) : (
+            <Card key={userId} className="relative overflow-hidden bg-gray-900">
+              <CardContent className="p-0 h-full">
+                <video
+                  ref={(ref) => {
+                    if (ref && participant.stream) {
+                      ref.srcObject = participant.stream;
+                      remoteVideoRefs.current.set(userId, ref);
+                    }
+                  }}
+                  autoPlay
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute bottom-2 left-2 bg-black bg-opacity-60 text-white px-2 py-1 rounded text-sm">
+                  Participant {userId.slice(-4)}
+                </div>
+              </CardContent>
+            </Card>
+          )
+        )}
       </div>
       
       {/* Controls */}
@@ -454,25 +484,29 @@ export default function VideoCall({ roomId, meetingId, onEndCall }: VideoCallPro
             {isAudioEnabled ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
           </Button>
           
-          <Button
-            variant={isVideoEnabled ? "secondary" : "destructive"}
-            size="lg"
-            onClick={toggleVideo}
-            className="rounded-full w-12 h-12"
-            data-testid="button-toggle-video"
-          >
-            {isVideoEnabled ? <Video className="w-5 h-5" /> : <VideoOff className="w-5 h-5" />}
-          </Button>
+{!audioOnly && (
+            <Button
+              variant={isVideoEnabled ? "secondary" : "destructive"}
+              size="lg"
+              onClick={toggleVideo}
+              className="rounded-full w-12 h-12"
+              data-testid="button-toggle-video"
+            >
+              {isVideoEnabled ? <Video className="w-5 h-5" /> : <VideoOff className="w-5 h-5" />}
+            </Button>
+          )}
           
-          <Button
-            variant={isScreenSharing ? "default" : "secondary"}
-            size="lg"
-            onClick={shareScreen}
-            className="rounded-full w-12 h-12"
-            data-testid="button-screen-share"
-          >
-            <Monitor className="w-5 h-5" />
-          </Button>
+{!audioOnly && (
+            <Button
+              variant={isScreenSharing ? "default" : "secondary"}
+              size="lg"
+              onClick={shareScreen}
+              className="rounded-full w-12 h-12"
+              data-testid="button-screen-share"
+            >
+              <Monitor className="w-5 h-5" />
+            </Button>
+          )}
           
           <Button
             variant="secondary"

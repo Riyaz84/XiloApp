@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Calendar, Clock, Edit, Trash2, MapPin, Video, Brain, FileText, BarChart3 } from "lucide-react";
+import { Plus, Search, Calendar, Clock, Edit, Trash2, MapPin, Video, Brain, FileText, BarChart3, Phone } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
 import VideoCall from "@/components/video-call";
 import { MeetingTranscript } from "@/components/meeting-transcript";
@@ -31,6 +31,7 @@ export default function Meetings() {
   const [activeVideoCall, setActiveVideoCall] = useState<{
     roomId: string;
     meetingId: string;
+    audioOnly?: boolean;
   } | null>(null);
   const [selectedMeeting, setSelectedMeeting] = useState<MeetingWithClient | null>(null);
 
@@ -114,7 +115,18 @@ export default function Meetings() {
     if (meeting.videoCallRoomId) {
       setActiveVideoCall({
         roomId: meeting.videoCallRoomId,
-        meetingId: meeting.id
+        meetingId: meeting.id,
+        audioOnly: false
+      });
+    }
+  };
+
+  const startAudioCall = (meeting: MeetingWithClient) => {
+    if (meeting.videoCallRoomId) {
+      setActiveVideoCall({
+        roomId: meeting.videoCallRoomId,
+        meetingId: meeting.id,
+        audioOnly: true
       });
     }
   };
@@ -319,15 +331,26 @@ export default function Meetings() {
                     
                     <div className="flex items-center space-x-2">
                       {meeting.isVideoCall === 1 && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => startVideoCall(meeting)}
-                          className="text-blue-500 hover:text-blue-600"
-                          data-testid={`button-join-video-${meeting.id}`}
-                        >
-                          <Video className="w-4 h-4" />
-                        </Button>
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => startVideoCall(meeting)}
+                            className="text-blue-500 hover:text-blue-600"
+                            data-testid={`button-join-video-${meeting.id}`}
+                          >
+                            <Video className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => startAudioCall(meeting)}
+                            className="text-green-500 hover:text-green-600"
+                            data-testid={`button-join-audio-${meeting.id}`}
+                          >
+                            <Phone className="w-4 h-4" />
+                          </Button>
+                        </>
                       )}
                       <Button
                         variant="ghost"
@@ -364,12 +387,13 @@ export default function Meetings() {
         </Card>
       </div>
       
-      {/* Video Call Overlay */}
+      {/* Video/Audio Call Overlay */}
       {activeVideoCall && (
         <VideoCall
           roomId={activeVideoCall.roomId}
           meetingId={activeVideoCall.meetingId}
           onEndCall={endVideoCall}
+          audioOnly={activeVideoCall.audioOnly}
         />
       )}
       
