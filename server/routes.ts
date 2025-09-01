@@ -34,6 +34,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Automation routes
   app.use("/api/automation", automationRoutes);
 
+  // n8n dashboard route - proxy to local n8n server
+  app.get("/dashboard/n8n*", (req, res) => {
+    // Redirect to the actual n8n server running on port 5678
+    const n8nUrl = `http://localhost:5678${req.path.replace('/dashboard/n8n', '')}`;
+    res.redirect(302, n8nUrl);
+  });
+
 
   // Client routes
   app.get("/api/clients", async (req: any, res) => {
