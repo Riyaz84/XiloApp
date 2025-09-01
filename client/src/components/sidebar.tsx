@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain, Package, Download, Zap, CheckSquare, List, FileText } from "lucide-react";
+import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain, Package, Download, Zap, CheckSquare, List } from "lucide-react";
 import SubscriptionBadge from "@/components/subscription-badge";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -15,7 +15,6 @@ export default function Sidebar() {
     { name: "Calendar", href: "/calendar", icon: Calendar },
     { name: t('clients.title'), href: "/clients", icon: Users },
     { name: t('meetings.title'), href: "/meetings", icon: Clock },
-    { name: "Documents", href: "/documents", icon: FileText },
     { name: "Tasks", href: "/tasks", icon: CheckSquare },
     { name: "Personal Tasks", href: "/todo", icon: List },
     { name: "AI Insights", href: "/ai-insights", icon: Brain },

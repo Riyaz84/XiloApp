@@ -29,7 +29,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/search", searchRoutes);
   app.use("/api/recommendations", recommendationsRoutes);
   app.use("/api/analytics", analyticsRoutes);
-  app.use("/api/email", emailRoutes);
   app.use("/api/checklists", checklistRoutes);
   
   // Meeting integrations routes

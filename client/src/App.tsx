@@ -12,7 +12,6 @@ import Dashboard from "@/pages/dashboard";
 import Clients from "@/pages/clients";
 import Meetings from "@/pages/meetings";
 import Calendar from "@/pages/calendar";
-import Documents from "@/pages/documents";
 import Pricing from "@/pages/pricing";
 import Product from "@/pages/product";
 import ChatbotSetup from "@/pages/chatbot-setup";
@@ -90,18 +89,6 @@ function AuthWrapper() {
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Calendar />
-            </main>
-            <ChatbotWidget />
-          </div>
-        );
-      }} />
-      <Route path="/documents" component={() => {
-        if (!isAuthenticated) return <Login />;
-        return (
-          <div className="min-h-screen flex bg-background">
-            <Sidebar />
-            <main className="flex-1 ml-64 min-h-screen">
-              <Documents />
             </main>
             <ChatbotWidget />
           </div>

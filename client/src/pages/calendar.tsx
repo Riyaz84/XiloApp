@@ -31,7 +31,6 @@ export default function Calendar() {
     retry: false,
   });
 
-
   const navigateMonth = (direction: 'prev' | 'next') => {
     setCurrentDate(new Date(
       currentDate.getFullYear(),
@@ -100,7 +99,6 @@ export default function Calendar() {
     };
     return colors[status as keyof typeof colors] || "#6b7280"; // gray-500
   };
-
 
   const today = new Date().toISOString().split('T')[0];
   const days = getDaysInMonth();
@@ -337,7 +335,6 @@ export default function Calendar() {
             </Card>
           </div>
         </div>
-
 
         {/* Meeting Detail Dialog */}
         <MeetingDetail
