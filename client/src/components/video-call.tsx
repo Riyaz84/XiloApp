@@ -158,13 +158,26 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
         if (backgroundOption) {
           if (typeof backgroundOption === 'string') {
             if (backgroundOption.startsWith('http') || backgroundOption.startsWith('blob:')) {
-              // Custom uploaded image
-              const img = new Image();
-              img.crossOrigin = 'anonymous';
-              img.onload = () => {
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              };
-              img.src = backgroundOption;
+              // Custom uploaded image - handle it synchronously
+              if (backgroundImageRef.current && backgroundImageRef.current.src === backgroundOption) {
+                // Image is already loaded, draw it
+                ctx.drawImage(backgroundImageRef.current, 0, 0, canvas.width, canvas.height);
+              } else {
+                // Load the image
+                if (!backgroundImageRef.current) {
+                  backgroundImageRef.current = new Image();
+                }
+                backgroundImageRef.current.crossOrigin = 'anonymous';
+                backgroundImageRef.current.onload = () => {
+                  if (backgroundImageRef.current) {
+                    ctx.drawImage(backgroundImageRef.current, 0, 0, canvas.width, canvas.height);
+                  }
+                };
+                backgroundImageRef.current.src = backgroundOption;
+                // Fill with a placeholder color while loading
+                ctx.fillStyle = '#1e1e1e';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+              }
             } else {
               // Gradient background
               const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
@@ -209,6 +222,17 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
     if (segmentationRef.current) {
       segmentationRef.current.onResults((results) => {
         if (results.segmentationMask) {
+          // Redraw background first (in case it wasn't loaded initially)
+          const backgroundOption = backgroundOptions[selectedBackground as keyof typeof backgroundOptions];
+          if (backgroundOption && typeof backgroundOption === 'string') {
+            if (backgroundOption.startsWith('http') || backgroundOption.startsWith('blob:')) {
+              if (backgroundImageRef.current && backgroundImageRef.current.complete) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(backgroundImageRef.current, 0, 0, canvas.width, canvas.height);
+              }
+            }
+          }
+          
           // Draw the person using the segmentation mask
           ctx.save();
           ctx.globalCompositeOperation = 'source-over';
@@ -247,11 +271,26 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const handleBackgroundUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file && file.type.startsWith('image/')) {
+      // Clean up previous URL to prevent memory leaks
+      if (customBackgroundUrl) {
+        URL.revokeObjectURL(customBackgroundUrl);
+      }
+      
       const url = URL.createObjectURL(file);
       setCustomBackgroundUrl(url);
       setSelectedBackground('custom');
+      
+      // Preload the image to ensure it's ready for canvas rendering
+      const preloadImg = new Image();
+      preloadImg.onload = () => {
+        console.log('Custom background image loaded successfully');
+      };
+      preloadImg.onerror = () => {
+        console.error('Failed to load custom background image');
+      };
+      preloadImg.src = url;
     }
-  }, []);
+  }, [customBackgroundUrl]);
 
   // Audio analysis for lip sync
   useEffect(() => {
@@ -344,12 +383,22 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   // Handle background processing when selection changes
   useEffect(() => {
     if (localStream && selectedBackground !== 'none') {
-      processVideoWithAdvancedSegmentation(localStream).then((processedStream: MediaStream) => {
-        if (processedStream && localVideoRef.current) {
-          localVideoRef.current.srcObject = processedStream;
-          setProcessedStream(processedStream);
-        }
-      });
+      // Small delay to ensure custom background image is loaded
+      const applyBackground = () => {
+        processVideoWithAdvancedSegmentation(localStream).then((processedStream: MediaStream) => {
+          if (processedStream && localVideoRef.current) {
+            localVideoRef.current.srcObject = processedStream;
+            setProcessedStream(processedStream);
+          }
+        });
+      };
+      
+      if (selectedBackground === 'custom' && customBackgroundUrl) {
+        // Wait a bit for custom image to load
+        setTimeout(applyBackground, 100);
+      } else {
+        applyBackground();
+      }
     } else if (localStream && selectedBackground === 'none') {
       // Use original stream when no background is selected
       if (localVideoRef.current) {
@@ -357,7 +406,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
       }
       setProcessedStream(null);
     }
-  }, [selectedBackground, localStream, processVideoWithAdvancedSegmentation]);
+  }, [selectedBackground, localStream, customBackgroundUrl, processVideoWithAdvancedSegmentation]);
 
   // Handle PiP video stream assignment
   useEffect(() => {
