@@ -58,8 +58,25 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
 
   // Handle PiP video stream assignment
   useEffect(() => {
-    if (isScreenSharing && cameraStream && pipVideoRef.current) {
-      pipVideoRef.current.srcObject = cameraStream;
+    if (isScreenSharing && pipVideoRef.current) {
+      if (cameraStream) {
+        console.log('Setting PiP camera stream');
+        pipVideoRef.current.srcObject = cameraStream;
+      } else {
+        // Try to get camera access for PiP
+        console.log('Getting camera for PiP');
+        navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+          .then(stream => {
+            setCameraStream(stream);
+            if (pipVideoRef.current) {
+              pipVideoRef.current.srcObject = stream;
+            }
+          })
+          .catch(err => console.error('Error getting camera for PiP:', err));
+      }
+    } else if (!isScreenSharing && pipVideoRef.current) {
+      // Clear PiP when not screen sharing
+      pipVideoRef.current.srcObject = null;
     }
   }, [isScreenSharing, cameraStream]);
 
@@ -280,18 +297,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
           audio: true
         });
         
-        // Get fresh camera stream for PiP window
-        const pipCameraStream = await navigator.mediaDevices.getUserMedia({
-          video: true,
-          audio: false // Audio already handled by main stream
-        });
-        
-        setCameraStream(pipCameraStream);
-        
-        // Set PiP video stream
-        if (pipVideoRef.current) {
-          pipVideoRef.current.srcObject = pipCameraStream;
-        }
+        // Camera stream will be handled by useEffect
         
         // Replace video track in all peer connections with screen
         const videoTrack = screenStream.getVideoTracks()[0];
@@ -469,6 +475,16 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
                     playsInline
                     className="w-full h-full object-cover camera-video"
                   />
+                  {/* Fallback when no camera stream */}
+                  {!cameraStream && (
+                    <div className="absolute inset-0 bg-gray-700 flex items-center justify-center">
+                      <div className="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center">
+                        <span className="text-white text-sm font-semibold">
+                          {user?.firstName?.[0]}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                   <div className="absolute bottom-1 left-1 bg-black bg-opacity-60 text-white px-1 py-0.5 rounded text-xs">
                     You
                   </div>
