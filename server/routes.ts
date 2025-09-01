@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { insertClientSchema, insertMeetingSchema } from "@shared/schema";
 import { hasActiveSubscription, PLANS } from "./subscription";
 import { z } from "zod";
+import { sendEmail, generateMeetingConfirmationEmail } from "./email-service";
 import authRoutes from "./routes/auth";
 import chatbotRoutes from "./routes/chatbot";
 import searchRoutes from "./routes/search";
@@ -135,6 +136,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const meetingData = insertMeetingSchema.parse(req.body);
       const meeting = await storage.createMeeting(meetingData);
+      
+      // Get full meeting with client info for email notification
+      const meetingWithClient = await storage.getMeeting(meeting.id);
+      
+      // Send email notification to client if email is provided
+      if (meetingWithClient?.client.email && process.env.SENDGRID_API_KEY) {
+        try {
+          const emailContent = generateMeetingConfirmationEmail(
+            meetingWithClient.client.name,
+            meetingWithClient.title,
+            meetingWithClient.date,
+            meetingWithClient.time,
+            meetingWithClient.duration || 60,
+            meetingWithClient.location || 'TBD',
+            meetingWithClient.description || undefined,
+            'RIA MeetSync' // You can get the organizer name from session if needed
+          );
+
+          await sendEmail({
+            to: meetingWithClient.client.email,
+            from: 'noreply@riameetsync.com', // You may want to configure this
+            subject: emailContent.subject,
+            html: emailContent.html,
+            text: emailContent.text
+          });
+
+          console.log(`Meeting confirmation email sent to ${meetingWithClient.client.email}`);
+        } catch (emailError) {
+          console.error('Failed to send meeting confirmation email:', emailError);
+          // Don't fail the meeting creation if email fails
+        }
+      }
+      
       res.status(201).json(meeting);
     } catch (error) {
       if (error instanceof z.ZodError) {
