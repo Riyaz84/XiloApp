@@ -563,107 +563,101 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            {/* Document Management */}
-            <Card>
-              <CardHeader className="border-b border-secondary-100">
-                <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center">
-                  <FileText className="w-5 h-5 mr-2 text-primary-500" />
-                  Documents
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6">
-                {/* Upload Area */}
-                <div
-                  className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors mb-4 ${
-                    isDragOver 
-                      ? 'border-primary-500 bg-primary-50' 
-                      : 'border-secondary-300 hover:border-primary-400 hover:bg-gray-50'
-                  }`}
-                  onDrop={handleDrop}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  data-testid="document-upload-area"
-                >
-                  <Upload className={`w-6 h-6 mx-auto mb-3 ${isDragOver ? 'text-primary-500' : 'text-secondary-400'}`} />
-                  <p className="text-sm font-medium text-secondary-600 mb-2">
-                    Upload Documents
-                  </p>
-                  <p className="text-xs text-secondary-400 mb-3">
-                    Drag files here or browse
-                  </p>
-                  <input
-                    type="file"
-                    multiple
-                    accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.gif,.webp,.svg"
-                    onChange={(e) => e.target.files && handleFileUpload(e.target.files)}
-                    className="hidden"
-                    id="document-upload"
-                    data-testid="input-document-upload"
-                  />
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => document.getElementById('document-upload')?.click()}
-                    data-testid="button-browse-documents"
-                  >
-                    <Plus className="w-3 h-3 mr-2" />
-                    Browse
-                  </Button>
-                  
-                  {uploadProgress !== null && (
-                    <div className="mt-3">
-                      <div className="bg-secondary-200 rounded-full h-1.5">
-                        <div 
-                          className="bg-primary-500 h-1.5 rounded-full transition-all duration-300"
-                          style={{ width: `${uploadProgress}%` }}
-                        ></div>
-                      </div>
-                      <p className="text-xs text-secondary-400 mt-1">Uploading... {uploadProgress}%</p>
-                    </div>
-                  )}
-                </div>
 
-                {/* Recent Documents */}
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="text-sm font-medium text-secondary-600">Recent Files</h4>
-                    <span className="text-xs text-secondary-400">({documents.length})</span>
+            {/* AI Recommendations */}
+            <MeetingRecommendations />
+          </div>
+        </div>
+
+        {/* Document Management Section */}
+        <Card className="mt-8 mb-8">
+          <CardHeader className="border-b border-secondary-100">
+            <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center">
+              <FileText className="w-5 h-5 mr-2 text-primary-500" />
+              Document Library
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6">
+            {/* Upload Area */}
+            <div
+              className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors mb-6 ${
+                isDragOver 
+                  ? 'border-primary-500 bg-primary-50' 
+                  : 'border-secondary-300 hover:border-primary-400 hover:bg-gray-50'
+              }`}
+              onDrop={handleDrop}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              data-testid="document-upload-area"
+            >
+              <Upload className={`w-8 h-8 mx-auto mb-4 ${isDragOver ? 'text-primary-500' : 'text-secondary-400'}`} />
+              <h3 className="text-lg font-medium text-secondary-600 mb-2">
+                Upload Documents
+              </h3>
+              <p className="text-secondary-400 mb-4">
+                Drag and drop files here or click to browse
+              </p>
+              <p className="text-xs text-secondary-400 mb-4">
+                Supports: PDF, Word, Excel, PowerPoint, Images (JPG, PNG, GIF, WebP, SVG), Text files
+              </p>
+              <input
+                type="file"
+                multiple
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.gif,.webp,.svg"
+                onChange={(e) => e.target.files && handleFileUpload(e.target.files)}
+                className="hidden"
+                id="document-upload"
+                data-testid="input-document-upload"
+              />
+              <Button
+                variant="outline"
+                onClick={() => document.getElementById('document-upload')?.click()}
+                data-testid="button-browse-documents"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Browse Files
+              </Button>
+              
+              {uploadProgress !== null && (
+                <div className="mt-4">
+                  <div className="bg-secondary-200 rounded-full h-2">
+                    <div 
+                      className="bg-primary-500 h-2 rounded-full transition-all duration-300"
+                      style={{ width: `${uploadProgress}%` }}
+                    ></div>
                   </div>
-                  {documentsLoading ? (
-                    <div className="space-y-2">
-                      {[1, 2, 3].map((i) => (
-                        <div key={i} className="flex items-center space-x-3 p-3 border border-secondary-200 rounded-lg animate-pulse">
-                          <div className="w-6 h-6 bg-secondary-200 rounded"></div>
-                          <div className="flex-1">
-                            <div className="h-3 bg-secondary-200 rounded w-3/4 mb-1"></div>
-                            <div className="h-2 bg-secondary-200 rounded w-1/2"></div>
-                          </div>
-                        </div>
-                      ))}
+                  <p className="text-sm text-secondary-400 mt-2">Uploading... {uploadProgress}%</p>
+                </div>
+              )}
+            </div>
+
+            {/* Documents Grid */}
+            <div>
+              <h4 className="text-md font-medium text-secondary-600 mb-4">Your Documents ({documents.length})</h4>
+              {documentsLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div key={i} className="border border-secondary-200 rounded-lg p-4 animate-pulse">
+                      <div className="w-8 h-8 bg-secondary-200 rounded mb-3"></div>
+                      <div className="h-4 bg-secondary-200 rounded w-3/4 mb-2"></div>
+                      <div className="h-3 bg-secondary-200 rounded w-1/2"></div>
                     </div>
-                  ) : documents.length === 0 ? (
-                    <div className="text-center py-6 border border-secondary-200 rounded-lg">
-                      <FileText className="w-8 h-8 text-secondary-300 mx-auto mb-2" />
-                      <p className="text-xs text-secondary-400">No documents yet</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-2 max-h-64 overflow-y-auto">
-                      {documents.slice(0, 6).map((document) => (
-                        <div key={document.id} className="flex items-center space-x-3 p-3 border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors">
-                          <div className="flex-shrink-0">
-                            {getFileIcon(document.type)}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h5 className="text-sm font-medium text-secondary-600 truncate">
-                              {document.name}
-                            </h5>
-                            <div className="text-xs text-secondary-400 space-x-2">
-                              <span>{formatFileSize(document.size)}</span>
-                              <span>•</span>
-                              <span className="capitalize">{document.type}</span>
-                            </div>
-                          </div>
-                          <div className="flex items-center space-x-1">
+                  ))}
+                </div>
+              ) : documents.length === 0 ? (
+                <div className="text-center py-8 border border-secondary-200 rounded-lg">
+                  <FileText className="w-12 h-12 text-secondary-300 mx-auto mb-4" />
+                  <p className="text-secondary-400">No documents uploaded yet</p>
+                  <p className="text-secondary-300 text-sm">Upload your first document to get started</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {documents.map((document) => (
+                    <Card key={document.id} className="hover:shadow-md transition-shadow">
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between mb-3">
+                          {getFileIcon(document.type)}
+                          <div className="flex space-x-1">
                             <Button
                               variant="ghost"
                               size="sm"
@@ -701,24 +695,27 @@ export default function Dashboard() {
                             </Button>
                           </div>
                         </div>
-                      ))}
-                      {documents.length > 6 && (
-                        <div className="text-center pt-2">
-                          <Button variant="ghost" size="sm" className="text-xs">
-                            View All {documents.length} Documents
-                          </Button>
+                        <h5 className="font-medium text-secondary-600 text-sm mb-2 truncate">
+                          {document.name}
+                        </h5>
+                        <div className="text-xs text-secondary-400 space-y-1">
+                          <p>{formatFileSize(document.size)}</p>
+                          <p className="capitalize">{document.type}</p>
+                          <p>{document.createdAt ? new Date(document.createdAt).toLocaleDateString() : 'Unknown date'}</p>
                         </div>
-                      )}
-                    </div>
-                  )}
+                        {document.description && (
+                          <p className="text-xs text-secondary-500 mt-2 line-clamp-2">
+                            {document.description}
+                          </p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ))}
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* AI Recommendations */}
-            <MeetingRecommendations />
-          </div>
-        </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Analytics Dashboard */}
         <div className="mt-8 mb-8">
