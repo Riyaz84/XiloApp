@@ -55,7 +55,7 @@ export function Timer({ className }: TimerProps) {
   const [sessionDescription, setSessionDescription] = useState("");
   const [sessions, setSessions] = useState<TimerSession[]>([]);
   const [showHistory, setShowHistory] = useState(false);
-  const [selectedMeeting, setSelectedMeeting] = useState<string>("");
+  const [selectedMeeting, setSelectedMeeting] = useState<string>("none");
   const [sessionCategory, setSessionCategory] = useState<'meeting' | 'task' | 'break' | 'focus' | 'other'>('task');
   const [historyFilter, setHistoryFilter] = useState<'all' | 'today' | 'week' | 'month'>('all');
   const [historyView, setHistoryView] = useState<'list' | 'calendar'>('list');
@@ -170,6 +170,7 @@ export function Timer({ className }: TimerProps) {
     }
 
     const selectedMeetingData = meetings.find(m => m.id === selectedMeeting);
+    const meetingId = selectedMeeting === "none" || !selectedMeeting ? undefined : selectedMeeting;
     
     const newSession: TimerSession = {
       id: `timer-${Date.now()}`,
@@ -179,7 +180,7 @@ export function Timer({ className }: TimerProps) {
       endTime: Date.now(),
       duration: time,
       createdAt: new Date().toISOString(),
-      meetingId: selectedMeeting || undefined,
+      meetingId: meetingId,
       meetingTitle: selectedMeetingData?.title || undefined,
       category: sessionCategory,
     };
@@ -198,7 +199,7 @@ export function Timer({ className }: TimerProps) {
     resetTimer();
     setSessionLabel("");
     setSessionDescription("");
-    setSelectedMeeting("");
+    setSelectedMeeting("none");
     setSessionCategory('task');
     setIsLabelDialogOpen(false);
   };
@@ -632,7 +633,7 @@ export function Timer({ className }: TimerProps) {
                       <SelectValue placeholder="Select a meeting..." />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">No meeting</SelectItem>
+                      <SelectItem value="none">No meeting</SelectItem>
                       {meetings
                         .filter(meeting => {
                           const meetingDate = new Date(meeting.date);
@@ -671,6 +672,7 @@ export function Timer({ className }: TimerProps) {
                     resetTimer();
                     setSessionLabel("");
                     setSessionDescription("");
+                    setSelectedMeeting("none");
                     setIsLabelDialogOpen(false);
                   }}
                   data-testid="button-cancel-session"
