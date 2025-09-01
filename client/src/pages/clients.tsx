@@ -97,7 +97,7 @@ export default function Clients() {
                   Add Client
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl">
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>
                     {editingClient ? "Edit Client" : "Add New Client"}
