@@ -471,8 +471,8 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
         )}
       </div>
       
-      {/* Controls */}
-      <div className="bg-gray-900 p-4">
+      {/* Controls - Fixed Bottom */}
+      <div className="absolute bottom-0 left-0 right-0 bg-gray-900 p-4 z-10">
         <div className="flex items-center justify-center space-x-4">
           <Button
             variant={isAudioEnabled ? "secondary" : "destructive"}
