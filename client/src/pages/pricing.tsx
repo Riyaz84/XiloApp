@@ -37,28 +37,28 @@ export default function Pricing() {
   const planFeatures = [
     {
       icon: <Calendar className="w-5 h-5 text-blue-500" />,
-      title: "Smart Scheduling",
-      description: "AI-powered scheduling optimization and automatic conflict resolution"
+      title: t('pricing.smartScheduling'),
+      description: t('pricing.smartSchedulingDesc')
     },
     {
       icon: <Users className="w-5 h-5 text-green-500" />,
-      title: "Advanced Client Management",
-      description: "Comprehensive client profiles, interaction history, and relationship tracking"
+      title: t('pricing.advancedClientManagement'),
+      description: t('pricing.advancedClientManagementDesc')
     },
     {
       icon: <Shield className="w-5 h-5 text-purple-500" />,
-      title: "Enterprise Security",
-      description: "End-to-end encryption, compliance reporting, and advanced access controls"
+      title: t('pricing.enterpriseSecurity'),
+      description: t('pricing.enterpriseSecurityDesc')
     },
     {
       icon: <Video className="w-5 h-5 text-red-500" />,
-      title: "Video Conferencing",
-      description: "High-quality video calls with screen sharing and recording capabilities"
+      title: t('pricing.videoConferencing'),
+      description: t('pricing.videoConferencingDesc')
     },
     {
       icon: <Zap className="w-5 h-5 text-yellow-500" />,
-      title: "Advanced Analytics",
-      description: "Detailed insights, performance metrics, and custom reporting dashboards"
+      title: t('pricing.advancedAnalytics'),
+      description: t('pricing.advancedAnalyticsDesc')
     }
   ];
 
@@ -151,7 +151,7 @@ export default function Pricing() {
               className="text-white hover:text-purple-200 transition-colors"
               data-testid="nav-product"
             >
-              Product
+              {t('nav.product')}
             </Button>
             <Button 
               onClick={() => window.location.href = '/use-cases'}
@@ -159,7 +159,7 @@ export default function Pricing() {
               className="text-white hover:text-purple-200 transition-colors"
               data-testid="nav-usecases"
             >
-              Use Cases
+              {t('nav.usecases')}
             </Button>
             <Button 
               onClick={() => window.location.href = '/pricing'}
@@ -206,13 +206,13 @@ export default function Pricing() {
         <div className="text-center mb-12">
           <div className="inline-flex items-center space-x-2 bg-purple-500/20 backdrop-blur-sm border border-purple-500/30 rounded-full px-6 py-3 mb-8">
             <Crown className="w-5 h-5 text-yellow-400" />
-            <span className="text-sm font-medium">Premium Plans</span>
+            <span className="text-sm font-medium">{t('pricing.premiumPlans')}</span>
           </div>
           <h1 className="text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-blue-200 bg-clip-text text-transparent">
-            Choose Your Plan
+            {t('pricing.chooseYourPlan')}
           </h1>
           <p className="text-xl lg:text-2xl text-slate-300 mb-4 max-w-3xl mx-auto leading-relaxed">
-            Unlock the full potential of your client meetings with our premium features
+            {t('pricing.unlockPotential')}
           </p>
         </div>
 
@@ -222,36 +222,36 @@ export default function Pricing() {
           {/* Free Plan */}
           <Card className="relative bg-slate-800/50 backdrop-blur-sm border-slate-700/50 hover:bg-slate-800/70 transition-all duration-300">
             <CardHeader className="text-center pb-8">
-              <CardTitle className="text-2xl font-bold text-white">Free Plan</CardTitle>
+              <CardTitle className="text-2xl font-bold text-white">{t('pricing.freePlan')}</CardTitle>
               <div className="mt-6 mb-4">
                 <div className="flex items-baseline justify-center">
                   <span className="text-5xl font-extrabold text-white">$0</span>
                   <span className="text-xl font-medium text-slate-300 ml-2">/month</span>
                 </div>
               </div>
-              <p className="text-slate-300 mt-2">Perfect for getting started</p>
+              <p className="text-slate-300 mt-2">{t('pricing.perfectForGettingStarted')}</p>
             </CardHeader>
             <CardContent>
               <ul className="space-y-4">
                 <li className="flex items-center">
                   <Check className="w-5 h-5 text-green-400 mr-3" />
-                  <span className="text-slate-300">Basic meeting scheduling</span>
+                  <span className="text-slate-300">{t('pricing.basicMeetingScheduling')}</span>
                 </li>
                 <li className="flex items-center">
                   <Check className="w-5 h-5 text-green-400 mr-3" />
-                  <span className="text-slate-300">Up to 50 clients</span>
+                  <span className="text-slate-300">{t('pricing.upTo50Clients')}</span>
                 </li>
                 <li className="flex items-center">
                   <Check className="w-5 h-5 text-green-400 mr-3" />
-                  <span className="text-slate-300">Basic calendar integration</span>
+                  <span className="text-slate-300">{t('pricing.basicCalendarIntegration')}</span>
                 </li>
                 <li className="flex items-center">
                   <Check className="w-5 h-5 text-green-400 mr-3" />
-                  <span className="text-slate-300">Email notifications</span>
+                  <span className="text-slate-300">{t('pricing.emailNotifications')}</span>
                 </li>
               </ul>
               {currentPlan === 'free' && (
-                <Badge className="mt-4 bg-slate-700 text-slate-200">Current Plan</Badge>
+                <Badge className="mt-4 bg-slate-700 text-slate-200">{t('pricing.currentPlan')}</Badge>
               )}
             </CardContent>
           </Card>
@@ -261,31 +261,31 @@ export default function Pricing() {
             <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
               <Badge className="bg-gradient-to-r from-purple-500 to-blue-500 text-white px-4 py-1">
                 <Star className="w-4 h-4 mr-1" />
-                Most Popular
+                {t('pricing.mostPopular')}
               </Badge>
             </div>
             <CardHeader className="text-center pb-8">
               <CardTitle className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
-                Pro Plan
+                {t('pricing.proPlan')}
               </CardTitle>
               <div className="mt-6 mb-4">
                 <div className="flex items-baseline justify-center">
                   <span className="text-5xl font-extrabold text-white">$29</span>
-                  <span className="text-xl font-medium text-slate-300 ml-2">/month</span>
+                  <span className="text-xl font-medium text-slate-300 ml-2">{t('pricing.perMonth')}</span>
                 </div>
                 <div className="mt-2">
                   <span className="inline-block bg-green-500/20 text-green-400 text-sm font-medium px-3 py-1 rounded-full border border-green-500/30">
-                    Save $120/year vs competitors
+                    {t('pricing.saveVsCompetitors')}
                   </span>
                 </div>
               </div>
-              <p className="text-slate-300 mt-2">Everything you need to scale</p>
+              <p className="text-slate-300 mt-2">{t('pricing.everythingYouNeedToScale')}</p>
             </CardHeader>
             <CardContent>
               <ul className="space-y-4 mb-8">
                 <li className="flex items-center">
                   <Check className="w-5 h-5 text-green-400 mr-3" />
-                  <span className="text-slate-300">Everything in Free</span>
+                  <span className="text-slate-300">{t('pricing.everythingInFree')}</span>
                 </li>
                 {planFeatures.map((feature, index) => (
                   <li key={index} className="flex items-start">
@@ -298,16 +298,16 @@ export default function Pricing() {
                 ))}
                 <li className="flex items-center">
                   <Check className="w-5 h-5 text-green-400 mr-3" />
-                  <span className="text-slate-300">Unlimited clients</span>
+                  <span className="text-slate-300">{t('pricing.unlimitedClients')}</span>
                 </li>
                 <li className="flex items-center">
                   <Check className="w-5 h-5 text-green-400 mr-3" />
-                  <span className="text-slate-300">Priority support</span>
+                  <span className="text-slate-300">{t('pricing.prioritySupport')}</span>
                 </li>
               </ul>
               
               {currentPlan === 'active' ? (
-                <Badge className="bg-green-500/20 text-green-400 border border-green-500/30">Current Plan</Badge>
+                <Badge className="bg-green-500/20 text-green-400 border border-green-500/30">{t('pricing.currentPlan')}</Badge>
               ) : (
                 <Button 
                   onClick={handleUpgrade}
@@ -315,7 +315,7 @@ export default function Pricing() {
                   size="lg"
                   data-testid="button-upgrade-pro"
                 >
-                  Upgrade to Pro
+                  {t('pricing.upgradeToPro')}
                 </Button>
               )}
             </CardContent>
@@ -325,7 +325,7 @@ export default function Pricing() {
         {/* Feature Details */}
         <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-3xl p-12 mb-20">
           <h2 className="text-4xl font-bold text-center mb-12 bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
-            What Makes Zilo Special?
+            {t('pricing.whatMakesZiloSpecial')}
           </h2>
           <div className="grid md:grid-cols-3 gap-8">
             {planFeatures.slice(0, 3).map((feature, index) => (
@@ -345,20 +345,20 @@ export default function Pricing() {
         {/* FAQ Section */}
         <div className="bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-3xl p-12">
           <h2 className="text-4xl font-bold text-center mb-12 bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
-            Frequently Asked Questions
+            {t('pricing.faq')}
           </h2>
           <div className="space-y-8 max-w-2xl mx-auto">
             <div className="group">
-              <h4 className="font-semibold text-white mb-4 text-lg">Can I cancel anytime?</h4>
-              <p className="text-slate-300 leading-relaxed">Yes, you can cancel your subscription at any time. Your access will continue until the end of your billing period.</p>
+              <h4 className="font-semibold text-white mb-4 text-lg">{t('pricing.canICancelAnytime')}</h4>
+              <p className="text-slate-300 leading-relaxed">{t('pricing.canICancelAnytimeAnswer')}</p>
             </div>
             <div className="group">
-              <h4 className="font-semibold text-white mb-4 text-lg">What payment methods do you accept?</h4>
-              <p className="text-slate-300 leading-relaxed">We accept all major credit cards through Stripe and PayPal payments for your convenience.</p>
+              <h4 className="font-semibold text-white mb-4 text-lg">{t('pricing.whatPaymentMethods')}</h4>
+              <p className="text-slate-300 leading-relaxed">{t('pricing.whatPaymentMethodsAnswer')}</p>
             </div>
             <div className="group">
-              <h4 className="font-semibold text-white mb-4 text-lg">Is my data secure?</h4>
-              <p className="text-slate-300 leading-relaxed">Absolutely. We use enterprise-grade encryption and security measures to protect your data and client information.</p>
+              <h4 className="font-semibold text-white mb-4 text-lg">{t('pricing.isDataSecure')}</h4>
+              <p className="text-slate-300 leading-relaxed">{t('pricing.isDataSecureAnswer')}</p>
             </div>
           </div>
         </div>
@@ -368,18 +368,18 @@ export default function Pricing() {
       <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
         <DialogContent className="max-w-md bg-slate-800 border-slate-700">
           <DialogHeader>
-            <DialogTitle className="text-white">Choose Payment Method</DialogTitle>
+            <DialogTitle className="text-white">{t('pricing.choosePaymentMethod')}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <p className="text-slate-300">Select your preferred payment method for Zilo:</p>
+            <p className="text-slate-300">{t('pricing.selectPreferredPayment')}</p>
             
             <Tabs value={selectedPaymentMethod} onValueChange={(value) => setSelectedPaymentMethod(value as 'stripe' | 'paypal')}>
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="stripe" data-testid="tab-stripe">
-                  Credit Card
+                  {t('pricing.creditCard')}
                 </TabsTrigger>
                 <TabsTrigger value="paypal" data-testid="tab-paypal">
-                  PayPal
+                  {t('pricing.paypal')}
                 </TabsTrigger>
               </TabsList>
               
@@ -391,15 +391,15 @@ export default function Pricing() {
                       <path d="M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" stroke="#6366f1" strokeWidth="2" fill="none"/>
                     </svg>
                   </div>
-                  <h4 className="font-semibold mb-2">Secure Card Payment</h4>
-                  <p className="text-sm text-gray-600">Pay securely with your credit or debit card</p>
+                  <h4 className="font-semibold mb-2">{t('pricing.secureCardPayment')}</h4>
+                  <p className="text-sm text-gray-600">{t('pricing.paySecurelyWithCard')}</p>
                 </div>
                 <Button 
                   onClick={processStripePayment} 
                   className="w-full bg-blue-600 hover:bg-blue-700"
                   data-testid="button-pay-stripe"
                 >
-                  Continue with Stripe
+                  {t('pricing.continueWithStripe')}
                 </Button>
               </TabsContent>
               
@@ -410,21 +410,21 @@ export default function Pricing() {
                       <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944 2.79A.859.859 0 0 1 5.790 2h8.263c.734 0 1.434.155 2.029.428.539.25.1004.627 1.317 1.142.44.183.821.401 1.142.663.44.359.738.854.738 1.142v.001c0 .428-.185.919-.519 1.405-.334.486-.803.951-1.332 1.364-.529.413-1.117.765-1.742 1.034-.625.27-1.278.452-1.929.452H9.648a.859.859 0 0 0-.846.691l-.804 5.09H6.273a.641.641 0 0 1-.633-.74l.436-2.76z"/>
                     </svg>
                   </div>
-                  <h4 className="font-semibold mb-2">PayPal Payment</h4>
-                  <p className="text-sm text-gray-600">Pay with your PayPal account or credit card</p>
+                  <h4 className="font-semibold mb-2">{t('pricing.paypalPayment')}</h4>
+                  <p className="text-sm text-gray-600">{t('pricing.payWithPaypalAccount')}</p>
                 </div>
                 <Button 
                   onClick={processPayPalPayment} 
                   className="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900"
                   data-testid="button-pay-paypal"
                 >
-                  Continue with PayPal
+                  {t('pricing.continueWithPaypal')}
                 </Button>
               </TabsContent>
             </Tabs>
             
             <div className="text-xs text-slate-400 text-center">
-              Secure payment processing. Cancel anytime.
+              {t('pricing.securePaymentProcessing')}
             </div>
           </div>
         </DialogContent>
