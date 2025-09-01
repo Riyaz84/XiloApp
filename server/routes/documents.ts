@@ -2,7 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
-import { storage } from "../storage";
+import { storage } from "../storage.js";
 import { isAuthenticated } from "../replitAuth";
 import { insertDocumentSchema, type InsertDocument } from "@shared/schema";
 import { z } from "zod";
