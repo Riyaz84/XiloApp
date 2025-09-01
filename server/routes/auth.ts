@@ -1,5 +1,5 @@
 import express from "express";
-import { storage } from "../storage.js";
+import { storage } from "../storage";
 
 const router = express.Router();
 
