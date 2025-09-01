@@ -7,6 +7,10 @@ import { hasActiveSubscription, PLANS } from "./subscription";
 import { z } from "zod";
 import authRoutes from "./routes/auth";
 import chatbotRoutes from "./routes/chatbot";
+import searchRoutes from "./routes/search";
+import recommendationsRoutes from "./routes/recommendations";
+import analyticsRoutes from "./routes/analytics";
+import emailRoutes from "./routes/email";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -14,6 +18,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Chatbot routes
   app.use("/api/chatbot", chatbotRoutes);
+  
+  // Search and recommendations routes
+  app.use("/api/search", searchRoutes);
+  app.use("/api/recommendations", recommendationsRoutes);
+  app.use("/api/analytics", analyticsRoutes);
 
 
   // Client routes

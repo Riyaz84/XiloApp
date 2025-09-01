@@ -164,6 +164,38 @@ const translations = {
     "chatbotSetup.goToDashboard": "Go to Dashboard",
     "chatbotSetup.ollamaDocs": "Ollama Documentation",
     
+    // Advanced Features  
+    "transcription.title": "Meeting Transcript",
+    "transcription.generating": "Generating transcript...",
+    "transcription.summary": "AI Summary",
+    "transcription.keyPoints": "Key Points",
+    "transcription.actionItems": "Action Items",
+    "transcription.speakingTime": "Speaking Time",
+    "transcription.engagement": "Engagement Score",
+    
+    "search.title": "Search Copilot",
+    "search.placeholder": "Search meetings, clients, and notes...",
+    "search.noResults": "No results found",
+    "search.suggestions": "Search Suggestions",
+    
+    "analytics.title": "Meeting Analytics",
+    "analytics.totalTime": "Total Meeting Time",
+    "analytics.averageEngagement": "Average Engagement",
+    "analytics.topClients": "Top Clients",
+    "analytics.meetingTrends": "Meeting Trends",
+    
+    "recommendations.title": "AI Recommendations",
+    "recommendations.preparation": "Meeting Preparation",
+    "recommendations.followUp": "Follow-up Actions",
+    "recommendations.scheduling": "Scheduling Insights",
+    "recommendations.improvement": "Improvement Suggestions",
+    
+    "email.title": "Email Intelligence",
+    "email.threadSummary": "Thread Summary",
+    "email.smartReply": "Smart Reply",
+    "email.keyDecisions": "Key Decisions",
+    "email.nextSteps": "Next Steps",
+    
     // Common
     "common.loading": "Loading...",
     "common.error": "Error",
@@ -321,6 +353,38 @@ const translations = {
     "chatbotSetup.benefit3": "✓ Toutes les conversations sont privées et traitées localement sur votre machine",
     "chatbotSetup.goToDashboard": "Aller au tableau de bord",
     "chatbotSetup.ollamaDocs": "Documentation Ollama",
+    
+    // Advanced Features
+    "transcription.title": "Transcription de réunion",
+    "transcription.generating": "Génération de la transcription...",
+    "transcription.summary": "Résumé IA",
+    "transcription.keyPoints": "Points clés",
+    "transcription.actionItems": "Actions à entreprendre",
+    "transcription.speakingTime": "Temps de parole",
+    "transcription.engagement": "Score d'engagement",
+    
+    "search.title": "Copilote de recherche",
+    "search.placeholder": "Rechercher des réunions, clients et notes...",
+    "search.noResults": "Aucun résultat trouvé",
+    "search.suggestions": "Suggestions de recherche",
+    
+    "analytics.title": "Analytiques de réunion",
+    "analytics.totalTime": "Temps total de réunion",
+    "analytics.averageEngagement": "Engagement moyen",
+    "analytics.topClients": "Meilleurs clients",
+    "analytics.meetingTrends": "Tendances de réunion",
+    
+    "recommendations.title": "Recommandations IA",
+    "recommendations.preparation": "Préparation de réunion",
+    "recommendations.followUp": "Actions de suivi",
+    "recommendations.scheduling": "Insights de planification",
+    "recommendations.improvement": "Suggestions d'amélioration",
+    
+    "email.title": "Intelligence email",
+    "email.threadSummary": "Résumé du fil",
+    "email.smartReply": "Réponse intelligente",
+    "email.keyDecisions": "Décisions clés",
+    "email.nextSteps": "Prochaines étapes",
     
     // Common
     "common.loading": "Chargement...",

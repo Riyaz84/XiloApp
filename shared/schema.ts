@@ -69,8 +69,58 @@ export const meetings = pgTable("meetings", {
   followUpNotes: text("follow_up_notes"),
   isVideoCall: integer("is_video_call").default(0), // 0 = false, 1 = true
   videoCallRoomId: varchar("video_call_room_id"),
+  // AI Features
+  transcript: text("transcript"), // Full meeting transcript
+  aiSummary: text("ai_summary"), // AI-generated summary
+  keyPoints: jsonb("key_points"), // Array of key discussion points
+  actionItems: jsonb("action_items"), // Array of action items
+  sentiment: varchar("sentiment"), // 'positive', 'neutral', 'negative'
+  speakingTime: jsonb("speaking_time"), // Object with speaker time breakdown
+  engagementScore: integer("engagement_score"), // 1-100 engagement rating
+  recordingUrl: varchar("recording_url"), // URL to meeting recording
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   clientId: varchar("client_id").notNull().references(() => clients.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// New tables for advanced features
+export const emailThreads = pgTable("email_threads", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  subject: varchar("subject").notNull(),
+  participants: jsonb("participants").notNull(), // Array of email addresses
+  messages: jsonb("messages").notNull(), // Array of email messages
+  aiSummary: text("ai_summary"), // AI-generated thread summary
+  keyDecisions: jsonb("key_decisions"), // Important decisions made
+  nextSteps: jsonb("next_steps"), // Follow-up actions
+  relatedMeetingId: varchar("related_meeting_id").references(() => meetings.id),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const meetingRecommendations = pgTable("meeting_recommendations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  meetingId: varchar("meeting_id").notNull().references(() => meetings.id, { onDelete: "cascade" }),
+  type: varchar("type").notNull(), // 'preparation', 'follow_up', 'scheduling', 'improvement'
+  title: varchar("title").notNull(),
+  description: text("description").notNull(),
+  priority: varchar("priority").notNull().default("medium"), // 'low', 'medium', 'high'
+  status: varchar("status").notNull().default("pending"), // 'pending', 'completed', 'dismissed'
+  aiGenerated: integer("ai_generated").default(1), // 0 = false, 1 = true
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const searchIndex = pgTable("search_index", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  contentType: varchar("content_type").notNull(), // 'meeting', 'client', 'email', 'note'
+  contentId: varchar("content_id").notNull(), // ID of the related content
+  title: varchar("title").notNull(),
+  content: text("content").notNull(), // Searchable text content
+  keywords: jsonb("keywords"), // Extracted keywords for better search
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -79,6 +129,9 @@ export const meetings = pgTable("meetings", {
 export const usersRelations = relations(users, ({ many }) => ({
   clients: many(clients),
   meetings: many(meetings),
+  emailThreads: many(emailThreads),
+  recommendations: many(meetingRecommendations),
+  searchIndex: many(searchIndex),
 }));
 
 export const clientsRelations = relations(clients, ({ one, many }) => ({
@@ -89,7 +142,7 @@ export const clientsRelations = relations(clients, ({ one, many }) => ({
   meetings: many(meetings),
 }));
 
-export const meetingsRelations = relations(meetings, ({ one }) => ({
+export const meetingsRelations = relations(meetings, ({ one, many }) => ({
   user: one(users, {
     fields: [meetings.userId],
     references: [users.id],
@@ -97,6 +150,36 @@ export const meetingsRelations = relations(meetings, ({ one }) => ({
   client: one(clients, {
     fields: [meetings.clientId],
     references: [clients.id],
+  }),
+  recommendations: many(meetingRecommendations),
+}));
+
+export const emailThreadsRelations = relations(emailThreads, ({ one }) => ({
+  user: one(users, {
+    fields: [emailThreads.userId],
+    references: [users.id],
+  }),
+  relatedMeeting: one(meetings, {
+    fields: [emailThreads.relatedMeetingId],
+    references: [meetings.id],
+  }),
+}));
+
+export const meetingRecommendationsRelations = relations(meetingRecommendations, ({ one }) => ({
+  user: one(users, {
+    fields: [meetingRecommendations.userId],
+    references: [users.id],
+  }),
+  meeting: one(meetings, {
+    fields: [meetingRecommendations.meetingId],
+    references: [meetings.id],
+  }),
+}));
+
+export const searchIndexRelations = relations(searchIndex, ({ one }) => ({
+  user: one(users, {
+    fields: [searchIndex.userId],
+    references: [users.id],
   }),
 }));
 
@@ -115,6 +198,27 @@ export const insertMeetingSchema = createInsertSchema(meetings).omit({
   updatedAt: true,
 });
 
+export const insertEmailThreadSchema = createInsertSchema(emailThreads).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMeetingRecommendationSchema = createInsertSchema(meetingRecommendations).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSearchIndexSchema = createInsertSchema(searchIndex).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -124,6 +228,15 @@ export type Client = typeof clients.$inferSelect;
 
 export type InsertMeeting = z.infer<typeof insertMeetingSchema>;
 export type Meeting = typeof meetings.$inferSelect;
+
+export type InsertEmailThread = z.infer<typeof insertEmailThreadSchema>;
+export type EmailThread = typeof emailThreads.$inferSelect;
+
+export type InsertMeetingRecommendation = z.infer<typeof insertMeetingRecommendationSchema>;
+export type MeetingRecommendation = typeof meetingRecommendations.$inferSelect;
+
+export type InsertSearchIndex = z.infer<typeof insertSearchIndexSchema>;
+export type SearchIndex = typeof searchIndex.$inferSelect;
 
 // Meeting with client data
 export type MeetingWithClient = Meeting & {

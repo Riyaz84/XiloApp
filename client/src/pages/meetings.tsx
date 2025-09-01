@@ -9,9 +9,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Calendar, Clock, Edit, Trash2, MapPin, Video } from "lucide-react";
+import { Plus, Search, Calendar, Clock, Edit, Trash2, MapPin, Video, Brain, FileText, BarChart3 } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
 import VideoCall from "@/components/video-call";
+import { MeetingTranscript } from "@/components/meeting-transcript";
+import { MeetingAnalytics } from "@/components/meeting-analytics";
+import { MeetingRecommendations } from "@/components/meeting-recommendations";
 import type { MeetingWithClient } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
 
@@ -28,6 +31,7 @@ export default function Meetings() {
     roomId: string;
     meetingId: string;
   } | null>(null);
+  const [selectedMeeting, setSelectedMeeting] = useState<MeetingWithClient | null>(null);
 
   const { data: meetings = [], isLoading } = useQuery<MeetingWithClient[]>({
     queryKey: ["/api/meetings"],
@@ -311,6 +315,15 @@ export default function Meetings() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        onClick={() => setSelectedMeeting(meeting)}
+                        className="text-purple-500 hover:text-purple-600"
+                        data-testid={`button-view-details-${meeting.id}`}
+                      >
+                        <Brain className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleEdit(meeting)}
                         data-testid={`button-edit-meeting-${meeting.id}`}
                       >
@@ -341,6 +354,29 @@ export default function Meetings() {
           meetingId={activeVideoCall.meetingId}
           onEndCall={endVideoCall}
         />
+      )}
+      
+      {/* Meeting Details Dialog */}
+      {selectedMeeting && (
+        <Dialog open={!!selectedMeeting} onOpenChange={() => setSelectedMeeting(null)}>
+          <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <FileText className="w-5 h-5" />
+                {selectedMeeting.title} - AI Insights
+              </DialogTitle>
+            </DialogHeader>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 overflow-y-auto">
+              <div className="space-y-4">
+                <MeetingTranscript meeting={selectedMeeting} />
+              </div>
+              <div className="space-y-4">
+                <MeetingAnalytics meetingId={selectedMeeting.id} />
+                <MeetingRecommendations meetingId={selectedMeeting.id} />
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );

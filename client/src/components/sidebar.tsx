@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard } from "lucide-react";
+import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain } from "lucide-react";
 import SubscriptionBadge from "@/components/subscription-badge";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -11,12 +11,12 @@ export default function Sidebar() {
   const { t } = useLanguage();
 
   const navigation = [
-    { name: t('nav.dashboard'), href: "/", icon: Home },
+    { name: t('nav.dashboard'), href: "/dashboard", icon: Home },
     { name: "Calendar", href: "/calendar", icon: Calendar },
     { name: t('clients.title'), href: "/clients", icon: Users },
     { name: t('meetings.title'), href: "/meetings", icon: Clock },
+    { name: "AI Insights", href: "/ai-insights", icon: Brain },
     { name: t('nav.pricing'), href: "/pricing", icon: CreditCard },
-    { name: t('dashboard.analytics'), href: "/analytics", icon: BarChart3 },
     { name: "Settings", href: "/settings", icon: Settings },
   ];
 

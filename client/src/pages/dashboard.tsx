@@ -9,6 +9,9 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
+import { SearchCopilot } from "@/components/search-copilot";
+import { MeetingAnalytics } from "@/components/meeting-analytics";
+import { MeetingRecommendations } from "@/components/meeting-recommendations";
 import type { MeetingWithClient, User } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
 
@@ -195,6 +198,11 @@ export default function Dashboard() {
           </Card>
         </div>
 
+        {/* Search Copilot */}
+        <div className="mb-8">
+          <SearchCopilot />
+        </div>
+
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Today's Schedule */}
@@ -298,26 +306,14 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            {/* Recent Activity */}
-            <Card>
-              <CardHeader className="border-b border-secondary-100">
-                <CardTitle className="text-lg font-semibold text-secondary-600">Recent Activity</CardTitle>
-              </CardHeader>
-              <CardContent className="p-6">
-                <div className="space-y-4">
-                  <div className="flex items-start space-x-3">
-                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <Clock className="text-green-600 w-4 h-4" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm text-secondary-600">System initialized successfully</p>
-                      <p className="text-xs text-secondary-400">Just now</p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            {/* AI Recommendations */}
+            <MeetingRecommendations />
           </div>
+        </div>
+
+        {/* Analytics Dashboard */}
+        <div className="mt-8 mb-8">
+          <MeetingAnalytics />
         </div>
 
         {/* Recent Meetings Table */}
