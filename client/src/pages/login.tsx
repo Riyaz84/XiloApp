@@ -118,6 +118,14 @@ export default function LoginPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Footer */}
+      <footer className="absolute bottom-4 left-0 right-0">
+        <div className="text-center text-slate-400 text-sm">
+          <p>&copy; 2025 Nexsys IA Consulting. All rights reserved.</p>
+        </div>
+      </footer>
+
     </div>
   );
 }

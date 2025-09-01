@@ -226,6 +226,16 @@ export default function Landing() {
           </div>
         </div>
       </div>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-700/50 mt-20">
+        <div className="max-w-7xl mx-auto px-6 py-8">
+          <div className="text-center text-slate-400">
+            <p>&copy; 2025 Nexsys IA Consulting. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
+
     </div>
   );
 }
