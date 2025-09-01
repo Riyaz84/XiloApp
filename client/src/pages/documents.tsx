@@ -72,7 +72,7 @@ export default function Documents() {
     
     Array.from(files).forEach(file => {
       const formData = new FormData();
-      formData.append('document', file);
+      formData.append('file', file);
       setUploadProgress(0);
       uploadMutation.mutate(formData);
     });
