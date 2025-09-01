@@ -12,6 +12,7 @@ import recommendationsRoutes from "./routes/recommendations";
 import analyticsRoutes from "./routes/analytics";
 import emailRoutes from "./routes/email";
 import checklistRoutes from "./routes/checklist";
+import meetingIntegrationsRoutes from "./routes/meeting-integrations";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -25,6 +26,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/recommendations", recommendationsRoutes);
   app.use("/api/analytics", analyticsRoutes);
   app.use("/api/checklists", checklistRoutes);
+  
+  // Meeting integrations routes
+  app.use("/api/integrations", meetingIntegrationsRoutes);
 
 
   // Client routes

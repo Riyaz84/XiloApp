@@ -139,6 +139,33 @@ export const meetingChecklists = pgTable("meeting_checklists", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Sentiment analysis tracking table
+export const sentimentAnalysis = pgTable("sentiment_analysis", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  meetingId: varchar("meeting_id").notNull().references(() => meetings.id, { onDelete: "cascade" }),
+  timestamp: timestamp("timestamp").notNull().defaultNow(),
+  sentimentScore: integer("sentiment_score").notNull(), // -5 to +5 range
+  sentimentLabel: varchar("sentiment_label").notNull(), // 'positive', 'neutral', 'negative'
+  confidence: integer("confidence").notNull(), // 0-100 confidence level
+  textSample: text("text_sample"), // Sample text that was analyzed
+  topics: jsonb("topics"), // Extracted topics from the text
+  emotions: jsonb("emotions"), // Detailed emotion breakdown
+  platform: varchar("platform"), // 'google-meet', 'teams', 'zoom', 'in-app'
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+});
+
+// Meeting platform tracking table
+export const meetingPlatformEvents = pgTable("meeting_platform_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  externalMeetingId: varchar("external_meeting_id").notNull(),
+  platform: varchar("platform").notNull(), // 'google-meet', 'teams', 'zoom'
+  eventType: varchar("event_type").notNull(), // 'started', 'ended', 'participant_joined', etc.
+  eventData: jsonb("event_data"), // Raw event data from platform
+  meetingId: varchar("meeting_id").references(() => meetings.id),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   clients: many(clients),
@@ -147,6 +174,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   recommendations: many(meetingRecommendations),
   searchIndex: many(searchIndex),
   checklists: many(meetingChecklists),
+  sentimentAnalysis: many(sentimentAnalysis),
+  platformEvents: many(meetingPlatformEvents),
 }));
 
 export const clientsRelations = relations(clients, ({ one, many }) => ({
@@ -206,6 +235,28 @@ export const meetingChecklistsRelations = relations(meetingChecklists, ({ one })
   }),
   meeting: one(meetings, {
     fields: [meetingChecklists.meetingId],
+    references: [meetings.id],
+  }),
+}));
+
+export const sentimentAnalysisRelations = relations(sentimentAnalysis, ({ one }) => ({
+  user: one(users, {
+    fields: [sentimentAnalysis.userId],
+    references: [users.id],
+  }),
+  meeting: one(meetings, {
+    fields: [sentimentAnalysis.meetingId],
+    references: [meetings.id],
+  }),
+}));
+
+export const meetingPlatformEventsRelations = relations(meetingPlatformEvents, ({ one }) => ({
+  user: one(users, {
+    fields: [meetingPlatformEvents.userId],
+    references: [users.id],
+  }),
+  meeting: one(meetings, {
+    fields: [meetingPlatformEvents.meetingId],
     references: [meetings.id],
   }),
 }));

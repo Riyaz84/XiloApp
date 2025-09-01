@@ -5,7 +5,10 @@ import { SearchCopilot } from "@/components/search-copilot";
 import { MeetingAnalytics } from "@/components/meeting-analytics";
 import { MeetingRecommendations } from "@/components/meeting-recommendations";
 import { EmailIntelligence } from "@/components/email-intelligence";
-import { Brain, Search, BarChart3, Lightbulb, Mail } from "lucide-react";
+import { SentimentTracker } from "@/components/sentiment-tracker";
+import { MeetingPlatformDashboard } from "@/components/meeting-platform-dashboard";
+import { EnhancedMeetingAnalytics } from "@/components/enhanced-meeting-analytics";
+import { Brain, Search, BarChart3, Lightbulb, Mail, Heart, Settings } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 
 export default function AIInsights() {
@@ -41,7 +44,7 @@ export default function AIInsights() {
 
       <div className="p-6">
         <Tabs defaultValue="search" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="search" className="flex items-center gap-2">
               <Search className="w-4 h-4" />
               Search
@@ -58,6 +61,14 @@ export default function AIInsights() {
               <Mail className="w-4 h-4" />
               Email AI
             </TabsTrigger>
+            <TabsTrigger value="sentiment" className="flex items-center gap-2">
+              <Heart className="w-4 h-4" />
+              Sentiment
+            </TabsTrigger>
+            <TabsTrigger value="integrations" className="flex items-center gap-2">
+              <Settings className="w-4 h-4" />
+              Platforms
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="search" className="space-y-6">
@@ -65,7 +76,7 @@ export default function AIInsights() {
           </TabsContent>
 
           <TabsContent value="analytics" className="space-y-6">
-            <MeetingAnalytics />
+            <EnhancedMeetingAnalytics showRealTime={true} />
           </TabsContent>
 
           <TabsContent value="recommendations" className="space-y-6">
@@ -74,6 +85,14 @@ export default function AIInsights() {
 
           <TabsContent value="email" className="space-y-6">
             <EmailIntelligence />
+          </TabsContent>
+
+          <TabsContent value="sentiment" className="space-y-6">
+            <SentimentTracker meetingId="demo-meeting-1" isRecording={true} />
+          </TabsContent>
+
+          <TabsContent value="integrations" className="space-y-6">
+            <MeetingPlatformDashboard userId="1" />
           </TabsContent>
         </Tabs>
       </div>
