@@ -128,7 +128,25 @@ export default function LoginPage() {
 
     setIsLoading(true);
     try {
-      await signUpWithEmail(data.email, data.password);
+      const user = await signUpWithEmail(data.email, data.password);
+      
+      // Send welcome email
+      try {
+        await fetch('/api/email/send-welcome', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            userEmail: data.email,
+            userName: user?.displayName || user?.email?.split('@')[0] || 'User'
+          }),
+        });
+      } catch (emailError) {
+        console.warn('Welcome email failed to send:', emailError);
+        // Don't block registration if email fails
+      }
+      
       toast({
         title: "Success",
         description: "Account created successfully! You are now signed in.",
@@ -150,6 +168,11 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await resetPassword(data.email);
+      
+      // Note: Firebase handles the password reset email automatically
+      // But we could also send a custom email via our SendGrid service
+      // if we wanted more branded/customized reset emails
+      
       toast({
         title: "Password reset sent",
         description: "Check your email for password reset instructions",

@@ -3,6 +3,7 @@ import { db } from "../db";
 import { emailThreads } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { insertEmailThreadSchema } from "@shared/schema";
+import { sendEmail, generateWelcomeEmail, generatePasswordResetEmail } from "../email-service";
 
 const router = Router();
 
@@ -89,6 +90,66 @@ router.post("/", async (req: any, res) => {
   } catch (error) {
     console.error("Create email thread error:", error);
     res.status(500).json({ error: "Failed to create email thread" });
+  }
+});
+
+// Send welcome email for new user registration
+router.post('/send-welcome', async (req, res) => {
+  try {
+    const { userEmail, userName } = req.body;
+    
+    if (!userEmail) {
+      return res.status(400).json({ message: 'User email is required' });
+    }
+    
+    const welcomeEmail = generateWelcomeEmail(userEmail, userName);
+    
+    const emailSent = await sendEmail({
+      to: userEmail,
+      from: 'noreply@nexsysiaconsulting.com',
+      subject: welcomeEmail.subject,
+      text: welcomeEmail.text,
+      html: welcomeEmail.html
+    });
+    
+    if (emailSent) {
+      res.status(200).json({ message: 'Welcome email sent successfully' });
+    } else {
+      res.status(500).json({ message: 'Failed to send welcome email' });
+    }
+  } catch (error) {
+    console.error('Error sending welcome email:', error);
+    res.status(500).json({ message: 'Failed to send welcome email' });
+  }
+});
+
+// Send password reset email
+router.post('/send-password-reset', async (req, res) => {
+  try {
+    const { userEmail, resetLink, userName } = req.body;
+    
+    if (!userEmail || !resetLink) {
+      return res.status(400).json({ message: 'User email and reset link are required' });
+    }
+    
+    const resetEmail = generatePasswordResetEmail(userEmail, resetLink, userName);
+    
+    const emailSent = await sendEmail({
+      to: userEmail,
+      from: 'noreply@nexsysiaconsulting.com',
+      subject: resetEmail.subject,
+      text: resetEmail.text,
+      html: resetEmail.html
+    });
+    
+    if (emailSent) {
+      res.status(200).json({ message: 'Password reset email sent successfully' });
+    } else {
+      res.status(500).json({ message: 'Failed to send password reset email' });
+    }
+  } catch (error) {
+    console.error('Error sending password reset email:', error);
+    res.status(500).json({ message: 'Failed to send password reset email' });
   }
 });
 

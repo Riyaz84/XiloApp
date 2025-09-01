@@ -280,3 +280,230 @@ Zilo Team
 
   return { subject, html, text };
 }
+
+// Generate welcome email content for new user registration
+export function generateWelcomeEmail(
+  userEmail: string,
+  userName?: string
+): { subject: string; html: string; text: string } {
+  const displayName = userName || userEmail.split('@')[0];
+  
+  const subject = 'Welcome to Zilo - Your Enterprise Meeting Platform';
+  
+  const text = `
+Hello ${displayName},
+
+Welcome to Zilo! Thank you for joining our enterprise-grade meeting management platform.
+
+With Zilo, you can:
+• Schedule and manage client meetings with ease
+• Track meeting history and follow-ups
+• Integrate with your calendar seamlessly
+• Access advanced AI assistance for meeting management
+• Collaborate with your team effectively
+
+To get started:
+1. Complete your profile setup
+2. Connect your calendar
+3. Schedule your first meeting
+4. Explore our AI assistant features
+
+If you have any questions or need assistance, our support team is here to help.
+
+Welcome aboard!
+
+Best regards,
+The Zilo Team
+  `.trim();
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome to Zilo</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%); color: white; padding: 30px; border-radius: 12px 12px 0 0; text-align: center; }
+    .logo { font-size: 32px; font-weight: bold; margin-bottom: 10px; }
+    .content { background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; }
+    .welcome-message { background-color: white; padding: 25px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #6366f1; }
+    .features { background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0; }
+    .feature-item { margin: 12px 0; padding: 8px 0; }
+    .feature-icon { color: #6366f1; font-weight: bold; margin-right: 8px; }
+    .getting-started { background-color: #eff6ff; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #dbeafe; }
+    .cta-button { display: inline-block; background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%); color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; margin: 20px 0; font-weight: bold; }
+    .footer { margin-top: 30px; text-align: center; color: #6b7280; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">🗓️ Zilo</div>
+    <h1 style="margin: 0; font-size: 24px;">Welcome to Zilo!</h1>
+    <p style="margin: 10px 0 0 0; opacity: 0.9;">Your Enterprise Meeting Management Platform</p>
+  </div>
+  
+  <div class="content">
+    <div class="welcome-message">
+      <h2 style="margin-top: 0; color: #6366f1;">Hello ${displayName}! 👋</h2>
+      <p>Thank you for joining Zilo, the enterprise-grade meeting management platform trusted by business professionals worldwide.</p>
+      <p>You now have access to powerful tools that will transform how you manage client meetings and business relationships.</p>
+    </div>
+    
+    <div class="features">
+      <h3 style="margin-top: 0; color: #374151;">What you can do with Zilo:</h3>
+      <div class="feature-item">
+        <span class="feature-icon">📅</span>
+        <strong>Smart Scheduling:</strong> Schedule and manage client meetings with intelligent calendar integration
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">📊</span>
+        <strong>Meeting Analytics:</strong> Track meeting history, follow-ups, and client engagement
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🤖</span>
+        <strong>AI Assistant:</strong> Get intelligent meeting recommendations and automated follow-ups
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🔒</span>
+        <strong>Enterprise Security:</strong> Bank-grade security with SSO and data protection
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">👥</span>
+        <strong>Team Collaboration:</strong> Seamless collaboration with your team members
+      </div>
+    </div>
+    
+    <div class="getting-started">
+      <h3 style="margin-top: 0; color: #1e40af;">Ready to get started?</h3>
+      <p><strong>1.</strong> Complete your profile setup</p>
+      <p><strong>2.</strong> Connect your calendar for seamless integration</p>
+      <p><strong>3.</strong> Schedule your first client meeting</p>
+      <p><strong>4.</strong> Explore our AI assistant features</p>
+    </div>
+    
+    <div class="footer">
+      <p>Need help getting started? Our support team is here to assist you.</p>
+      <p style="font-size: 12px; margin-top: 20px; opacity: 0.7;">
+        This is an automated welcome email from Zilo.<br>
+        © 2025 Nexsys IA Consulting. All rights reserved.
+      </p>
+    </div>
+  </div>
+</body>
+</html>
+  `.trim();
+
+  return { subject, html, text };
+}
+
+// Generate password reset email content
+export function generatePasswordResetEmail(
+  userEmail: string,
+  resetLink: string,
+  userName?: string
+): { subject: string; html: string; text: string } {
+  const displayName = userName || userEmail.split('@')[0];
+  
+  const subject = 'Reset Your Zilo Password';
+  
+  const text = `
+Hello ${displayName},
+
+We received a request to reset your password for your Zilo account.
+
+To reset your password, please click the link below:
+${resetLink}
+
+This link will expire in 24 hours for security reasons.
+
+If you didn't request this password reset, please ignore this email. Your password will remain unchanged.
+
+For security reasons:
+• Never share this reset link with anyone
+• Make sure you're on the official Zilo website when entering your new password
+• Choose a strong, unique password
+
+If you're having trouble with the link, copy and paste it into your browser.
+
+Best regards,
+The Zilo Team
+  `.trim();
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset Your Zilo Password</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color: white; padding: 30px; border-radius: 12px 12px 0 0; text-align: center; }
+    .logo { font-size: 32px; font-weight: bold; margin-bottom: 10px; }
+    .content { background-color: #f9fafb; padding: 30px; border-radius: 0 0 12px 12px; }
+    .reset-message { background-color: white; padding: 25px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc2626; }
+    .security-notice { background-color: #fef3cd; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #fde68a; }
+    .reset-button { display: inline-block; background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color: white; padding: 16px 32px; text-decoration: none; border-radius: 8px; margin: 20px 0; font-weight: bold; font-size: 16px; }
+    .reset-link { background-color: #f3f4f6; padding: 15px; border-radius: 6px; margin: 15px 0; word-break: break-all; font-family: monospace; font-size: 14px; }
+    .footer { margin-top: 30px; text-align: center; color: #6b7280; font-size: 14px; }
+    .warning { color: #d97706; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">🗓️ Zilo</div>
+    <h1 style="margin: 0; font-size: 24px;">Password Reset Request</h1>
+    <p style="margin: 10px 0 0 0; opacity: 0.9;">Secure your account access</p>
+  </div>
+  
+  <div class="content">
+    <div class="reset-message">
+      <h2 style="margin-top: 0; color: #dc2626;">Hello ${displayName}! 🔐</h2>
+      <p>We received a request to reset the password for your Zilo account (<strong>${userEmail}</strong>).</p>
+      <p>If you made this request, click the button below to reset your password:</p>
+      
+      <div style="text-align: center; margin: 25px 0;">
+        <a href="${resetLink}" class="reset-button">Reset My Password</a>
+      </div>
+      
+      <p class="warning">⏰ This link will expire in 24 hours for security reasons.</p>
+    </div>
+    
+    <div class="security-notice">
+      <h3 style="margin-top: 0; color: #d97706;">🛡️ Security Notice</h3>
+      <p><strong>If you didn't request this password reset:</strong></p>
+      <ul style="margin: 10px 0;">
+        <li>Please ignore this email - your password will remain unchanged</li>
+        <li>Consider changing your password if you suspect unauthorized access</li>
+        <li>Contact our support team if you have security concerns</li>
+      </ul>
+      
+      <p><strong>For your security:</strong></p>
+      <ul style="margin: 10px 0;">
+        <li>Never share this reset link with anyone</li>
+        <li>Make sure you're on the official Zilo website</li>
+        <li>Choose a strong, unique password</li>
+      </ul>
+    </div>
+    
+    <div style="background-color: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
+      <p><strong>Having trouble with the button?</strong> Copy and paste this link into your browser:</p>
+      <div class="reset-link">${resetLink}</div>
+    </div>
+    
+    <div class="footer">
+      <p>Need help? Contact our support team - we're here to help!</p>
+      <p style="font-size: 12px; margin-top: 20px; opacity: 0.7;">
+        This is an automated security email from Zilo.<br>
+        © 2025 Nexsys IA Consulting. All rights reserved.
+      </p>
+    </div>
+  </div>
+</body>
+</html>
+  `.trim();
+
+  return { subject, html, text };
+}
