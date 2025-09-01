@@ -4,7 +4,7 @@ import { signInWithGoogle, signInWithApple } from "@/lib/auth";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
+import { Loader2, Calendar } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -14,7 +14,6 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const { t } = useLanguage();
-  const { signInDemo } = useAuth();
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
@@ -66,6 +65,12 @@ export default function LoginPage() {
       </div>
       <Card className="w-full max-w-md bg-black/40 border-gray-800 backdrop-blur-lg">
         <CardHeader className="text-center">
+          <div className="flex items-center justify-center space-x-3 mb-6">
+            <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
+              <Calendar className="w-7 h-7 text-white" />
+            </div>
+            <span className="text-3xl font-bold text-white">Zilo</span>
+          </div>
           <CardTitle className="text-2xl text-white">{t('login.title')}</CardTitle>
           <CardDescription className="text-gray-300">
             {t('login.subtitle')}
