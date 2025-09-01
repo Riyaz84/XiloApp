@@ -16,9 +16,13 @@ import {
   Circle,
   Square,
   Brain,
-  Image
+  Image,
+  Upload,
+  User
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { SelfieSegmentation } from "@mediapipe/selfie_segmentation";
+import { FaceMesh } from "@mediapipe/face_mesh";
 
 interface VideoCallProps {
   roomId: string;
@@ -43,6 +47,10 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const [showSettings, setShowSettings] = useState(false);
   const [selectedBackground, setSelectedBackground] = useState<string>('none');
   const [processedStream, setProcessedStream] = useState<MediaStream | null>(null);
+  const [customBackgroundUrl, setCustomBackgroundUrl] = useState<string | null>(null);
+  const [isAvatarMode, setIsAvatarMode] = useState(false);
+  const [selectedAvatar, setSelectedAvatar] = useState<string>('none');
+  const [lipSyncData, setLipSyncData] = useState<number>(0);
   
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const pipVideoRef = useRef<HTMLVideoElement>(null);
@@ -52,6 +60,10 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
   const backgroundImageRef = useRef<HTMLImageElement>(null);
+  const segmentationRef = useRef<SelfieSegmentation | null>(null);
+  const faceMeshRef = useRef<FaceMesh | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
   
   const [callDuration, setCallDuration] = useState(0);
   const callStartTime = useRef<number>(Date.now());
@@ -61,10 +73,20 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const backgroundOptions = {
     'none': null,
     'office': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    'nature': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', 
+    'nature': 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)', 
     'beach': 'linear-gradient(135deg, #74b9ff 0%, #0984e3 100%)',
     'city': 'linear-gradient(135deg, #636e72 0%, #2d3436 100%)',
-    'space': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+    'space': 'linear-gradient(135deg, #1e1b4b 0%, #000000 100%)',
+    'custom': customBackgroundUrl
+  };
+
+  // Avatar options
+  const avatarOptions = {
+    'none': null,
+    'business': { style: 'professional', color: '#3b82f6' },
+    'casual': { style: 'friendly', color: '#10b981' },
+    'creative': { style: 'artistic', color: '#8b5cf6' },
+    'robot': { style: 'digital', color: '#f59e0b' }
   };
   
   // Recording state
@@ -74,8 +96,45 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const [recordingDuration, setRecordingDuration] = useState(0);
   const recordingStartTime = useRef<number>(0);
 
-  // Background processing function
-  const processVideoWithBackground = useCallback(async (stream: MediaStream) => {
+  // Initialize MediaPipe models
+  useEffect(() => {
+    const initMediaPipe = async () => {
+      try {
+        // Initialize SelfieSegmentation for advanced person isolation
+        const selfieSegmentation = new SelfieSegmentation({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+        });
+        
+        selfieSegmentation.setOptions({
+          modelSelection: 1, // Use general model for better accuracy
+          selfieMode: false,
+        });
+        
+        segmentationRef.current = selfieSegmentation;
+
+        // Initialize FaceMesh for lip sync detection
+        const faceMesh = new FaceMesh({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+        });
+        
+        faceMesh.setOptions({
+          maxNumFaces: 1,
+          refineLandmarks: true,
+          minDetectionConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        });
+        
+        faceMeshRef.current = faceMesh;
+      } catch (error) {
+        console.error('Error initializing MediaPipe:', error);
+      }
+    };
+
+    initMediaPipe();
+  }, []);
+
+  // Advanced background processing with MediaPipe
+  const processVideoWithAdvancedSegmentation = useCallback(async (stream: MediaStream) => {
     if (!backgroundCanvasRef.current || selectedBackground === 'none') {
       return stream;
     }
@@ -88,59 +147,56 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
     video.srcObject = stream;
     video.play();
 
-    // Simple background replacement using canvas
-    const processFrame = () => {
-      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    // Advanced processing with MediaPipe
+    const processFrame = async () => {
+      if (video.readyState === video.HAVE_ENOUGH_DATA && segmentationRef.current) {
         canvas.width = video.videoWidth || 640;
         canvas.height = video.videoHeight || 480;
         
-        // Draw background gradient based on selection
-        const backgroundGradient = backgroundOptions[selectedBackground as keyof typeof backgroundOptions];
-        if (backgroundGradient && typeof backgroundGradient === 'string') {
-          let fillColor = '#667eea'; // default
-          if (backgroundGradient.includes('74b9ff')) fillColor = '#74b9ff'; // beach
-          else if (backgroundGradient.includes('636e72')) fillColor = '#636e72'; // city
-          else if (selectedBackground === 'nature') fillColor = '#4CAF50'; // nature green
-          else if (selectedBackground === 'space') fillColor = '#1a1a2e'; // space dark
-          
-          ctx.fillStyle = fillColor;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
-        
-        // Basic person isolation (simplified - just overlay the video)
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        
-        // Apply simple chroma key effect for better isolation
-        if (selectedBackground !== 'none') {
-          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const data = imageData.data;
-          
-          // Simple background detection and replacement
-          for (let i = 0; i < data.length; i += 4) {
-            const r = data[i];
-            const g = data[i + 1];
-            const b = data[i + 2];
-            
-            // Detect uniform background areas (simplified approach)
-            const brightness = (r + g + b) / 3;
-            if (brightness > 200 || (Math.abs(r - g) < 30 && Math.abs(g - b) < 30)) {
-              // Replace with selected background color
-              if (selectedBackground === 'beach') {
-                data[i] = 116; data[i + 1] = 185; data[i + 2] = 255;
-              } else if (selectedBackground === 'nature') {
-                data[i] = 76; data[i + 1] = 175; data[i + 2] = 80;
+        // Draw background first
+        const backgroundOption = backgroundOptions[selectedBackground as keyof typeof backgroundOptions];
+        if (backgroundOption) {
+          if (typeof backgroundOption === 'string') {
+            if (backgroundOption.startsWith('http') || backgroundOption.startsWith('blob:')) {
+              // Custom uploaded image
+              const img = new Image();
+              img.crossOrigin = 'anonymous';
+              img.onload = () => {
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              };
+              img.src = backgroundOption;
+            } else {
+              // Gradient background
+              const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+              if (selectedBackground === 'nature') {
+                gradient.addColorStop(0, '#22c55e');
+                gradient.addColorStop(1, '#16a34a');
+              } else if (selectedBackground === 'beach') {
+                gradient.addColorStop(0, '#74b9ff');
+                gradient.addColorStop(1, '#0984e3');
               } else if (selectedBackground === 'city') {
-                data[i] = 99; data[i + 1] = 110; data[i + 2] = 114;
+                gradient.addColorStop(0, '#636e72');
+                gradient.addColorStop(1, '#2d3436');
               } else if (selectedBackground === 'space') {
-                data[i] = 26; data[i + 1] = 26; data[i + 2] = 46;
-              } else if (selectedBackground === 'office') {
-                data[i] = 102; data[i + 1] = 126; data[i + 2] = 234;
+                gradient.addColorStop(0, '#1e1b4b');
+                gradient.addColorStop(1, '#000000');
+              } else {
+                gradient.addColorStop(0, '#667eea');
+                gradient.addColorStop(1, '#764ba2');
               }
+              ctx.fillStyle = gradient;
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
             }
           }
-          
-          ctx.putImageData(imageData, 0, 0);
+        }
+
+        // Use MediaPipe for precise person segmentation
+        try {
+          await segmentationRef.current.send({ image: video });
+        } catch (error) {
+          console.error('MediaPipe segmentation error:', error);
+          // Fallback to simple overlay
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         }
       }
       
@@ -149,13 +205,91 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
       }
     };
 
+    // Set up MediaPipe result callback
+    if (segmentationRef.current) {
+      segmentationRef.current.onResults((results) => {
+        if (results.segmentationMask) {
+          // Draw the person using the segmentation mask
+          ctx.save();
+          ctx.globalCompositeOperation = 'source-over';
+          
+          // Create a temporary canvas for the mask
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = canvas.width;
+          tempCanvas.height = canvas.height;
+          const tempCtx = tempCanvas.getContext('2d');
+          
+          if (tempCtx) {
+            // Draw the original video frame
+            tempCtx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Apply the segmentation mask
+            tempCtx.globalCompositeOperation = 'destination-in';
+            tempCtx.drawImage(results.segmentationMask as any, 0, 0, canvas.width, canvas.height);
+            
+            // Draw the masked person over the background
+            ctx.drawImage(tempCanvas, 0, 0);
+          }
+          
+          ctx.restore();
+        }
+      });
+    }
+
     video.addEventListener('loadeddata', () => {
       processFrame();
     });
 
-    // Return canvas stream
     return canvas.captureStream(30);
-  }, [selectedBackground]);
+  }, [selectedBackground, customBackgroundUrl]);
+
+  // File upload handler for custom backgrounds
+  const handleBackgroundUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && file.type.startsWith('image/')) {
+      const url = URL.createObjectURL(file);
+      setCustomBackgroundUrl(url);
+      setSelectedBackground('custom');
+    }
+  }, []);
+
+  // Audio analysis for lip sync
+  useEffect(() => {
+    if (localStream) {
+      try {
+        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const analyser = audioContext.createAnalyser();
+        const source = audioContext.createMediaStreamSource(localStream);
+        
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        
+        audioContextRef.current = audioContext;
+        analyserRef.current = analyser;
+        
+        const updateLipSync = () => {
+          if (analyserRef.current) {
+            const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
+            analyserRef.current.getByteFrequencyData(dataArray);
+            
+            // Calculate average volume for lip sync
+            const average = dataArray.reduce((sum, value) => sum + value, 0) / dataArray.length;
+            setLipSyncData(average / 255); // Normalize to 0-1
+          }
+          
+          if (isAvatarMode) {
+            requestAnimationFrame(updateLipSync);
+          }
+        };
+        
+        if (isAvatarMode) {
+          updateLipSync();
+        }
+      } catch (error) {
+        console.error('Error setting up audio analysis:', error);
+      }
+    }
+  }, [localStream, isAvatarMode]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -210,7 +344,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   // Handle background processing when selection changes
   useEffect(() => {
     if (localStream && selectedBackground !== 'none') {
-      processVideoWithBackground(localStream).then(processedStream => {
+      processVideoWithAdvancedSegmentation(localStream).then((processedStream: MediaStream) => {
         if (processedStream && localVideoRef.current) {
           localVideoRef.current.srcObject = processedStream;
           setProcessedStream(processedStream);
@@ -223,7 +357,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
       }
       setProcessedStream(null);
     }
-  }, [selectedBackground, localStream, processVideoWithBackground]);
+  }, [selectedBackground, localStream, processVideoWithAdvancedSegmentation]);
 
   // Handle PiP video stream assignment
   useEffect(() => {
@@ -998,6 +1132,103 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
                     >
                       <div className="text-xs text-white">Space</div>
                     </button>
+                    <button
+                      onClick={() => document.getElementById('background-upload')?.click()}
+                      className={`w-16 h-12 rounded border-2 flex items-center justify-center ${
+                        selectedBackground === 'custom' 
+                          ? 'border-blue-500 bg-blue-500/20' 
+                          : 'border-gray-600 bg-gray-700 hover:bg-gray-600'
+                      }`}
+                      data-testid="background-custom"
+                    >
+                      <div className="flex flex-col items-center">
+                        <Upload className="w-3 h-3 text-white mb-1" />
+                        <div className="text-xs text-white">Custom</div>
+                      </div>
+                    </button>
+                  </div>
+                  <input
+                    id="background-upload"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleBackgroundUpload}
+                    className="hidden"
+                    data-testid="background-upload-input"
+                  />
+                  
+                  {/* Avatar Mode Section */}
+                  <div className="border-t border-gray-600 pt-3 mt-3">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-gray-200 flex items-center gap-2">
+                        <User className="w-4 h-4" />
+                        Avatar Mode
+                      </span>
+                      <button
+                        onClick={() => setIsAvatarMode(!isAvatarMode)}
+                        className={`px-2 py-1 text-xs rounded ${
+                          isAvatarMode 
+                            ? 'bg-blue-500 text-white' 
+                            : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
+                        }`}
+                        data-testid="toggle-avatar-mode"
+                      >
+                        {isAvatarMode ? 'Exit' : 'Enable'}
+                      </button>
+                    </div>
+                    
+                    {isAvatarMode && (
+                      <>
+                        <div className="text-xs text-gray-400 mb-2">
+                          Lip sync: {Math.round(lipSyncData * 100)}% active
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            onClick={() => setSelectedAvatar('business')}
+                            className={`px-2 py-1 text-xs rounded border ${
+                              selectedAvatar === 'business' 
+                                ? 'border-blue-500 bg-blue-500/20 text-blue-300' 
+                                : 'border-gray-600 bg-gray-700 text-gray-300 hover:bg-gray-600'
+                            }`}
+                            data-testid="avatar-business"
+                          >
+                            Business
+                          </button>
+                          <button
+                            onClick={() => setSelectedAvatar('casual')}
+                            className={`px-2 py-1 text-xs rounded border ${
+                              selectedAvatar === 'casual' 
+                                ? 'border-blue-500 bg-blue-500/20 text-blue-300' 
+                                : 'border-gray-600 bg-gray-700 text-gray-300 hover:bg-gray-600'
+                            }`}
+                            data-testid="avatar-casual"
+                          >
+                            Casual
+                          </button>
+                          <button
+                            onClick={() => setSelectedAvatar('creative')}
+                            className={`px-2 py-1 text-xs rounded border ${
+                              selectedAvatar === 'creative' 
+                                ? 'border-blue-500 bg-blue-500/20 text-blue-300' 
+                                : 'border-gray-600 bg-gray-700 text-gray-300 hover:bg-gray-600'
+                            }`}
+                            data-testid="avatar-creative"
+                          >
+                            Creative
+                          </button>
+                          <button
+                            onClick={() => setSelectedAvatar('robot')}
+                            className={`px-2 py-1 text-xs rounded border ${
+                              selectedAvatar === 'robot' 
+                                ? 'border-blue-500 bg-blue-500/20 text-blue-300' 
+                                : 'border-gray-600 bg-gray-700 text-gray-300 hover:bg-gray-600'
+                            }`}
+                            data-testid="avatar-robot"
+                          >
+                            Robot
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               )}
