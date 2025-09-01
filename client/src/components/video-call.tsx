@@ -14,7 +14,8 @@ import {
   Settings,
   Maximize2,
   Circle,
-  Square
+  Square,
+  Brain
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -49,6 +50,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   
   const [callDuration, setCallDuration] = useState(0);
   const callStartTime = useRef<number>(Date.now());
+  const [sentimentAutoStarted, setSentimentAutoStarted] = useState(false);
   
   // Recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -59,11 +61,18 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCallDuration(Math.floor((Date.now() - callStartTime.current) / 1000));
+      const duration = Math.floor((Date.now() - callStartTime.current) / 1000);
+      setCallDuration(duration);
+      
+      // Auto-start sentiment tracking after 4 minutes (240 seconds)
+      if (duration >= 240 && !sentimentAutoStarted) {
+        setSentimentAutoStarted(true);
+        triggerSentimentTracking();
+      }
     }, 1000);
     
     return () => clearInterval(timer);
-  }, []);
+  }, [sentimentAutoStarted]);
 
   // Recording timer
   useEffect(() => {
@@ -78,6 +87,27 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
       if (recordingTimer) clearInterval(recordingTimer);
     };
   }, [isRecording]);
+
+  // Function to trigger sentiment tracking
+  const triggerSentimentTracking = () => {
+    // Dispatch custom event to trigger sentiment tracking in AI Insights
+    const event = new CustomEvent('autoStartSentimentTracking', {
+      detail: { 
+        meetingId: meetingId || roomId,
+        callDuration: callDuration,
+        timestamp: new Date().toISOString()
+      }
+    });
+    window.dispatchEvent(event);
+    
+    // Show notification to user
+    console.log('🤖 Auto-starting sentiment tracking after 4 minutes of call time');
+    
+    // Show temporary notification badge
+    setTimeout(() => {
+      setSentimentAutoStarted(true);
+    }, 500);
+  };
 
   // Handle PiP video stream assignment
   useEffect(() => {
@@ -520,6 +550,14 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
               <Circle className="w-3 h-3 text-white animate-pulse fill-current" />
               <span className="text-white text-xs font-medium">
                 REC {formatDuration(recordingDuration)}
+              </span>
+            </div>
+          )}
+          {sentimentAutoStarted && (
+            <div className="flex items-center space-x-2 bg-purple-600 px-3 py-1 rounded-full">
+              <Brain className="w-3 h-3 text-white" />
+              <span className="text-white text-xs font-medium">
+                AI Sentiment Tracking
               </span>
             </div>
           )}

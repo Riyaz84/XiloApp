@@ -34,6 +34,7 @@ export function SentimentTracker({ meetingId, isRecording = false }: SentimentTr
   const queryClient = useQueryClient();
   const [liveText, setLiveText] = useState("");
   const [isTrackingLive, setIsTrackingLive] = useState(false);
+  const [autoStarted, setAutoStarted] = useState(false);
   const [sentimentHistory, setSentimentHistory] = useState<Array<{
     timestamp: Date;
     sentiment: string;
@@ -65,6 +66,32 @@ export function SentimentTracker({ meetingId, isRecording = false }: SentimentTr
       queryClient.invalidateQueries({ queryKey: ["/api/integrations/analytics", meetingId] });
     }
   });
+
+  // Listen for auto-start sentiment tracking event from video call
+  useEffect(() => {
+    const handleAutoStart = (event: any) => {
+      const { meetingId: eventMeetingId, callDuration, timestamp } = event.detail;
+      
+      if (eventMeetingId === meetingId && !isTrackingLive) {
+        setIsTrackingLive(true);
+        setAutoStarted(true);
+        setLiveText(`Auto-started sentiment tracking after ${Math.floor(callDuration / 60)} minutes of call time. Meeting transcript will appear here...`);
+        
+        // Add initial entry to sentiment history
+        setSentimentHistory(prev => [...prev, {
+          timestamp: new Date(),
+          sentiment: 'neutral',
+          score: 0
+        }]);
+      }
+    };
+
+    window.addEventListener('autoStartSentimentTracking', handleAutoStart);
+    
+    return () => {
+      window.removeEventListener('autoStartSentimentTracking', handleAutoStart);
+    };
+  }, [meetingId, isTrackingLive]);
 
   // Auto-analyze sentiment when live text changes
   useEffect(() => {
@@ -117,6 +144,11 @@ export function SentimentTracker({ meetingId, isRecording = false }: SentimentTr
             {isRecording && (
               <Badge variant="secondary" className="bg-red-100 text-red-700">
                 Recording Active
+              </Badge>
+            )}
+            {autoStarted && (
+              <Badge variant="secondary" className="bg-green-100 text-green-700">
+                Auto-Started (4min)
               </Badge>
             )}
           </div>
