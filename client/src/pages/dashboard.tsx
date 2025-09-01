@@ -401,7 +401,7 @@ export default function Dashboard() {
                     <Zap className="w-5 h-5 mr-2 text-primary-500" />
                     {t('automation.workflows')}
                   </CardTitle>
-                  <Button variant="outline" size="sm" data-testid="button-manage-workflows">
+                  <Button variant="outline" size="sm" onClick={() => window.location.href = '/automation'} data-testid="button-manage-workflows">
                     <Settings2 className="w-4 h-4 mr-1" />
                     {t('automation.manage')}
                   </Button>

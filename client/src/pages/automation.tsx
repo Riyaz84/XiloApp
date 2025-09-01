@@ -15,6 +15,8 @@ export default function AutomationPage() {
   const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [isNewWorkflowOpen, setIsNewWorkflowOpen] = useState(false);
+  const [selectedTab, setSelectedTab] = useState("workflows");
 
   const { data: automationStatus, isLoading: statusLoading } = useQuery<{
     totalExecutions: number;
@@ -152,11 +154,11 @@ export default function AutomationPage() {
             </p>
           </div>
           <div className="flex items-center space-x-3">
-            <Button variant="outline" data-testid="button-templates">
+            <Button variant="outline" onClick={() => setSelectedTab("templates")} data-testid="button-templates">
               <Package className="w-4 h-4 mr-2" />
               {t('automation.browseTemplates')}
             </Button>
-            <Button data-testid="button-new-workflow">
+            <Button onClick={() => setIsNewWorkflowOpen(true)} data-testid="button-new-workflow">
               <Zap className="w-4 h-4 mr-2" />
               {t('automation.newWorkflow')}
             </Button>
@@ -220,7 +222,7 @@ export default function AutomationPage() {
       </div>
 
       {/* Workflows Management */}
-      <Tabs defaultValue="workflows" className="space-y-6">
+      <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="workflows">{t('automation.workflows')}</TabsTrigger>
           <TabsTrigger value="executions">{t('automation.executions')}</TabsTrigger>
@@ -394,10 +396,10 @@ export default function AutomationPage() {
                       {template.category}
                     </Badge>
                     <div className="space-y-2">
-                      <Button variant="outline" className="w-full" size="sm">
+                      <Button variant="outline" className="w-full" size="sm" onClick={() => toast({ title: "Template Preview", description: `Previewing ${template.name} workflow template` })}>
                         {t('automation.preview')}
                       </Button>
-                      <Button className="w-full" size="sm" data-testid={`button-install-${template.name.toLowerCase().replace(' ', '-')}`}>
+                      <Button className="w-full" size="sm" onClick={() => toast({ title: "Template Installing", description: `Installing ${template.name} template...` })} data-testid={`button-install-${template.name.toLowerCase().replace(' ', '-')}`}>
                         {t('automation.install')}
                       </Button>
                     </div>
@@ -426,10 +428,10 @@ export default function AutomationPage() {
                 {t('automation.n8nDescription')}
               </p>
               <div className="flex items-center space-x-4">
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => window.open('https://n8n.io/', '_blank')}>
                   {t('automation.learnMore')}
                 </Button>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => window.open('https://docs.n8n.io/', '_blank')}>
                   {t('automation.viewDocumentation')}
                 </Button>
               </div>
@@ -437,6 +439,51 @@ export default function AutomationPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* New Workflow Dialog */}
+      <Dialog open={isNewWorkflowOpen} onOpenChange={setIsNewWorkflowOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{t('automation.newWorkflow')}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-6 p-4">
+            <div className="text-center">
+              <Zap className="w-16 h-16 text-primary-500 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-secondary-700 mb-2">
+                {t('automation.createNewWorkflow')}
+              </h3>
+              <p className="text-secondary-500 mb-6">
+                {t('automation.newWorkflowDescription')}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Button 
+                variant="outline" 
+                className="h-20 flex flex-col space-y-2"
+                onClick={() => {
+                  toast({ title: "Opening n8n Editor", description: "Redirecting to workflow builder..." });
+                  window.open('https://app.n8n.cloud/', '_blank');
+                  setIsNewWorkflowOpen(false);
+                }}
+              >
+                <Zap className="w-6 h-6" />
+                <span className="text-sm">{t('automation.visualBuilder')}</span>
+              </Button>
+              <Button 
+                variant="outline" 
+                className="h-20 flex flex-col space-y-2"
+                onClick={() => {
+                  setSelectedTab("templates");
+                  setIsNewWorkflowOpen(false);
+                }}
+              >
+                <Package className="w-6 h-6" />
+                <span className="text-sm">{t('automation.fromTemplate')}</span>
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
