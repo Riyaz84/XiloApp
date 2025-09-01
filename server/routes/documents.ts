@@ -3,6 +3,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { storage } from "../storage";
+import { isAuthenticated } from "../replitAuth";
 import { insertDocumentSchema, type InsertDocument } from "@shared/schema";
 import { z } from "zod";
 
@@ -47,9 +48,12 @@ if (!fs.existsSync(uploadsDir)) {
 }
 
 // Get user documents
-router.get("/", async (req: any, res) => {
+router.get("/", isAuthenticated, async (req: any, res) => {
   try {
-    const userId = req.user?.uid || 'anonymous';
+    const userId = req.user?.claims?.sub;
+    if (!userId) {
+      return res.status(401).json({ message: "User not authenticated" });
+    }
     const documents = await storage.getDocuments(userId);
     res.json(documents);
   } catch (error) {
@@ -59,13 +63,17 @@ router.get("/", async (req: any, res) => {
 });
 
 // Upload document
-router.post("/upload", upload.single('file'), async (req: any, res) => {
+router.post("/upload", isAuthenticated, upload.single('file'), async (req: any, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: "No file uploaded" });
     }
 
-    const userId = req.user?.uid || 'anonymous';
+    const userId = req.user?.claims?.sub;
+    if (!userId) {
+      return res.status(401).json({ message: "User not authenticated" });
+    }
+    
     const file = req.file;
     
     // Determine file type based on mime type
