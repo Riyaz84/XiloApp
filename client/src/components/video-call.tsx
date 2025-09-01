@@ -293,8 +293,17 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
     try {
       if (!isScreenSharing) {
         const screenStream = await navigator.mediaDevices.getDisplayMedia({
-          video: true,
-          audio: true
+          video: {
+            mediaSource: 'screen',
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+            frameRate: { ideal: 30 }
+          },
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
         });
         
         // Camera stream will be handled by useEffect
@@ -321,6 +330,15 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
         videoTrack.onended = () => {
           stopScreenShare();
         };
+        
+        // Keep focus on the current window and prevent navigation
+        setTimeout(() => {
+          window.focus();
+          // Ensure we stay on the video call interface
+          if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+          }
+        }, 100);
       } else {
         stopScreenShare();
       }
@@ -393,7 +411,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   };
 
   return (
-    <div className="fixed inset-0 bg-black z-50 flex flex-col">
+    <div className="fixed inset-0 bg-black z-50 flex flex-col" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}>
       {/* Header */}
       <div className="bg-gray-900 text-white p-4 flex items-center justify-between">
         <div className="flex items-center space-x-4">
