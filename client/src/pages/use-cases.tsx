@@ -32,73 +32,73 @@ export default function UseCases() {
   const useCases = [
     {
       icon: <Briefcase className="w-8 h-8 text-purple-400" />,
-      title: "Solo Entrepreneurs",
-      description: "Perfect for freelancers and solopreneurs managing client meetings",
+      title: t('usecases.soloEntrepreneurs'),
+      description: t('usecases.soloEntrepreneursDesc'),
       features: [
-        "Schedule client consultations",
-        "Track project discussions",
-        "Automate follow-up emails",
-        "Manage client relationships"
+        t('usecases.scheduleClientConsultations'),
+        t('usecases.trackProjectDiscussions'),
+        t('usecases.automateFollowUpEmails'),
+        t('usecases.manageClientRelationships')
       ],
-      badge: "Most Popular"
+      badge: t('usecases.mostPopular')
     },
     {
       icon: <GraduationCap className="w-8 h-8 text-blue-400" />,
-      title: "Online Schools & Educators",
-      description: "Streamline student meetings and educational consultations",
+      title: t('usecases.onlineSchools'),
+      description: t('usecases.onlineSchoolsDesc'),
       features: [
-        "Student consultation scheduling",
-        "Parent-teacher meetings",
-        "Course planning sessions",
-        "Academic progress reviews"
+        t('usecases.studentConsultationScheduling'),
+        t('usecases.parentTeacherMeetings'),
+        t('usecases.coursePlanningSessions'),
+        t('usecases.academicProgressReviews')
       ],
       badge: null
     },
     {
       icon: <Building2 className="w-8 h-8 text-green-400" />,
-      title: "Consulting Firms",
-      description: "Enterprise-grade meeting management for consulting teams",
+      title: t('usecases.consultingFirms'),
+      description: t('usecases.consultingFirmsDesc'),
       features: [
-        "Multi-client project coordination",
-        "Team collaboration tools",
-        "Client portal access",
-        "Advanced analytics dashboard"
+        t('usecases.multiClientProjectCoordination'),
+        t('usecases.teamCollaborationTools'),
+        t('usecases.clientPortalAccess'),
+        t('usecases.advancedAnalyticsDashboard')
       ],
-      badge: "Enterprise"
+      badge: t('usecases.enterprise')
     },
     {
       icon: <UserCheck className="w-8 h-8 text-yellow-400" />,
-      title: "Coaches & Mentors",
-      description: "Organize coaching sessions and mentorship programs",
+      title: t('usecases.coaches'),
+      description: t('usecases.coachesDesc'),
       features: [
-        "1-on-1 coaching sessions",
-        "Progress tracking",
-        "Goal setting meetings",
-        "Automated reminders"
+        t('usecases.oneOnOneCoachingSessions'),
+        t('usecases.progressTracking'),
+        t('usecases.goalSettingMeetings'),
+        t('usecases.automatedReminders')
       ],
       badge: null
     },
     {
       icon: <Users className="w-8 h-8 text-red-400" />,
-      title: "Sales Teams",
-      description: "Optimize sales meetings and client interactions",
+      title: t('usecases.salesTeams'),
+      description: t('usecases.salesTeamsDesc'),
       features: [
-        "Lead qualification calls",
-        "Product demonstrations",
-        "Follow-up scheduling",
-        "Deal progression tracking"
+        t('usecases.leadQualificationCalls'),
+        t('usecases.productDemonstrations'),
+        t('usecases.followUpScheduling'),
+        t('usecases.dealProgressionTracking')
       ],
       badge: null
     },
     {
       icon: <Calendar className="w-8 h-8 text-indigo-400" />,
-      title: "Service Providers",
-      description: "Professional services scheduling and client management",
+      title: t('usecases.serviceProviders'),
+      description: t('usecases.serviceProvidersDesc'),
       features: [
-        "Appointment booking",
-        "Service delivery tracking",
-        "Client communication",
-        "Billing integration"
+        t('usecases.appointmentBooking'),
+        t('usecases.serviceDeliveryTracking'),
+        t('usecases.clientCommunication'),
+        t('usecases.billingIntegration')
       ],
       badge: null
     }
@@ -128,7 +128,7 @@ export default function UseCases() {
               className="text-white hover:text-purple-200 transition-colors"
               data-testid="nav-product"
             >
-              Product
+              {t('nav.product')}
             </Button>
             <Button 
               onClick={() => window.location.href = '/use-cases'}
@@ -136,7 +136,7 @@ export default function UseCases() {
               className="text-purple-200 hover:text-white transition-colors"
               data-testid="nav-usecases"
             >
-              Use Cases
+              {t('nav.usecases')}
             </Button>
             <Button 
               onClick={() => window.location.href = '/pricing'}
@@ -183,13 +183,13 @@ export default function UseCases() {
         <div className="text-center mb-16">
           <div className="inline-flex items-center space-x-2 bg-purple-500/20 backdrop-blur-sm border border-purple-500/30 rounded-full px-6 py-3 mb-8">
             <Users className="w-5 h-5 text-blue-400" />
-            <span className="text-sm font-medium">For Every Professional</span>
+            <span className="text-sm font-medium">{t('usecases.forEveryProfessional')}</span>
           </div>
           <h1 className="text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-blue-200 bg-clip-text text-transparent">
-            Who Uses Zilo?
+            {t('usecases.whoUsesZilo')}
           </h1>
           <p className="text-xl lg:text-2xl text-slate-300 mb-4 max-w-4xl mx-auto leading-relaxed">
-            Discover how professionals across industries are transforming their client meetings with Zilo's powerful features.
+            {t('usecases.discoverHow')}
           </p>
         </div>
 
@@ -234,10 +234,10 @@ export default function UseCases() {
         {/* CTA Section */}
         <div className="text-center bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-3xl p-12">
           <h2 className="text-4xl font-bold mb-6 bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
-            Ready to Transform Your Meetings?
+            {t('usecases.readyToTransform')}
           </h2>
           <p className="text-xl text-slate-300 mb-10 max-w-2xl mx-auto">
-            Join thousands of professionals who have already streamlined their client interactions with Zilo.
+            {t('usecases.joinThousands')}
           </p>
           
           <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
@@ -247,7 +247,7 @@ export default function UseCases() {
               className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-16 py-6 rounded-2xl font-bold text-xl transition-all duration-300 shadow-2xl hover:shadow-purple-500/30 transform hover:scale-105"
               data-testid="button-get-started"
             >
-              {isAuthenticated ? 'Go to Dashboard' : 'Start Free Trial'}
+              {isAuthenticated ? t('usecases.goToDashboard') : t('usecases.startFreeTrial')}
               <ArrowRight className="w-6 h-6 ml-3" />
             </Button>
             <Button 
@@ -257,7 +257,7 @@ export default function UseCases() {
               className="border-slate-600 text-white hover:bg-slate-800 px-12 py-6 rounded-2xl font-semibold text-lg transition-all duration-300"
               data-testid="button-view-pricing"
             >
-              View Pricing
+              {t('usecases.viewPricing')}
             </Button>
           </div>
         </div>
