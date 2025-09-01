@@ -15,7 +15,8 @@ import {
   Maximize2,
   Circle,
   Square,
-  Brain
+  Brain,
+  Image
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -40,6 +41,8 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const [participants, setParticipants] = useState<Map<string, Participant>>(new Map());
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [selectedBackground, setSelectedBackground] = useState<string>('none');
+  const [processedStream, setProcessedStream] = useState<MediaStream | null>(null);
   
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const pipVideoRef = useRef<HTMLVideoElement>(null);
@@ -47,10 +50,22 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const peerConnections = useRef<Map<string, RTCPeerConnection>>(new Map());
   const remoteVideoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
+  const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
+  const backgroundImageRef = useRef<HTMLImageElement>(null);
   
   const [callDuration, setCallDuration] = useState(0);
   const callStartTime = useRef<number>(Date.now());
   const [sentimentAutoStarted, setSentimentAutoStarted] = useState(false);
+
+  // Background options with gradients as fallbacks
+  const backgroundOptions = {
+    'none': null,
+    'office': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    'nature': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', 
+    'beach': 'linear-gradient(135deg, #74b9ff 0%, #0984e3 100%)',
+    'city': 'linear-gradient(135deg, #636e72 0%, #2d3436 100%)',
+    'space': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+  };
   
   // Recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -58,6 +73,89 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const recordingStartTime = useRef<number>(0);
+
+  // Background processing function
+  const processVideoWithBackground = useCallback(async (stream: MediaStream) => {
+    if (!backgroundCanvasRef.current || selectedBackground === 'none') {
+      return stream;
+    }
+
+    const canvas = backgroundCanvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return stream;
+
+    const video = document.createElement('video');
+    video.srcObject = stream;
+    video.play();
+
+    // Simple background replacement using canvas
+    const processFrame = () => {
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        
+        // Draw background gradient based on selection
+        const backgroundGradient = backgroundOptions[selectedBackground as keyof typeof backgroundOptions];
+        if (backgroundGradient && typeof backgroundGradient === 'string') {
+          let fillColor = '#667eea'; // default
+          if (backgroundGradient.includes('74b9ff')) fillColor = '#74b9ff'; // beach
+          else if (backgroundGradient.includes('636e72')) fillColor = '#636e72'; // city
+          else if (selectedBackground === 'nature') fillColor = '#4CAF50'; // nature green
+          else if (selectedBackground === 'space') fillColor = '#1a1a2e'; // space dark
+          
+          ctx.fillStyle = fillColor;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        // Basic person isolation (simplified - just overlay the video)
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Apply simple chroma key effect for better isolation
+        if (selectedBackground !== 'none') {
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const data = imageData.data;
+          
+          // Simple background detection and replacement
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            
+            // Detect uniform background areas (simplified approach)
+            const brightness = (r + g + b) / 3;
+            if (brightness > 200 || (Math.abs(r - g) < 30 && Math.abs(g - b) < 30)) {
+              // Replace with selected background color
+              if (selectedBackground === 'beach') {
+                data[i] = 116; data[i + 1] = 185; data[i + 2] = 255;
+              } else if (selectedBackground === 'nature') {
+                data[i] = 76; data[i + 1] = 175; data[i + 2] = 80;
+              } else if (selectedBackground === 'city') {
+                data[i] = 99; data[i + 1] = 110; data[i + 2] = 114;
+              } else if (selectedBackground === 'space') {
+                data[i] = 26; data[i + 1] = 26; data[i + 2] = 46;
+              } else if (selectedBackground === 'office') {
+                data[i] = 102; data[i + 1] = 126; data[i + 2] = 234;
+              }
+            }
+          }
+          
+          ctx.putImageData(imageData, 0, 0);
+        }
+      }
+      
+      if (selectedBackground !== 'none') {
+        requestAnimationFrame(processFrame);
+      }
+    };
+
+    video.addEventListener('loadeddata', () => {
+      processFrame();
+    });
+
+    // Return canvas stream
+    return canvas.captureStream(30);
+  }, [selectedBackground]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -108,6 +206,24 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
       setSentimentAutoStarted(true);
     }, 500);
   };
+
+  // Handle background processing when selection changes
+  useEffect(() => {
+    if (localStream && selectedBackground !== 'none') {
+      processVideoWithBackground(localStream).then(processedStream => {
+        if (processedStream && localVideoRef.current) {
+          localVideoRef.current.srcObject = processedStream;
+          setProcessedStream(processedStream);
+        }
+      });
+    } else if (localStream && selectedBackground === 'none') {
+      // Use original stream when no background is selected
+      if (localVideoRef.current) {
+        localVideoRef.current.srcObject = localStream;
+      }
+      setProcessedStream(null);
+    }
+  }, [selectedBackground, localStream, processVideoWithBackground]);
 
   // Handle PiP video stream assignment
   useEffect(() => {
@@ -604,8 +720,14 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
                 ref={localVideoRef}
                 autoPlay
                 muted
-                className={`w-full h-full object-cover ${isScreenSharing ? 'screen-share-video' : 'camera-video'}`}
+                className={`w-full h-full object-cover ${isScreenSharing ? 'screen-share-video' : 'camera-video'} ${selectedBackground !== 'none' ? 'virtual-background-active' : ''}`}
               />
+              {selectedBackground !== 'none' && (
+                <div className="absolute top-2 left-2 bg-purple-600 text-white px-2 py-1 rounded-md text-xs flex items-center">
+                  <Image className="w-3 h-3 mr-1" />
+                  Virtual BG
+                </div>
+              )}
               {!isVideoEnabled && (
                 <div className="absolute inset-0 bg-gray-800 flex items-center justify-center">
                   <div className="w-16 h-16 bg-gray-600 rounded-full flex items-center justify-center">
@@ -801,6 +923,85 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
                 </button>
               </div>
               
+              {!audioOnly && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-white text-sm flex items-center">
+                      <Image className="w-4 h-4 mr-2" />
+                      Virtual Background
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      onClick={() => setSelectedBackground('none')}
+                      className={`w-16 h-12 rounded border-2 flex items-center justify-center text-xs ${
+                        selectedBackground === 'none' 
+                          ? 'border-blue-500 bg-blue-500/20 text-blue-300' 
+                          : 'border-gray-600 bg-gray-700 text-gray-300 hover:bg-gray-600'
+                      }`}
+                      data-testid="background-none"
+                    >
+                      None
+                    </button>
+                    <button
+                      onClick={() => setSelectedBackground('office')}
+                      className={`w-16 h-12 rounded border-2 bg-gradient-to-b from-gray-500 to-gray-700 ${
+                        selectedBackground === 'office' 
+                          ? 'border-blue-500 ring-2 ring-blue-500/50' 
+                          : 'border-gray-600 hover:border-gray-500'
+                      }`}
+                      data-testid="background-office"
+                    >
+                      <div className="text-xs text-white">Office</div>
+                    </button>
+                    <button
+                      onClick={() => setSelectedBackground('nature')}
+                      className={`w-16 h-12 rounded border-2 bg-gradient-to-b from-green-400 to-green-600 ${
+                        selectedBackground === 'nature' 
+                          ? 'border-blue-500 ring-2 ring-blue-500/50' 
+                          : 'border-gray-600 hover:border-gray-500'
+                      }`}
+                      data-testid="background-nature"
+                    >
+                      <div className="text-xs text-white">Nature</div>
+                    </button>
+                    <button
+                      onClick={() => setSelectedBackground('beach')}
+                      className={`w-16 h-12 rounded border-2 bg-gradient-to-b from-blue-300 to-blue-600 ${
+                        selectedBackground === 'beach' 
+                          ? 'border-blue-500 ring-2 ring-blue-500/50' 
+                          : 'border-gray-600 hover:border-gray-500'
+                      }`}
+                      data-testid="background-beach"
+                    >
+                      <div className="text-xs text-white">Beach</div>
+                    </button>
+                    <button
+                      onClick={() => setSelectedBackground('city')}
+                      className={`w-16 h-12 rounded border-2 bg-gradient-to-b from-gray-400 to-gray-800 ${
+                        selectedBackground === 'city' 
+                          ? 'border-blue-500 ring-2 ring-blue-500/50' 
+                          : 'border-gray-600 hover:border-gray-500'
+                      }`}
+                      data-testid="background-city"
+                    >
+                      <div className="text-xs text-white">City</div>
+                    </button>
+                    <button
+                      onClick={() => setSelectedBackground('space')}
+                      className={`w-16 h-12 rounded border-2 bg-gradient-to-b from-purple-800 to-black ${
+                        selectedBackground === 'space' 
+                          ? 'border-blue-500 ring-2 ring-blue-500/50' 
+                          : 'border-gray-600 hover:border-gray-500'
+                      }`}
+                      data-testid="background-space"
+                    >
+                      <div className="text-xs text-white">Space</div>
+                    </button>
+                  </div>
+                </div>
+              )}
+              
               <div className="pt-2 border-t border-gray-600">
                 <button 
                   onClick={() => setShowSettings(false)}
@@ -814,6 +1015,20 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
           </div>
         </div>
       )}
+      
+      {/* Background processing canvas (hidden) */}
+      <canvas 
+        ref={backgroundCanvasRef}
+        className="hidden"
+        width={640}
+        height={480}
+      />
+      <img 
+        ref={backgroundImageRef}
+        className="hidden"
+        alt="Background"
+        crossOrigin="anonymous"
+      />
     </div>
   );
 }
