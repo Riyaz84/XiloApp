@@ -416,7 +416,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
                 autoPlay
                 muted
                 className="w-full h-full object-cover"
-                style={{ transform: 'scaleX(-1)' }}
+                style={{ transform: isScreenSharing ? 'none' : 'scaleX(-1)' }}
               />
               {!isVideoEnabled && (
                 <div className="absolute inset-0 bg-gray-800 flex items-center justify-center">
