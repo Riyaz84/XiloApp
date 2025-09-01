@@ -329,7 +329,7 @@ export class DatabaseStorage implements IStorage {
       .insert(meetingChecklists)
       .values({
         ...checklistData,
-        userId: 'current-user' // This should come from session
+        userId: checklistData.userId || 'default-user'
       })
       .returning();
     return checklist;
@@ -366,12 +366,13 @@ export class DatabaseStorage implements IStorage {
     return updatedChecklist;
   }
 
-  async generateMeetingChecklist(meetingId: string, context: { meetingType?: string; clientInfo?: string; duration?: number }): Promise<MeetingChecklist> {
+  async generateMeetingChecklist(meetingId: string, context: { meetingType?: string; clientInfo?: string; duration?: number; userId?: string }): Promise<MeetingChecklist> {
     // AI-generated checklist items based on meeting type and context
     const checklistItems = this.generateChecklistItems(context.meetingType || 'general', context);
     
     const checklistData: InsertMeetingChecklist = {
       meetingId,
+      userId: context.userId || 'default-user',
       title: `${context.meetingType || 'Meeting'} Preparation Checklist`,
       items: checklistItems,
       isTemplate: 0,

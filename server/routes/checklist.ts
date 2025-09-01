@@ -52,10 +52,17 @@ router.post("/generate/:meetingId", async (req: any, res) => {
     const { meetingId } = req.params;
     const { meetingType, clientInfo, duration } = req.body;
     
+    // Get the meeting to extract userId
+    const meeting = await storage.getMeeting(meetingId);
+    if (!meeting) {
+      return res.status(404).json({ message: "Meeting not found" });
+    }
+    
     const checklist = await storage.generateMeetingChecklist(meetingId, {
       meetingType,
       clientInfo,
-      duration
+      duration,
+      userId: meeting.userId || 'default-user'
     });
     
     res.json(checklist);
