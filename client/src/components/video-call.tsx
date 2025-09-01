@@ -56,6 +56,13 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
     return () => clearInterval(timer);
   }, []);
 
+  // Handle PiP video stream assignment
+  useEffect(() => {
+    if (isScreenSharing && cameraStream && pipVideoRef.current) {
+      pipVideoRef.current.srcObject = cameraStream;
+    }
+  }, [isScreenSharing, cameraStream]);
+
   const formatDuration = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
@@ -273,12 +280,17 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
           audio: true
         });
         
-        // Store current camera stream for PiP
-        if (localStream) {
-          setCameraStream(localStream);
-          if (pipVideoRef.current) {
-            pipVideoRef.current.srcObject = localStream;
-          }
+        // Get fresh camera stream for PiP window
+        const pipCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false // Audio already handled by main stream
+        });
+        
+        setCameraStream(pipCameraStream);
+        
+        // Set PiP video stream
+        if (pipVideoRef.current) {
+          pipVideoRef.current.srcObject = pipCameraStream;
         }
         
         // Replace video track in all peer connections with screen
@@ -334,7 +346,10 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
         localVideoRef.current.srcObject = videoStream;
       }
       
-      // Clear PiP
+      // Clear and stop PiP camera stream
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+      }
       if (pipVideoRef.current) {
         pipVideoRef.current.srcObject = null;
       }
@@ -445,12 +460,13 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
               )}
               
               {/* Picture-in-Picture Camera when Screen Sharing */}
-              {isScreenSharing && cameraStream && (
+              {isScreenSharing && (
                 <div className="absolute top-4 right-4 w-32 h-24 bg-black rounded-lg overflow-hidden border-2 border-white shadow-lg pip-window cursor-pointer">
                   <video
                     ref={pipVideoRef}
                     autoPlay
                     muted
+                    playsInline
                     className="w-full h-full object-cover camera-video"
                   />
                   <div className="absolute bottom-1 left-1 bg-black bg-opacity-60 text-white px-1 py-0.5 rounded text-xs">
