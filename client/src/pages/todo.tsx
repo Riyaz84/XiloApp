@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   List, 
   Plus, 
@@ -99,6 +100,7 @@ export default function TodoPage() {
   const [showCompleted, setShowCompleted] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
+  const [activeTab, setActiveTab] = useState("all");
 
   const addTodo = () => {
     if (!newTodoText.trim()) return;
@@ -171,14 +173,26 @@ export default function TodoPage() {
     return cat ? cat.color : "bg-gray-500";
   };
 
-  const filteredTodos = todos.filter(todo => {
-    const matchesSearch = todo.text.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = filterCategory === "all" || todo.category === filterCategory;
-    const matchesPriority = filterPriority === "all" || todo.priority === filterPriority;
-    const matchesCompleted = showCompleted || !todo.completed;
-    
-    return matchesSearch && matchesCategory && matchesPriority && matchesCompleted;
-  });
+  const getFilteredTodos = (category: string) => {
+    return todos.filter(todo => {
+      const matchesSearch = todo.text.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory = category === "all" || todo.category === category;
+      const matchesPriority = filterPriority === "all" || todo.priority === filterPriority;
+      const matchesCompleted = showCompleted || !todo.completed;
+      
+      return matchesSearch && matchesCategory && matchesPriority && matchesCompleted;
+    });
+  };
+
+  const getStatsForCategory = (category: string) => {
+    const categoryTodos = category === "all" ? todos : todos.filter(t => t.category === category);
+    return {
+      total: categoryTodos.length,
+      completed: categoryTodos.filter(t => t.completed).length,
+      pending: categoryTodos.filter(t => !t.completed).length,
+      overdue: categoryTodos.filter(t => !t.completed && t.dueDate && new Date(t.dueDate) < new Date()).length
+    };
+  };
 
   const stats = {
     total: todos.length,
@@ -259,209 +273,235 @@ export default function TodoPage() {
       </header>
 
       <div className="p-6">
-        {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-secondary-500">Total Tasks</p>
-                  <p className="text-2xl font-bold text-secondary-700">{stats.total}</p>
-                </div>
-                <List className="w-8 h-8 text-blue-500" />
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-secondary-500">Completed</p>
-                  <p className="text-2xl font-bold text-green-600">{stats.completed}</p>
-                </div>
-                <Check className="w-8 h-8 text-green-500" />
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-secondary-500">Pending</p>
-                  <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
-                </div>
-                <Clock className="w-8 h-8 text-yellow-500" />
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-secondary-500">Overdue</p>
-                  <p className="text-2xl font-bold text-red-600">{stats.overdue}</p>
-                </div>
-                <CalendarIcon className="w-8 h-8 text-red-500" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        {/* Classification Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-5">
+            <TabsTrigger value="all" className="flex items-center space-x-2">
+              <List className="w-4 h-4" />
+              <span>All Tasks</span>
+            </TabsTrigger>
+            {categories.map((category) => (
+              <TabsTrigger key={category.value} value={category.value} className="flex items-center space-x-2">
+                <div className={`w-3 h-3 rounded-full ${category.color}`}></div>
+                <span>{category.label}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
 
-        {/* Filters */}
-        <Card className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center space-x-4">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary-400 w-4 h-4" />
-                <Input
-                  placeholder="Search todos..."
-                  className="pl-10"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  data-testid="input-search-todos"
-                />
-              </div>
-              
-              <Select value={filterCategory} onValueChange={setFilterCategory}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {categories.map(cat => (
-                    <SelectItem key={cat.value} value={cat.value}>
-                      {cat.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              
-              <Select value={filterPriority} onValueChange={setFilterPriority}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Priority" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Priorities</SelectItem>
-                  <SelectItem value="high">High</SelectItem>
-                  <SelectItem value="medium">Medium</SelectItem>
-                  <SelectItem value="low">Low</SelectItem>
-                </SelectContent>
-              </Select>
-              
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  checked={showCompleted}
-                  onCheckedChange={(checked) => setShowCompleted(checked === true)}
-                  id="show-completed"
-                />
-                <label htmlFor="show-completed" className="text-sm text-secondary-600">
-                  Show completed
-                </label>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+          {/* Stats for active category */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-secondary-500">Total Tasks</p>
+                    <p className="text-2xl font-bold text-secondary-700">{getStatsForCategory(activeTab).total}</p>
+                  </div>
+                  <List className="w-8 h-8 text-blue-500" />
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-secondary-500">Completed</p>
+                    <p className="text-2xl font-bold text-green-600">{getStatsForCategory(activeTab).completed}</p>
+                  </div>
+                  <Check className="w-8 h-8 text-green-500" />
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-secondary-500">Pending</p>
+                    <p className="text-2xl font-bold text-yellow-600">{getStatsForCategory(activeTab).pending}</p>
+                  </div>
+                  <Clock className="w-8 h-8 text-yellow-500" />
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-secondary-500">Overdue</p>
+                    <p className="text-2xl font-bold text-red-600">{getStatsForCategory(activeTab).overdue}</p>
+                  </div>
+                  <CalendarIcon className="w-8 h-8 text-red-500" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
-        {/* Todo List */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Your Tasks</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {filteredTodos.length === 0 ? (
-              <div className="text-center py-8">
-                <List className="w-12 h-12 text-secondary-300 mx-auto mb-4" />
-                <p className="text-secondary-400">
-                  {todos.length === 0 ? "No todos yet. Add your first task above!" : "No tasks match your current filters."}
-                </p>
+          {/* Filters */}
+          <Card className="mb-6">
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary-400 w-4 h-4" />
+                  <Input
+                    placeholder="Search todos..."
+                    className="pl-10"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    data-testid="input-search-todos"
+                  />
+                </div>
+                
+                <Select value={filterPriority} onValueChange={setFilterPriority}>
+                  <SelectTrigger className="w-40">
+                    <SelectValue placeholder="Priority" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Priorities</SelectItem>
+                    <SelectItem value="high">High</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                    <SelectItem value="low">Low</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    checked={showCompleted}
+                    onCheckedChange={(checked) => setShowCompleted(checked === true)}
+                    id="show-completed"
+                  />
+                  <label htmlFor="show-completed" className="text-sm text-secondary-600">
+                    Show completed
+                  </label>
+                </div>
               </div>
-            ) : (
-              <div className="space-y-3">
-                {filteredTodos.map((todo) => (
-                  <div
-                    key={todo.id}
-                    className={`flex items-center space-x-4 p-4 border border-secondary-200 rounded-lg transition-all ${
-                      todo.completed ? 'bg-secondary-50 opacity-75' : 'hover:bg-secondary-50'
-                    }`}
-                  >
-                    <Checkbox
-                      checked={todo.completed}
-                      onCheckedChange={() => toggleTodo(todo.id)}
-                      data-testid={`checkbox-todo-${todo.id}`}
-                    />
-                    
-                    <div className="flex-1">
-                      {editingId === todo.id ? (
-                        <div className="flex items-center space-x-2">
-                          <Input
-                            value={editText}
-                            onChange={(e) => setEditText(e.target.value)}
-                            onKeyPress={(e) => e.key === 'Enter' && saveEdit()}
-                            className="flex-1"
-                            autoFocus
+            </CardContent>
+          </Card>
+
+          {/* Tab Content for each category */}
+          {["all", ...categories.map(c => c.value)].map((tabValue) => (
+            <TabsContent key={tabValue} value={tabValue}>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    {tabValue === "all" ? (
+                      <>
+                        <List className="w-5 h-5" />
+                        <span>All Tasks</span>
+                      </>
+                    ) : (
+                      <>
+                        <div className={`w-4 h-4 rounded-full ${getCategoryColor(tabValue)}`}></div>
+                        <span>{categories.find(c => c.value === tabValue)?.label} Tasks</span>
+                      </>
+                    )}
+                    <Badge variant="outline" className="ml-2">
+                      {getFilteredTodos(tabValue).length}
+                    </Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {getFilteredTodos(tabValue).length === 0 ? (
+                    <div className="text-center py-8">
+                      <List className="w-12 h-12 text-secondary-300 mx-auto mb-4" />
+                      <p className="text-secondary-400">
+                        {tabValue === "all" 
+                          ? (todos.length === 0 ? "No todos yet. Add your first task above!" : "No tasks match your current filters.")
+                          : `No ${categories.find(c => c.value === tabValue)?.label.toLowerCase()} tasks yet.`
+                        }
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {getFilteredTodos(tabValue).map((todo) => (
+                        <div
+                          key={todo.id}
+                          className={`flex items-center space-x-4 p-4 border border-secondary-200 rounded-lg transition-all ${
+                            todo.completed ? 'bg-secondary-50 opacity-75' : 'hover:bg-secondary-50'
+                          }`}
+                        >
+                          <Checkbox
+                            checked={todo.completed}
+                            onCheckedChange={() => toggleTodo(todo.id)}
+                            data-testid={`checkbox-todo-${todo.id}`}
                           />
-                          <Button size="sm" onClick={saveEdit}>
-                            <Check className="w-3 h-3" />
-                          </Button>
-                          <Button size="sm" variant="outline" onClick={cancelEdit}>
-                            <X className="w-3 h-3" />
-                          </Button>
-                        </div>
-                      ) : (
-                        <div>
-                          <p className={`text-sm font-medium ${todo.completed ? 'line-through text-secondary-400' : 'text-secondary-700'}`}>
-                            {todo.text}
-                          </p>
-                          <div className="flex items-center space-x-2 mt-1">
-                            <Badge className={`text-xs ${getPriorityColor(todo.priority)}`}>
-                              {todo.priority}
-                            </Badge>
-                            <Badge variant="outline" className={`text-xs text-white ${getCategoryColor(todo.category)}`}>
-                              {categories.find(c => c.value === todo.category)?.label}
-                            </Badge>
-                            {todo.dueDate && (
-                              <div className="flex items-center space-x-1 text-xs text-secondary-500">
-                                <CalendarIcon className="w-3 h-3" />
-                                <span className={new Date(todo.dueDate) < new Date() && !todo.completed ? 'text-red-500 font-medium' : ''}>
-                                  {new Date(todo.dueDate).toLocaleDateString()}
-                                </span>
+                          
+                          <div className="flex-1">
+                            {editingId === todo.id ? (
+                              <div className="flex items-center space-x-2">
+                                <Input
+                                  value={editText}
+                                  onChange={(e) => setEditText(e.target.value)}
+                                  onKeyPress={(e) => e.key === 'Enter' && saveEdit()}
+                                  className="flex-1"
+                                  autoFocus
+                                />
+                                <Button size="sm" onClick={saveEdit}>
+                                  <Check className="w-3 h-3" />
+                                </Button>
+                                <Button size="sm" variant="outline" onClick={cancelEdit}>
+                                  <X className="w-3 h-3" />
+                                </Button>
+                              </div>
+                            ) : (
+                              <div>
+                                <p className={`text-sm font-medium ${todo.completed ? 'line-through text-secondary-400' : 'text-secondary-700'}`}>
+                                  {todo.text}
+                                </p>
+                                <div className="flex items-center space-x-2 mt-1">
+                                  <Badge className={`text-xs ${getPriorityColor(todo.priority)}`}>
+                                    {todo.priority}
+                                  </Badge>
+                                  {tabValue === "all" && (
+                                    <Badge variant="outline" className={`text-xs text-white ${getCategoryColor(todo.category)}`}>
+                                      {categories.find(c => c.value === todo.category)?.label}
+                                    </Badge>
+                                  )}
+                                  {todo.dueDate && (
+                                    <div className="flex items-center space-x-1 text-xs text-secondary-500">
+                                      <CalendarIcon className="w-3 h-3" />
+                                      <span className={new Date(todo.dueDate) < new Date() && !todo.completed ? 'text-red-500 font-medium' : ''}>
+                                        {new Date(todo.dueDate).toLocaleDateString()}
+                                      </span>
+                                    </div>
+                                  )}
+                                </div>
                               </div>
                             )}
                           </div>
+                          
+                          {editingId !== todo.id && (
+                            <div className="flex items-center space-x-1">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => startEdit(todo.id, todo.text)}
+                                data-testid={`button-edit-${todo.id}`}
+                              >
+                                <Edit3 className="w-3 h-3" />
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => deleteTodo(todo.id)}
+                                className="text-red-500 hover:text-red-700"
+                                data-testid={`button-delete-${todo.id}`}
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </Button>
+                            </div>
+                          )}
                         </div>
-                      )}
+                      ))}
                     </div>
-                    
-                    {editingId !== todo.id && (
-                      <div className="flex items-center space-x-1">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => startEdit(todo.id, todo.text)}
-                          data-testid={`button-edit-${todo.id}`}
-                        >
-                          <Edit3 className="w-3 h-3" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => deleteTodo(todo.id)}
-                          className="text-red-500 hover:text-red-700"
-                          data-testid={`button-delete-${todo.id}`}
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          ))}
+        </Tabs>
       </div>
     </div>
   );
