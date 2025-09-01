@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -11,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Video, Users } from "lucide-react";
+import { Video, Users, Sparkles, Loader2 } from "lucide-react";
 
 interface MeetingFormProps {
   meeting?: MeetingWithClient | null;
@@ -22,6 +23,7 @@ interface MeetingFormProps {
 export default function MeetingForm({ meeting, defaultDate, onSuccess }: MeetingFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [isGeneratingDescription, setIsGeneratingDescription] = useState(false);
 
   const { data: clients = [] } = useQuery<Client[]>({
     queryKey: ["/api/clients"],
@@ -86,6 +88,52 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
 
   const onSubmit = (data: InsertMeeting) => {
     mutation.mutate(data);
+  };
+
+  const generateDescription = async () => {
+    if (isGeneratingDescription) return;
+    
+    const formValues = form.getValues();
+    const selectedClient = clients.find(c => c.id === formValues.clientId);
+    
+    setIsGeneratingDescription(true);
+    
+    try {
+      const prompt = `Generate a professional meeting description for the following meeting details:
+- Meeting Title: ${formValues.title || 'Not specified'}
+- Meeting Type: ${formValues.type || 'Not specified'}
+- Client: ${selectedClient?.name || 'Not specified'}${selectedClient?.company ? ` from ${selectedClient.company}` : ''}
+- Location/Platform: ${formValues.location || 'Not specified'}
+- Duration: ${formValues.duration || 60} minutes
+
+Please create a concise, professional meeting description that includes the meeting objectives and what will be discussed. Keep it to 2-3 sentences.`;
+
+      const response = await apiRequest("POST", "/api/chatbot/chat", {
+        message: prompt,
+        history: []
+      });
+
+      const data = await response.json();
+      
+      if (response.ok) {
+        form.setValue("description", data.reply);
+        toast({
+          title: "Description Generated",
+          description: "AI has generated a meeting description for you"
+        });
+      } else {
+        throw new Error(data.error || "Failed to generate description");
+      }
+    } catch (error: any) {
+      console.error("Description generation error:", error);
+      toast({
+        title: "Generation Failed",
+        description: "Unable to generate description. Please try again or write manually.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsGeneratingDescription(false);
+    }
   };
 
   return (
@@ -316,7 +364,30 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <div className="flex items-center justify-between">
+                <FormLabel>Description</FormLabel>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={generateDescription}
+                  disabled={isGeneratingDescription || !form.getValues("title") || !form.getValues("clientId")}
+                  className="text-xs"
+                  data-testid="button-ai-description"
+                >
+                  {isGeneratingDescription ? (
+                    <>
+                      <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3 h-3 mr-1" />
+                      AI Assist
+                    </>
+                  )}
+                </Button>
+              </div>
               <FormControl>
                 <Textarea
                   rows={3}
@@ -327,6 +398,9 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
                 />
               </FormControl>
               <FormMessage />
+              <p className="text-xs text-secondary-500 mt-1">
+                Tip: Fill in the meeting title and select a client first, then use AI Assist to generate a description
+              </p>
             </FormItem>
           )}
         />
