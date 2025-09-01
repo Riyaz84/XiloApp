@@ -12,7 +12,6 @@ export default function Sidebar() {
 
   const navigation = [
     { name: t('nav.dashboard'), href: "/dashboard", icon: Home },
-    { name: "Product", href: "/product", icon: Package },
     { name: "Calendar", href: "/calendar", icon: Calendar },
     { name: t('clients.title'), href: "/clients", icon: Users },
     { name: t('meetings.title'), href: "/meetings", icon: Clock },
