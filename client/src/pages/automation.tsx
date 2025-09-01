@@ -1,0 +1,442 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Zap, Play, Pause, Settings2, Mail, Bot, Calendar, Users, Activity, Clock, CheckCircle, AlertCircle, TrendingUp, Package, Bell } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
+import { useToast } from "@/hooks/use-toast";
+
+export default function AutomationPage() {
+  const { t } = useLanguage();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const { data: automationStatus, isLoading: statusLoading } = useQuery<{
+    totalExecutions: number;
+    activeWorkflows: number;
+    pausedWorkflows: number;
+    lastExecution: string;
+    health: string;
+  }>({
+    queryKey: ["/api/automation/status"],
+    retry: false,
+  });
+
+  const triggerMutation = useMutation({
+    mutationFn: async ({ workflowId, data }: { workflowId: string; data?: any }) => {
+      const response = await fetch('/api/automation/trigger', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workflowId, data: data || {} })
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to trigger automation');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: t('automation.triggered'),
+        description: t('automation.workflowStarted'),
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/automation/status"] });
+    },
+    onError: () => {
+      toast({
+        title: t('automation.failed'),
+        description: t('automation.workflowError'),
+        variant: "destructive"
+      });
+    }
+  });
+
+  const automationWorkflows = [
+    {
+      id: "meeting-followup",
+      name: "Meeting Follow-up",
+      description: "Automatically send follow-up emails with meeting summary and action items",
+      icon: <Mail className="w-6 h-6 text-blue-500" />,
+      status: "active",
+      lastRun: "2 hours ago",
+      executions: 12,
+      successRate: 95,
+      enabled: true,
+      category: "Email Automation",
+      triggers: ["Meeting completed", "Manual trigger"],
+      nextRun: "After next meeting"
+    },
+    {
+      id: "calendar-sync", 
+      name: "Calendar Sync",
+      description: "Sync meetings to Google Calendar and send invites to participants",
+      icon: <Calendar className="w-6 h-6 text-green-500" />,
+      status: "active",
+      lastRun: "1 hour ago", 
+      executions: 8,
+      successRate: 100,
+      enabled: true,
+      category: "Calendar Integration",
+      triggers: ["Meeting scheduled", "Meeting updated"],
+      nextRun: "When meeting is scheduled"
+    },
+    {
+      id: "client-onboarding",
+      name: "Client Onboarding",
+      description: "Automate new client setup process with welcome emails and document sharing",
+      icon: <Users className="w-6 h-6 text-purple-500" />,
+      status: "paused",
+      lastRun: "Yesterday",
+      executions: 5,
+      successRate: 80,
+      enabled: false,
+      category: "Client Management",
+      triggers: ["New client added"],
+      nextRun: "Paused"
+    },
+    {
+      id: "ai-insights",
+      name: "AI Insights Generator", 
+      description: "Generate meeting insights and sentiment analysis automatically after each meeting",
+      icon: <Bot className="w-6 h-6 text-orange-500" />,
+      status: "active",
+      lastRun: "30 minutes ago",
+      executions: 15,
+      successRate: 93,
+      enabled: true,
+      category: "AI Analytics",
+      triggers: ["Meeting completed", "Transcription available"],
+      nextRun: "After next meeting"
+    }
+  ];
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'active':
+        return <CheckCircle className="w-4 h-4 text-green-500" />;
+      case 'paused':
+        return <Pause className="w-4 h-4 text-yellow-500" />;
+      case 'error':
+        return <AlertCircle className="w-4 h-4 text-red-500" />;
+      default:
+        return <Clock className="w-4 h-4 text-secondary-400" />;
+    }
+  };
+
+  const handleToggleWorkflow = async (workflowId: string, enabled: boolean) => {
+    // In a real implementation, this would call the API to enable/disable workflows
+    toast({
+      title: enabled ? t('automation.enabled') : t('automation.disabled'),
+      description: enabled ? t('automation.workflowEnabled') : t('automation.workflowDisabled'),
+    });
+  };
+
+  return (
+    <div className="p-6 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-secondary-600 flex items-center">
+              <Zap className="w-8 h-8 mr-3 text-primary-500" />
+              {t('automation.title')}
+            </h1>
+            <p className="text-secondary-400 mt-1">
+              {t('automation.subtitle')}
+            </p>
+          </div>
+          <div className="flex items-center space-x-3">
+            <Button variant="outline" data-testid="button-templates">
+              <Package className="w-4 h-4 mr-2" />
+              {t('automation.browseTemplates')}
+            </Button>
+            <Button data-testid="button-new-workflow">
+              <Zap className="w-4 h-4 mr-2" />
+              {t('automation.newWorkflow')}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Overview */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-secondary-400 text-sm font-medium">{t('automation.activeWorkflows')}</p>
+                <p className="text-3xl font-bold text-secondary-600 mt-2">
+                  {statusLoading ? '...' : (automationStatus?.activeWorkflows || 0)}
+                </p>
+              </div>
+              <Activity className="w-8 h-8 text-green-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-secondary-400 text-sm font-medium">{t('automation.totalExecutions')}</p>
+                <p className="text-3xl font-bold text-secondary-600 mt-2">
+                  {statusLoading ? '...' : (automationStatus?.totalExecutions || 0)}
+                </p>
+              </div>
+              <TrendingUp className="w-8 h-8 text-blue-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-secondary-400 text-sm font-medium">{t('automation.successRate')}</p>
+                <p className="text-3xl font-bold text-secondary-600 mt-2">94%</p>
+              </div>
+              <CheckCircle className="w-8 h-8 text-green-500" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-secondary-400 text-sm font-medium">{t('automation.lastExecution')}</p>
+                <p className="text-lg font-semibold text-secondary-600 mt-2">30m ago</p>
+              </div>
+              <Clock className="w-8 h-8 text-orange-500" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Workflows Management */}
+      <Tabs defaultValue="workflows" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="workflows">{t('automation.workflows')}</TabsTrigger>
+          <TabsTrigger value="executions">{t('automation.executions')}</TabsTrigger>
+          <TabsTrigger value="templates">{t('automation.templates')}</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="workflows" className="space-y-6">
+          <div className="grid gap-6">
+            {automationWorkflows.map((workflow) => (
+              <Card key={workflow.id} className="overflow-hidden">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="flex-shrink-0">
+                        {workflow.icon}
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg">{workflow.name}</CardTitle>
+                        <p className="text-sm text-secondary-500 mt-1">{workflow.description}</p>
+                        <div className="flex items-center space-x-4 mt-2">
+                          <Badge variant="outline" className="text-xs">
+                            {workflow.category}
+                          </Badge>
+                          <div className="flex items-center space-x-1">
+                            {getStatusIcon(workflow.status)}
+                            <span className="text-xs text-secondary-500 capitalize">{workflow.status}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <Switch
+                        checked={workflow.enabled}
+                        onCheckedChange={(checked) => handleToggleWorkflow(workflow.id, checked)}
+                        data-testid={`switch-${workflow.id}`}
+                      />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={!workflow.enabled}
+                        onClick={() => triggerMutation.mutate({ workflowId: workflow.id })}
+                        data-testid={`button-trigger-${workflow.id}`}
+                      >
+                        <Play className="w-4 h-4 mr-1" />
+                        {t('automation.trigger')}
+                      </Button>
+                      <Button variant="ghost" size="sm" data-testid={`button-settings-${workflow.id}`}>
+                        <Settings2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                    <div>
+                      <p className="text-secondary-400 font-medium">{t('automation.executions')}</p>
+                      <p className="text-secondary-600 font-semibold">{workflow.executions}</p>
+                    </div>
+                    <div>
+                      <p className="text-secondary-400 font-medium">{t('automation.successRate')}</p>
+                      <div className="flex items-center space-x-2">
+                        <Progress value={workflow.successRate} className="w-16 h-2" />
+                        <span className="text-secondary-600 font-semibold">{workflow.successRate}%</span>
+                      </div>
+                    </div>
+                    <div>
+                      <p className="text-secondary-400 font-medium">{t('automation.lastRun')}</p>
+                      <p className="text-secondary-600 font-semibold">{workflow.lastRun}</p>
+                    </div>
+                    <div>
+                      <p className="text-secondary-400 font-medium">{t('automation.nextRun')}</p>
+                      <p className="text-secondary-600 font-semibold">{workflow.nextRun}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-4 pt-4 border-t border-secondary-100">
+                    <p className="text-xs text-secondary-400 mb-2">{t('automation.triggers')}:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {workflow.triggers.map((trigger, index) => (
+                        <Badge key={index} variant="secondary" className="text-xs">
+                          {trigger}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="executions" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('automation.recentExecutions')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {[
+                  { id: 1, workflow: "Meeting Follow-up", status: "success", duration: "3.2s", time: "2 hours ago" },
+                  { id: 2, workflow: "Calendar Sync", status: "success", duration: "1.8s", time: "1 hour ago" },
+                  { id: 3, workflow: "AI Insights", status: "success", duration: "12.5s", time: "30 minutes ago" }
+                ].map((execution) => (
+                  <div key={execution.id} className="flex items-center justify-between p-4 border border-secondary-100 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <CheckCircle className="w-5 h-5 text-green-500" />
+                      <div>
+                        <p className="font-medium text-secondary-700">{execution.workflow}</p>
+                        <p className="text-sm text-secondary-500">Duration: {execution.duration}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <Badge variant={execution.status === 'success' ? 'default' : 'destructive'} className="text-xs">
+                        {execution.status}
+                      </Badge>
+                      <p className="text-xs text-secondary-400 mt-1">{execution.time}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="templates" className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[
+              {
+                name: "CRM Integration",
+                description: "Sync meeting data with your CRM system automatically",
+                icon: <Users className="w-8 h-8 text-blue-500" />,
+                category: "Integration",
+                popular: true
+              },
+              {
+                name: "Smart Notifications",
+                description: "Send intelligent reminders and updates to meeting participants",
+                icon: <Bell className="w-8 h-8 text-green-500" />,
+                category: "Communication",
+                popular: false
+              },
+              {
+                name: "Report Generator",
+                description: "Automatically generate weekly meeting summary reports",
+                icon: <TrendingUp className="w-8 h-8 text-purple-500" />,
+                category: "Reporting",
+                popular: true
+              },
+              {
+                name: "Task Automation",
+                description: "Create follow-up tasks in project management tools",
+                icon: <CheckCircle className="w-8 h-8 text-orange-500" />,
+                category: "Task Management",
+                popular: false
+              }
+            ].map((template, index) => (
+              <Card key={index} className="relative">
+                {template.popular && (
+                  <Badge className="absolute top-3 right-3 text-xs bg-primary-500">
+                    Popular
+                  </Badge>
+                )}
+                <CardContent className="p-6">
+                  <div className="text-center">
+                    <div className="flex justify-center mb-4">
+                      {template.icon}
+                    </div>
+                    <h3 className="font-semibold text-secondary-700 mb-2">{template.name}</h3>
+                    <p className="text-sm text-secondary-500 mb-4">{template.description}</p>
+                    <Badge variant="outline" className="text-xs mb-4">
+                      {template.category}
+                    </Badge>
+                    <div className="space-y-2">
+                      <Button variant="outline" className="w-full" size="sm">
+                        {t('automation.preview')}
+                      </Button>
+                      <Button className="w-full" size="sm" data-testid={`button-install-${template.name.toLowerCase().replace(' ', '-')}`}>
+                        {t('automation.install')}
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      {/* n8n Information Panel */}
+      <Card className="mt-8">
+        <CardContent className="p-6">
+          <div className="flex items-start space-x-4">
+            <div className="flex-shrink-0">
+              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <Zap className="w-6 h-6 text-blue-600" />
+              </div>
+            </div>
+            <div className="flex-1">
+              <h3 className="text-lg font-semibold text-secondary-700 mb-2">
+                {t('automation.poweredByN8n')}
+              </h3>
+              <p className="text-secondary-500 mb-4">
+                {t('automation.n8nDescription')}
+              </p>
+              <div className="flex items-center space-x-4">
+                <Button variant="outline" size="sm">
+                  {t('automation.learnMore')}
+                </Button>
+                <Button variant="outline" size="sm">
+                  {t('automation.viewDocumentation')}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

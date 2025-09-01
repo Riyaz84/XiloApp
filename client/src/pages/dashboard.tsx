@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown } from "lucide-react";
+import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
 import { SearchCopilot } from "@/components/search-copilot";
 import { MeetingAnalytics } from "@/components/meeting-analytics";
@@ -88,6 +88,70 @@ export default function Dashboard() {
     };
     return types[type as keyof typeof types] || type;
   };
+
+  const triggerAutomation = async (workflowId: string, meetingData?: any) => {
+    try {
+      const response = await fetch('/api/automation/trigger', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workflowId, data: meetingData || {} })
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Automation Triggered",
+          description: "Workflow started successfully",
+        });
+      } else {
+        throw new Error('Failed to trigger automation');
+      }
+    } catch (error) {
+      toast({
+        title: "Automation Failed", 
+        description: "Could not start workflow",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const automationWorkflows = [
+    {
+      id: "meeting-followup",
+      name: "Meeting Follow-up",
+      description: "Automatically send follow-up emails with meeting summary and action items",
+      icon: <Mail className="w-5 h-5 text-blue-500" />,
+      status: "active",
+      lastRun: "2 hours ago",
+      executions: 12
+    },
+    {
+      id: "calendar-sync", 
+      name: "Calendar Sync",
+      description: "Sync meetings to Google Calendar and send invites to participants",
+      icon: <Calendar className="w-5 h-5 text-green-500" />,
+      status: "active",
+      lastRun: "1 hour ago", 
+      executions: 8
+    },
+    {
+      id: "client-onboarding",
+      name: "Client Onboarding",
+      description: "Automate new client setup process with welcome emails and document sharing",
+      icon: <Users className="w-5 h-5 text-purple-500" />,
+      status: "paused",
+      lastRun: "Yesterday",
+      executions: 5
+    },
+    {
+      id: "ai-insights",
+      name: "AI Insights Generator", 
+      description: "Generate meeting insights and sentiment analysis automatically after each meeting",
+      icon: <Bot className="w-5 h-5 text-orange-500" />,
+      status: "active",
+      lastRun: "30 minutes ago",
+      executions: 15
+    }
+  ];
 
   return (
     <div className="min-h-screen">
@@ -329,6 +393,79 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
+            {/* n8n Automation Workflows */}
+            <Card>
+              <CardHeader className="border-b border-secondary-100">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center">
+                    <Zap className="w-5 h-5 mr-2 text-primary-500" />
+                    {t('automation.workflows')}
+                  </CardTitle>
+                  <Button variant="outline" size="sm" data-testid="button-manage-workflows">
+                    <Settings2 className="w-4 h-4 mr-1" />
+                    {t('automation.manage')}
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="p-6">
+                <div className="space-y-3">
+                  {automationWorkflows.map((workflow) => (
+                    <div key={workflow.id} className="flex items-center justify-between p-4 border border-secondary-100 rounded-lg hover:bg-secondary-50 transition-colors">
+                      <div className="flex items-center space-x-3">
+                        <div className="flex-shrink-0">
+                          {workflow.icon}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-sm font-medium text-secondary-700 truncate">
+                            {workflow.name}
+                          </h4>
+                          <p className="text-xs text-secondary-500 truncate">
+                            {workflow.description}
+                          </p>
+                          <div className="flex items-center space-x-2 mt-1">
+                            <Badge 
+                              variant={workflow.status === 'active' ? 'default' : 'secondary'}
+                              className="text-xs"
+                            >
+                              {workflow.status}
+                            </Badge>
+                            <span className="text-xs text-secondary-400">
+                              {workflow.executions} runs • Last: {workflow.lastRun}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => triggerAutomation(workflow.id)}
+                          disabled={workflow.status === 'paused'}
+                          data-testid={`button-trigger-${workflow.id}`}
+                        >
+                          <Play className="w-3 h-3 mr-1" />
+                          {t('automation.trigger')}
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+                  <div className="flex items-start space-x-3">
+                    <Bot className="w-5 h-5 text-blue-500 mt-0.5" />
+                    <div>
+                      <h4 className="text-sm font-medium text-blue-800 mb-1">
+                        {t('automation.aiPowered')}
+                      </h4>
+                      <p className="text-xs text-blue-600">
+                        {t('automation.aiDescription')}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* AI Recommendations */}
             <MeetingRecommendations />
           </div>
@@ -362,9 +499,9 @@ export default function Dashboard() {
                   <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.client')}</th>
                   <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.meetingType')}</th>
                   <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.dateTime')}</th>
-                  <th className="text-left p-4 text-sm font-medium text-secondary-500">Status</th>
-                  <th className="text-left p-4 text-sm font-medium text-secondary-500">Duration</th>
-                  <th className="text-left p-4 text-sm font-medium text-secondary-500">Actions</th>
+                  <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.status')}</th>
+                  <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.duration')}</th>
+                  <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-secondary-100">
