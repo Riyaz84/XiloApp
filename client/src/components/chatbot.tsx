@@ -101,12 +101,15 @@ export function ChatbotWidget() {
           </Button>
         </DialogTrigger>
         
-        <DialogContent className="sm:max-w-md h-[600px] flex flex-col bg-gray-900 border-gray-700">
+        <DialogContent className="sm:max-w-md h-[600px] flex flex-col bg-gray-900 border-gray-700" aria-describedby="chat-description">
           <DialogHeader>
             <DialogTitle className="text-white flex items-center gap-2">
               <Bot className="h-5 w-5 text-purple-400" />
               {t('chat.title')}
             </DialogTitle>
+            <div id="chat-description" className="sr-only">
+              AI-powered chatbot to help you with meeting scheduling and management tasks
+            </div>
           </DialogHeader>
           
           <Card className="flex-1 flex flex-col bg-gray-800 border-gray-700">
