@@ -36,6 +36,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [participants, setParticipants] = useState<Map<string, Participant>>(new Map());
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
   
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
@@ -511,6 +512,7 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
           <Button
             variant="secondary"
             size="lg"
+            onClick={() => setShowSettings(!showSettings)}
             className="rounded-full w-12 h-12"
             data-testid="button-call-settings"
           >
@@ -528,6 +530,59 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
           </Button>
         </div>
       </div>
+      
+      {/* Settings Panel */}
+      {showSettings && (
+        <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 bg-gray-800 rounded-lg p-4 shadow-lg border border-gray-600 z-20">
+          <div className="space-y-4 min-w-64">
+            <h3 className="text-white font-medium text-center mb-4">Call Settings</h3>
+            
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-white text-sm">Audio Quality</span>
+                <select className="bg-gray-700 text-white rounded px-2 py-1 text-sm" data-testid="select-audio-quality">
+                  <option value="auto">Auto</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              
+              {!audioOnly && (
+                <div className="flex items-center justify-between">
+                  <span className="text-white text-sm">Video Quality</span>
+                  <select className="bg-gray-700 text-white rounded px-2 py-1 text-sm" data-testid="select-video-quality">
+                    <option value="auto">Auto</option>
+                    <option value="720p">720p</option>
+                    <option value="480p">480p</option>
+                    <option value="360p">360p</option>
+                  </select>
+                </div>
+              )}
+              
+              <div className="flex items-center justify-between">
+                <span className="text-white text-sm">Noise Suppression</span>
+                <button 
+                  className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700"
+                  data-testid="button-noise-suppression"
+                >
+                  Enabled
+                </button>
+              </div>
+              
+              <div className="pt-2 border-t border-gray-600">
+                <button 
+                  onClick={() => setShowSettings(false)}
+                  className="w-full bg-gray-600 text-white py-2 rounded hover:bg-gray-500 text-sm"
+                  data-testid="button-close-settings"
+                >
+                  Close Settings
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
