@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, Calendar, Eye, EyeOff } from "lucide-react";
+import ReCAPTCHA from "react-google-recaptcha";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -25,6 +26,7 @@ const signUpSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   confirmPassword: z.string().min(6, "Password must be at least 6 characters"),
+  recaptcha: z.string().min(1, "Please complete the CAPTCHA verification"),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"],
@@ -43,6 +45,7 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [currentTab, setCurrentTab] = useState("login");
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
   const { toast } = useToast();
   const { t } = useLanguage();
 
@@ -60,6 +63,7 @@ export default function LoginPage() {
       email: "",
       password: "",
       confirmPassword: "",
+      recaptcha: "",
     },
   });
 
@@ -113,6 +117,15 @@ export default function LoginPage() {
   };
 
   const handleEmailSignUp = async (data: SignUpForm) => {
+    if (!recaptchaToken) {
+      toast({
+        title: t('login.captchaRequired'),
+        description: t('login.captchaMessage'),
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsLoading(true);
     try {
       await signUpWithEmail(data.email, data.password);
@@ -295,14 +308,34 @@ export default function LoginPage() {
                     )}
                   </div>
                   
+                  {/* reCAPTCHA */}
+                  <div className="flex justify-center">
+                    <ReCAPTCHA
+                      sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY || ""}
+                      theme="dark"
+                      onChange={(token) => {
+                        setRecaptchaToken(token);
+                        signUpForm.setValue("recaptcha", token || "");
+                      }}
+                      onExpired={() => {
+                        setRecaptchaToken(null);
+                        signUpForm.setValue("recaptcha", "");
+                      }}
+                      data-testid="recaptcha-signup"
+                    />
+                  </div>
+                  {signUpForm.formState.errors.recaptcha && (
+                    <p className="text-red-400 text-sm text-center">{signUpForm.formState.errors.recaptcha.message}</p>
+                  )}
+                  
                   <Button
                     type="submit"
-                    disabled={isLoading}
-                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
+                    disabled={isLoading || !recaptchaToken}
+                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white disabled:opacity-50"
                     data-testid="button-email-signup"
                   >
                     {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                    Create Account
+                    {t('login.createAccount')}
                   </Button>
                 </form>
               </TabsContent>
