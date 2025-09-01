@@ -64,6 +64,10 @@ export interface IStorage {
   createDocument(document: InsertDocument): Promise<Document>;
   updateDocument(id: string, updates: Partial<InsertDocument>): Promise<Document | undefined>;
   deleteDocument(id: string): Promise<boolean>;
+  
+  // Notification operations
+  getMeetingsNeedingReminders(reminderTime: Date): Promise<MeetingWithClient[]>;
+  markReminderSent(meetingId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -432,6 +436,68 @@ export class DatabaseStorage implements IStorage {
     return result.rowCount !== null && result.rowCount > 0;
   }
 
+
+  // Notification operations
+  async getMeetingsNeedingReminders(reminderTime: Date): Promise<MeetingWithClient[]> {
+    // Get meetings that are scheduled within the reminder window
+    // and haven't had reminders sent yet (this is a simplified implementation)
+    const targetDate = reminderTime.toISOString().split('T')[0];
+    const targetTime = reminderTime.toTimeString().split(' ')[0].slice(0, 5);
+    
+    return await db
+      .select({
+        id: meetings.id,
+        title: meetings.title,
+        description: meetings.description,
+        type: meetings.type,
+        status: meetings.status,
+        date: meetings.date,
+        time: meetings.time,
+        duration: meetings.duration,
+        location: meetings.location,
+        notes: meetings.notes,
+        followUpNotes: meetings.followUpNotes,
+        isVideoCall: meetings.isVideoCall,
+        videoCallRoomId: meetings.videoCallRoomId,
+        transcript: meetings.transcript,
+        aiSummary: meetings.aiSummary,
+        keyPoints: meetings.keyPoints,
+        actionItems: meetings.actionItems,
+        speakingTime: meetings.speakingTime,
+        engagementScore: meetings.engagementScore,
+        sentiment: meetings.sentiment,
+        recordingUrl: meetings.recordingUrl,
+        userId: meetings.userId,
+        clientId: meetings.clientId,
+        createdAt: meetings.createdAt,
+        updatedAt: meetings.updatedAt,
+        client: clients,
+      })
+      .from(meetings)
+      .innerJoin(clients, eq(meetings.clientId, clients.id))
+      .where(
+        and(
+          eq(meetings.date, targetDate),
+          gte(meetings.time, targetTime),
+          eq(meetings.status, 'scheduled')
+        )
+      );
+  }
+
+  async markReminderSent(meetingId: string): Promise<void> {
+    // For now, we'll just update the meeting notes to indicate reminder was sent
+    // In a more complete implementation, you'd want a separate reminders table
+    const meeting = await this.getMeeting(meetingId);
+    if (meeting) {
+      const currentNotes = meeting.notes || '';
+      const reminderNote = `\n[Reminder sent at ${new Date().toISOString()}]`;
+      
+      await db
+        .update(meetings)
+        .set({ notes: currentNotes + reminderNote, updatedAt: new Date() })
+        .where(eq(meetings.id, meetingId));
+    }
+  }
 
   private generateChecklistItems(meetingType: string, context: any) {
     const baseItems = [
