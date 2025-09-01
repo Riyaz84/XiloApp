@@ -9,7 +9,7 @@ const router = Router();
 // Get all email threads for user
 router.get("/", async (req: any, res) => {
   try {
-    const userId = req.session?.userId || 'demo-user';
+    const userId = req.session.userId;
 
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
@@ -33,7 +33,7 @@ router.get("/", async (req: any, res) => {
 router.get("/smart-reply/:threadId", async (req: any, res) => {
   try {
     const { threadId } = req.params;
-    const userId = req.session?.userId || 'demo-user';
+    const userId = req.session.userId;
 
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
@@ -69,7 +69,7 @@ router.get("/smart-reply/:threadId", async (req: any, res) => {
 // Create new email thread
 router.post("/", async (req: any, res) => {
   try {
-    const userId = req.session?.userId || 'demo-user';
+    const userId = req.session.userId;
 
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });

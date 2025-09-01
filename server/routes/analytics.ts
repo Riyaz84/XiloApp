@@ -8,7 +8,7 @@ const router = Router();
 // Get dashboard analytics
 router.get("/dashboard", async (req: any, res) => {
   try {
-    const userId = req.session?.userId || 'demo-user';
+    const userId = req.session.userId;
 
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
@@ -132,7 +132,7 @@ router.get("/dashboard", async (req: any, res) => {
 router.get("/meeting/:meetingId", async (req: any, res) => {
   try {
     const { meetingId } = req.params;
-    const userId = req.session?.userId || 'demo-user';
+    const userId = req.session.userId;
 
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
