@@ -16,6 +16,7 @@ import Meetings from "@/pages/meetings";
 import Calendar from "@/pages/calendar";
 import Pricing from "@/pages/pricing";
 import Product from "@/pages/product";
+import UseCases from "@/pages/use-cases";
 import ChatbotSetup from "@/pages/chatbot-setup";
 import AIInsights from "@/pages/ai-insights";
 import Automation from "@/pages/automation";
@@ -42,6 +43,7 @@ function AuthWrapper() {
     <Switch>
       <Route path="/" component={Landing} />
       <Route path="/product" component={Product} />
+      <Route path="/use-cases" component={UseCases} />
       <Route path="/login" component={Login} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/chatbot-setup" component={() => {

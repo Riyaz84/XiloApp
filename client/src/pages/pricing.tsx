@@ -154,6 +154,14 @@ export default function Pricing() {
               Product
             </Button>
             <Button 
+              onClick={() => window.location.href = '/use-cases'}
+              variant="ghost"
+              className="text-white hover:text-purple-200 transition-colors"
+              data-testid="nav-usecases"
+            >
+              Use Cases
+            </Button>
+            <Button 
               onClick={() => window.location.href = '/pricing'}
               variant="ghost"
               className="text-white hover:text-purple-200 transition-colors"
