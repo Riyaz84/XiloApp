@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
+import MeetingDetail from "@/components/meeting-detail";
 import type { MeetingWithClient } from "@shared/schema";
 
 export default function Calendar() {
@@ -15,6 +16,8 @@ export default function Calendar() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedMeeting, setSelectedMeeting] = useState<MeetingWithClient | null>(null);
+  const [isMeetingDetailOpen, setIsMeetingDetailOpen] = useState(false);
 
   // Get first and last day of current month
   const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
@@ -210,9 +213,15 @@ export default function Calendar() {
                           {dayMeetings.slice(0, 3).map((meeting) => (
                             <div
                               key={meeting.id}
-                              className="text-xs p-1 rounded bg-white shadow-sm border-l-2 truncate"
+                              className="text-xs p-1 rounded bg-white shadow-sm border-l-2 truncate cursor-pointer hover:bg-secondary-50 transition-colors"
                               style={{ borderLeftColor: getStatusColor(meeting.status).replace('bg-', '#') }}
                               title={`${meeting.time} - ${meeting.title} with ${meeting.client.name}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedMeeting(meeting);
+                                setIsMeetingDetailOpen(true);
+                              }}
+                              data-testid={`meeting-${meeting.id}`}
                             >
                               <div className="font-medium truncate">{meeting.time}</div>
                               <div className="truncate text-secondary-500">{meeting.title}</div>
@@ -248,7 +257,15 @@ export default function Calendar() {
                   <div className="space-y-3">
                     {(Array.isArray(meetings) ? meetings.filter((meeting) => meeting.date === today) : [])
                       .map((meeting) => (
-                      <div key={meeting.id} className="flex items-center space-x-3 p-2 rounded-lg hover:bg-secondary-50">
+                      <div 
+                        key={meeting.id} 
+                        className="flex items-center space-x-3 p-2 rounded-lg hover:bg-secondary-50 cursor-pointer transition-colors"
+                        onClick={() => {
+                          setSelectedMeeting(meeting);
+                          setIsMeetingDetailOpen(true);
+                        }}
+                        data-testid={`today-meeting-${meeting.id}`}
+                      >
                         <Avatar className="w-8 h-8">
                           <AvatarFallback className="text-xs">
                             {meeting.client.name.split(' ').map(n => n[0]).join('')}
@@ -302,6 +319,16 @@ export default function Calendar() {
             </Card>
           </div>
         </div>
+
+        {/* Meeting Detail Dialog */}
+        <MeetingDetail
+          meeting={selectedMeeting}
+          isOpen={isMeetingDetailOpen}
+          onClose={() => {
+            setIsMeetingDetailOpen(false);
+            setSelectedMeeting(null);
+          }}
+        />
       </div>
     </div>
   );
