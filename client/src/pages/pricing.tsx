@@ -1,18 +1,38 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { signOut } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Check, Star, Calendar, Users, Shield, Video, Zap, Crown } from "lucide-react";
+import { Check, Star, Calendar, Users, Shield, Video, Zap, Crown, LogOut } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/lib/i18n";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 export default function Pricing() {
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'stripe' | 'paypal'>('stripe');
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast({
+        title: t('auth.signedOut'),
+        description: t('auth.signedOutSuccess'),
+      });
+    } catch (error) {
+      toast({
+        title: t('common.error'),
+        description: t('auth.signOutError'),
+        variant: "destructive",
+      });
+    }
+  };
 
   const planFeatures = [
     {
@@ -115,114 +135,182 @@ export default function Pricing() {
   const currentPlan = user?.subscriptionStatus || 'free';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 py-12">
-      <div className="max-w-4xl mx-auto px-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white relative overflow-hidden">
+      {/* Background decorations */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(120,119,198,0.3),transparent_50%)]"></div>
+      <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-purple-500/20 rounded-full filter blur-3xl"></div>
+      <div className="absolute bottom-0 left-0 w-1/4 h-1/4 bg-blue-500/20 rounded-full filter blur-3xl"></div>
+      
+      <div className="relative z-10 max-w-7xl mx-auto px-6 py-12">
+        {/* Navigation */}
+        <nav className="flex justify-between items-center mb-16">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
+              <Calendar className="w-6 h-6 text-white" />
+            </div>
+            <span className="text-2xl font-bold">Zilo</span>
+          </div>
+          <div className="flex space-x-6 items-center">
+            <LanguageSwitcher />
+            <Button 
+              onClick={() => window.location.href = '/product'}
+              variant="ghost"
+              className="text-white hover:text-purple-200 transition-colors"
+              data-testid="nav-product"
+            >
+              Product
+            </Button>
+            <Button 
+              onClick={() => window.location.href = '/pricing'}
+              variant="ghost"
+              className="text-white hover:text-purple-200 transition-colors"
+              data-testid="nav-pricing"
+            >
+              {t('nav.pricing')}
+            </Button>
+            {isAuthenticated ? (
+              <>
+                <span className="text-white">
+                  {t('nav.welcome')}, {user?.firstName || user?.email}!
+                </span>
+                <Button 
+                  onClick={() => window.location.href = '/dashboard'}
+                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
+                  data-testid="nav-dashboard"
+                >
+                  {t('nav.dashboard')}
+                </Button>
+                <Button 
+                  onClick={handleSignOut}
+                  variant="ghost"
+                  className="text-white hover:text-red-200 transition-colors"
+                  data-testid="button-signout"
+                >
+                  <LogOut className="w-4 h-4" />
+                </Button>
+              </>
+            ) : (
+              <Button 
+                onClick={() => window.location.href = '/login'}
+                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
+                data-testid="nav-login"
+              >
+                {t('nav.signin')}
+              </Button>
+            )}
+          </div>
+        </nav>
+
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="flex items-center justify-center mb-4">
-            <Crown className="w-8 h-8 text-yellow-500 mr-2" />
-            <h1 className="text-4xl font-bold text-gray-900">Zilo</h1>
+          <div className="inline-flex items-center space-x-2 bg-purple-500/20 backdrop-blur-sm border border-purple-500/30 rounded-full px-6 py-3 mb-8">
+            <Crown className="w-5 h-5 text-yellow-400" />
+            <span className="text-sm font-medium">Premium Plans</span>
           </div>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <h1 className="text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-blue-200 bg-clip-text text-transparent">
+            Choose Your Plan
+          </h1>
+          <p className="text-xl lg:text-2xl text-slate-300 mb-4 max-w-3xl mx-auto leading-relaxed">
             Unlock the full potential of your client meetings with our premium features
           </p>
         </div>
 
+
         {/* Plan Comparison */}
         <div className="grid md:grid-cols-2 gap-8 mb-12">
           {/* Free Plan */}
-          <Card className="relative border-gray-200">
+          <Card className="relative bg-slate-800/50 backdrop-blur-sm border-slate-700/50 hover:bg-slate-800/70 transition-all duration-300">
             <CardHeader className="text-center pb-8">
-              <CardTitle className="text-2xl font-bold text-gray-900">Free Plan</CardTitle>
+              <CardTitle className="text-2xl font-bold text-white">Free Plan</CardTitle>
               <div className="mt-6 mb-4">
                 <div className="flex items-baseline justify-center">
-                  <span className="text-5xl font-extrabold text-gray-900">$0</span>
-                  <span className="text-xl font-medium text-gray-500 ml-2">/month</span>
+                  <span className="text-5xl font-extrabold text-white">$0</span>
+                  <span className="text-xl font-medium text-slate-300 ml-2">/month</span>
                 </div>
               </div>
-              <p className="text-gray-600 mt-2">Perfect for getting started</p>
+              <p className="text-slate-300 mt-2">Perfect for getting started</p>
             </CardHeader>
             <CardContent>
               <ul className="space-y-4">
                 <li className="flex items-center">
-                  <Check className="w-5 h-5 text-green-500 mr-3" />
-                  <span className="text-gray-600">Basic meeting scheduling</span>
+                  <Check className="w-5 h-5 text-green-400 mr-3" />
+                  <span className="text-slate-300">Basic meeting scheduling</span>
                 </li>
                 <li className="flex items-center">
-                  <Check className="w-5 h-5 text-green-500 mr-3" />
-                  <span className="text-gray-600">Up to 50 clients</span>
+                  <Check className="w-5 h-5 text-green-400 mr-3" />
+                  <span className="text-slate-300">Up to 50 clients</span>
                 </li>
                 <li className="flex items-center">
-                  <Check className="w-5 h-5 text-green-500 mr-3" />
-                  <span className="text-gray-600">Basic calendar integration</span>
+                  <Check className="w-5 h-5 text-green-400 mr-3" />
+                  <span className="text-slate-300">Basic calendar integration</span>
                 </li>
                 <li className="flex items-center">
-                  <Check className="w-5 h-5 text-green-500 mr-3" />
-                  <span className="text-gray-600">Email notifications</span>
+                  <Check className="w-5 h-5 text-green-400 mr-3" />
+                  <span className="text-slate-300">Email notifications</span>
                 </li>
               </ul>
               {currentPlan === 'free' && (
-                <Badge className="mt-4 bg-gray-100 text-gray-600">Current Plan</Badge>
+                <Badge className="mt-4 bg-slate-700 text-slate-200">Current Plan</Badge>
               )}
             </CardContent>
           </Card>
 
           {/* Pro Plan */}
-          <Card className="relative border-2 border-gradient-to-r from-blue-500 to-purple-600 shadow-xl">
+          <Card className="relative bg-slate-800/70 backdrop-blur-sm border-2 border-purple-500/50 shadow-2xl hover:shadow-purple-500/25 transition-all duration-300">
             <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-              <Badge className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-1">
+              <Badge className="bg-gradient-to-r from-purple-500 to-blue-500 text-white px-4 py-1">
                 <Star className="w-4 h-4 mr-1" />
                 Most Popular
               </Badge>
             </div>
             <CardHeader className="text-center pb-8">
-              <CardTitle className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              <CardTitle className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
                 Pro Plan
               </CardTitle>
               <div className="mt-6 mb-4">
                 <div className="flex items-baseline justify-center">
-                  <span className="text-5xl font-extrabold text-gray-900">$29</span>
-                  <span className="text-xl font-medium text-gray-500 ml-2">/month</span>
+                  <span className="text-5xl font-extrabold text-white">$29</span>
+                  <span className="text-xl font-medium text-slate-300 ml-2">/month</span>
                 </div>
                 <div className="mt-2">
-                  <span className="inline-block bg-green-100 text-green-800 text-sm font-medium px-3 py-1 rounded-full">
+                  <span className="inline-block bg-green-500/20 text-green-400 text-sm font-medium px-3 py-1 rounded-full border border-green-500/30">
                     Save $120/year vs competitors
                   </span>
                 </div>
               </div>
-              <p className="text-gray-600 mt-2">Everything you need to scale</p>
+              <p className="text-slate-300 mt-2">Everything you need to scale</p>
             </CardHeader>
             <CardContent>
               <ul className="space-y-4 mb-8">
                 <li className="flex items-center">
-                  <Check className="w-5 h-5 text-green-500 mr-3" />
-                  <span className="text-gray-600">Everything in Free</span>
+                  <Check className="w-5 h-5 text-green-400 mr-3" />
+                  <span className="text-slate-300">Everything in Free</span>
                 </li>
                 {planFeatures.map((feature, index) => (
                   <li key={index} className="flex items-start">
                     <div className="mr-3 mt-0.5">{feature.icon}</div>
                     <div>
-                      <span className="font-semibold text-gray-900">{feature.title}</span>
-                      <p className="text-sm text-gray-600 mt-1">{feature.description}</p>
+                      <span className="font-semibold text-white">{feature.title}</span>
+                      <p className="text-sm text-slate-300 mt-1">{feature.description}</p>
                     </div>
                   </li>
                 ))}
                 <li className="flex items-center">
-                  <Check className="w-5 h-5 text-green-500 mr-3" />
-                  <span className="text-gray-600">Unlimited clients</span>
+                  <Check className="w-5 h-5 text-green-400 mr-3" />
+                  <span className="text-slate-300">Unlimited clients</span>
                 </li>
                 <li className="flex items-center">
-                  <Check className="w-5 h-5 text-green-500 mr-3" />
-                  <span className="text-gray-600">Priority support</span>
+                  <Check className="w-5 h-5 text-green-400 mr-3" />
+                  <span className="text-slate-300">Priority support</span>
                 </li>
               </ul>
               
               {currentPlan === 'active' ? (
-                <Badge className="bg-green-100 text-green-600">Current Plan</Badge>
+                <Badge className="bg-green-500/20 text-green-400 border border-green-500/30">Current Plan</Badge>
               ) : (
                 <Button 
                   onClick={handleUpgrade}
-                  className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-3"
+                  className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold py-3 shadow-lg hover:shadow-purple-500/25 transition-all duration-200"
                   size="lg"
                   data-testid="button-upgrade-pro"
                 >
@@ -234,42 +322,42 @@ export default function Pricing() {
         </div>
 
         {/* Feature Details */}
-        <div className="bg-white rounded-xl shadow-lg p-8 mb-12">
-          <h3 className="text-2xl font-bold text-center mb-8 text-gray-900">
+        <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-3xl p-12 mb-20">
+          <h2 className="text-4xl font-bold text-center mb-12 bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
             What Makes Zilo Special?
-          </h3>
+          </h2>
           <div className="grid md:grid-cols-3 gap-8">
             {planFeatures.slice(0, 3).map((feature, index) => (
-              <div key={index} className="text-center">
-                <div className="flex justify-center mb-4">
-                  <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center">
+              <div key={index} className="text-center group">
+                <div className="flex justify-center mb-6">
+                  <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                     {feature.icon}
                   </div>
                 </div>
-                <h4 className="font-semibold text-gray-900 mb-2">{feature.title}</h4>
-                <p className="text-gray-600 text-sm">{feature.description}</p>
+                <h4 className="font-semibold text-white mb-4">{feature.title}</h4>
+                <p className="text-slate-300 text-center leading-relaxed">{feature.description}</p>
               </div>
             ))}
           </div>
         </div>
 
         {/* FAQ Section */}
-        <div className="bg-gray-50 rounded-xl p-8">
-          <h3 className="text-2xl font-bold text-center mb-8 text-gray-900">
+        <div className="bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-3xl p-12">
+          <h2 className="text-4xl font-bold text-center mb-12 bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
             Frequently Asked Questions
-          </h3>
-          <div className="space-y-6 max-w-2xl mx-auto">
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-2">Can I cancel anytime?</h4>
-              <p className="text-gray-600">Yes, you can cancel your subscription at any time. Your access will continue until the end of your billing period.</p>
+          </h2>
+          <div className="space-y-8 max-w-2xl mx-auto">
+            <div className="group">
+              <h4 className="font-semibold text-white mb-4 text-lg">Can I cancel anytime?</h4>
+              <p className="text-slate-300 leading-relaxed">Yes, you can cancel your subscription at any time. Your access will continue until the end of your billing period.</p>
             </div>
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-2">What payment methods do you accept?</h4>
-              <p className="text-gray-600">We accept all major credit cards through Stripe and PayPal payments for your convenience.</p>
+            <div className="group">
+              <h4 className="font-semibold text-white mb-4 text-lg">What payment methods do you accept?</h4>
+              <p className="text-slate-300 leading-relaxed">We accept all major credit cards through Stripe and PayPal payments for your convenience.</p>
             </div>
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-2">Is my data secure?</h4>
-              <p className="text-gray-600">Absolutely. We use enterprise-grade encryption and security measures to protect your data and client information.</p>
+            <div className="group">
+              <h4 className="font-semibold text-white mb-4 text-lg">Is my data secure?</h4>
+              <p className="text-slate-300 leading-relaxed">Absolutely. We use enterprise-grade encryption and security measures to protect your data and client information.</p>
             </div>
           </div>
         </div>
@@ -277,12 +365,12 @@ export default function Pricing() {
 
       {/* Payment Method Selection Dialog */}
       <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md bg-slate-800 border-slate-700">
           <DialogHeader>
-            <DialogTitle>Choose Payment Method</DialogTitle>
+            <DialogTitle className="text-white">Choose Payment Method</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <p className="text-gray-600">Select your preferred payment method for Zilo:</p>
+            <p className="text-slate-300">Select your preferred payment method for Zilo:</p>
             
             <Tabs value={selectedPaymentMethod} onValueChange={(value) => setSelectedPaymentMethod(value as 'stripe' | 'paypal')}>
               <TabsList className="grid w-full grid-cols-2">
@@ -334,12 +422,13 @@ export default function Pricing() {
               </TabsContent>
             </Tabs>
             
-            <div className="text-xs text-gray-500 text-center">
+            <div className="text-xs text-slate-400 text-center">
               Secure payment processing. Cancel anytime.
             </div>
           </div>
         </DialogContent>
       </Dialog>
+
     </div>
   );
 }
