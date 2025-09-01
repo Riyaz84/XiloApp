@@ -36,12 +36,31 @@ export default function Dashboard() {
   const today = new Date().toISOString().split('T')[0];
   const { data: todayMeetings = [], isLoading: meetingsLoading } = useQuery<MeetingWithClient[]>({
     queryKey: ["/api/meetings", "today", today],
-    queryFn: () => fetch(`/api/meetings?startDate=${today}&endDate=${today}`).then(res => res.json()),
+    queryFn: async () => {
+      try {
+        const res = await fetch(`/api/meetings?startDate=${today}&endDate=${today}`);
+        const data = await res.json();
+        return Array.isArray(data) ? data : [];
+      } catch (error) {
+        console.error('Failed to fetch today meetings:', error);
+        return [];
+      }
+    },
     retry: false,
   });
 
   const { data: recentMeetings = [], isLoading: recentLoading } = useQuery<MeetingWithClient[]>({
     queryKey: ["/api/meetings", "recent"],
+    queryFn: async () => {
+      try {
+        const res = await fetch('/api/meetings/recent');
+        const data = await res.json();
+        return Array.isArray(data) ? data : [];
+      } catch (error) {
+        console.error('Failed to fetch recent meetings:', error);
+        return [];
+      }
+    },
     retry: false,
   });
 
