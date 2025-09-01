@@ -4,38 +4,13 @@ import { auth } from "@/lib/firebase";
 import { User } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
-// Demo user for testing without Firebase
-const DEMO_USER: User = {
-  id: "demo-999",
-  firebaseUid: "demo-user-uid",
-  email: "demo@meetsync.com",
-  firstName: "Demo",
-  lastName: "User",
-  profileImageUrl: null,
-  provider: "demo",
-  subscriptionStatus: "free",
-  subscriptionId: null,
-  customerId: null,
-  subscriptionEndDate: null,
-  createdAt: new Date(),
-  updatedAt: new Date()
-};
 
 export function useAuth() {
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isDemoMode, setIsDemoMode] = useState(false);
 
   useEffect(() => {
-    // Check for demo mode in localStorage
-    const demoMode = localStorage.getItem('demo-auth') === 'true';
-    if (demoMode) {
-      setIsDemoMode(true);
-      setUser(DEMO_USER);
-      setIsLoading(false);
-      return;
-    }
 
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setFirebaseUser(firebaseUser);
@@ -68,25 +43,11 @@ export function useAuth() {
     return () => unsubscribe();
   }, []);
 
-  const signInDemo = () => {
-    localStorage.setItem('demo-auth', 'true');
-    setIsDemoMode(true);
-    setUser(DEMO_USER);
-  };
-
-  const signOutDemo = () => {
-    localStorage.removeItem('demo-auth');
-    setIsDemoMode(false);
-    setUser(null);
-  };
 
   return {
     user,
     firebaseUser,
     isLoading,
     isAuthenticated: !!user,
-    isDemoMode,
-    signInDemo,
-    signOutDemo,
   };
 }

@@ -61,7 +61,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/clients", async (req: any, res) => {
     try {
       const clientData = insertClientSchema.parse(req.body);
-      const client = await storage.createClient(clientData);
+      // TODO: Get actual userId from authenticated user context
+      const userId = 'temp-user-id'; // This should be replaced with actual auth middleware
+      const client = await storage.createClient(clientData, userId);
       res.status(201).json(client);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -140,7 +142,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/meetings", async (req: any, res) => {
     try {
       const meetingData = insertMeetingSchema.parse(req.body);
-      const meeting = await storage.createMeeting(meetingData);
+      // TODO: Get actual userId from authenticated user context
+      const userId = 'temp-user-id'; // This should be replaced with actual auth middleware
+      const meeting = await storage.createMeeting(meetingData, userId);
       
       // Get full meeting with client info for email notification
       const meetingWithClient = await storage.getMeeting(meeting.id);

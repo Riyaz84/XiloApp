@@ -4,7 +4,7 @@ import { signInWithGoogle, signInWithApple } from "@/lib/auth";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, TestTube } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -58,14 +58,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleDemoSignIn = () => {
-    signInDemo();
-    toast({
-      title: "Demo Mode",
-      description: "Signed in as demo user for testing",
-    });
-    setLocation("/dashboard");
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-purple-900 flex items-center justify-center p-4">
@@ -115,23 +107,6 @@ export default function LoginPage() {
             {t('login.continueWithApple')}
           </Button>
           
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-gray-600" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-black/40 px-2 text-gray-400">or</span>
-            </div>
-          </div>
-          
-          <Button
-            onClick={handleDemoSignIn}
-            className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
-            data-testid="button-demo-signin"
-          >
-            <TestTube className="w-4 h-4 mr-2" />
-            Demo Login (No Setup Required)
-          </Button>
           
           <div className="text-center text-sm text-gray-400 mt-6">
             {t('login.termsAgreement')}

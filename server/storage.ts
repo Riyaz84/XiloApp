@@ -31,7 +31,7 @@ export interface IStorage {
   // Client operations
   getClients(): Promise<Client[]>;
   getClient(id: string): Promise<Client | undefined>;
-  createClient(client: InsertClient): Promise<Client>;
+  createClient(client: InsertClient, userId: string): Promise<Client>;
   updateClient(id: string, client: Partial<InsertClient>): Promise<Client | undefined>;
   deleteClient(id: string): Promise<boolean>;
   
@@ -39,7 +39,7 @@ export interface IStorage {
   getMeetings(): Promise<MeetingWithClient[]>;
   getMeetingsByDateRange(startDate: string, endDate: string): Promise<MeetingWithClient[]>;
   getMeeting(id: string): Promise<MeetingWithClient | undefined>;
-  createMeeting(meeting: InsertMeeting): Promise<Meeting>;
+  createMeeting(meeting: InsertMeeting, userId: string): Promise<Meeting>;
   updateMeeting(id: string, meeting: Partial<InsertMeeting>): Promise<Meeting | undefined>;
   deleteMeeting(id: string): Promise<boolean>;
   
@@ -126,10 +126,10 @@ export class DatabaseStorage implements IStorage {
     return client;
   }
 
-  async createClient(client: InsertClient): Promise<Client> {
+  async createClient(client: InsertClient, userId: string): Promise<Client> {
     const [newClient] = await db
       .insert(clients)
-      .values({ ...client, userId: 'demo-user' })
+      .values({ ...client, userId })
       .returning();
     return newClient;
   }
@@ -266,10 +266,10 @@ export class DatabaseStorage implements IStorage {
     return meeting;
   }
 
-  async createMeeting(meeting: InsertMeeting): Promise<Meeting> {
+  async createMeeting(meeting: InsertMeeting, userId: string): Promise<Meeting> {
     const [newMeeting] = await db
       .insert(meetings)
-      .values({ ...meeting, userId: 'demo-user' })
+      .values({ ...meeting, userId })
       .returning();
     return newMeeting;
   }
