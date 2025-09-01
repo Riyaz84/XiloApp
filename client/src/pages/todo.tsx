@@ -218,10 +218,10 @@ export default function TodoPage() {
             <div>
               <h2 className="text-2xl font-bold text-secondary-600 flex items-center">
                 <List className="w-8 h-8 mr-3 text-primary-500" />
-                TODO LIST
+                Personal Tasks
               </h2>
               <p className="text-secondary-400 text-sm">
-                Simple personal todo list for daily tasks and reminders
+                Organize your daily tasks and personal reminders efficiently
               </p>
             </div>
             

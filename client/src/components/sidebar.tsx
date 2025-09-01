@@ -16,7 +16,7 @@ export default function Sidebar() {
     { name: t('clients.title'), href: "/clients", icon: Users },
     { name: t('meetings.title'), href: "/meetings", icon: Clock },
     { name: "Tasks", href: "/tasks", icon: CheckSquare },
-    { name: "TODO LIST", href: "/todo", icon: List },
+    { name: "Personal Tasks", href: "/todo", icon: List },
     { name: "AI Insights", href: "/ai-insights", icon: Brain },
     { name: t('automation.workflows'), href: "/automation", icon: Zap },
     { name: "Plugin Download", href: "/plugin-download", icon: Download },
