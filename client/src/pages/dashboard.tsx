@@ -13,6 +13,7 @@ import MeetingForm from "@/components/meeting-form";
 import { SearchCopilot } from "@/components/search-copilot";
 import { MeetingAnalytics } from "@/components/meeting-analytics";
 import { MeetingRecommendations } from "@/components/meeting-recommendations";
+import { Timer } from "@/components/timer";
 import type { MeetingWithClient, User, Document } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -414,6 +415,11 @@ export default function Dashboard() {
         {/* Search Copilot */}
         <div className="mb-8">
           <SearchCopilot />
+        </div>
+
+        {/* Timer Section */}
+        <div className="mb-8">
+          <Timer />
         </div>
 
         {/* Document Management Section */}
