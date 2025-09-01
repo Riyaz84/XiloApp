@@ -21,22 +21,22 @@ export interface IStorage {
   updateUser(id: string, updates: Partial<UpsertUser>): Promise<User | undefined>;
   
   // Client operations
-  getClients(userId: string): Promise<Client[]>;
-  getClient(id: string, userId: string): Promise<Client | undefined>;
-  createClient(client: InsertClient, userId: string): Promise<Client>;
-  updateClient(id: string, client: Partial<InsertClient>, userId: string): Promise<Client | undefined>;
-  deleteClient(id: string, userId: string): Promise<boolean>;
+  getClients(): Promise<Client[]>;
+  getClient(id: string): Promise<Client | undefined>;
+  createClient(client: InsertClient): Promise<Client>;
+  updateClient(id: string, client: Partial<InsertClient>): Promise<Client | undefined>;
+  deleteClient(id: string): Promise<boolean>;
   
   // Meeting operations
-  getMeetings(userId: string): Promise<MeetingWithClient[]>;
-  getMeetingsByDateRange(userId: string, startDate: string, endDate: string): Promise<MeetingWithClient[]>;
-  getMeeting(id: string, userId: string): Promise<MeetingWithClient | undefined>;
-  createMeeting(meeting: InsertMeeting, userId: string): Promise<Meeting>;
-  updateMeeting(id: string, meeting: Partial<InsertMeeting>, userId: string): Promise<Meeting | undefined>;
-  deleteMeeting(id: string, userId: string): Promise<boolean>;
+  getMeetings(): Promise<MeetingWithClient[]>;
+  getMeetingsByDateRange(startDate: string, endDate: string): Promise<MeetingWithClient[]>;
+  getMeeting(id: string): Promise<MeetingWithClient | undefined>;
+  createMeeting(meeting: InsertMeeting): Promise<Meeting>;
+  updateMeeting(id: string, meeting: Partial<InsertMeeting>): Promise<Meeting | undefined>;
+  deleteMeeting(id: string): Promise<boolean>;
   
   // Analytics
-  getMeetingStats(userId: string): Promise<{
+  getMeetingStats(): Promise<{
     todayCount: number;
     weekCount: number;
     totalClients: number;
@@ -76,48 +76,47 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Client operations
-  async getClients(userId: string): Promise<Client[]> {
+  async getClients(): Promise<Client[]> {
     return await db
       .select()
       .from(clients)
-      .where(eq(clients.userId, userId))
       .orderBy(desc(clients.createdAt));
   }
 
-  async getClient(id: string, userId: string): Promise<Client | undefined> {
+  async getClient(id: string): Promise<Client | undefined> {
     const [client] = await db
       .select()
       .from(clients)
-      .where(and(eq(clients.id, id), eq(clients.userId, userId)));
+      .where(eq(clients.id, id));
     return client;
   }
 
-  async createClient(client: InsertClient, userId: string): Promise<Client> {
+  async createClient(client: InsertClient): Promise<Client> {
     const [newClient] = await db
       .insert(clients)
-      .values({ ...client, userId })
+      .values({ ...client, userId: 'demo-user' })
       .returning();
     return newClient;
   }
 
-  async updateClient(id: string, client: Partial<InsertClient>, userId: string): Promise<Client | undefined> {
+  async updateClient(id: string, client: Partial<InsertClient>): Promise<Client | undefined> {
     const [updatedClient] = await db
       .update(clients)
       .set({ ...client, updatedAt: new Date() })
-      .where(and(eq(clients.id, id), eq(clients.userId, userId)))
+      .where(eq(clients.id, id))
       .returning();
     return updatedClient;
   }
 
-  async deleteClient(id: string, userId: string): Promise<boolean> {
+  async deleteClient(id: string): Promise<boolean> {
     const result = await db
       .delete(clients)
-      .where(and(eq(clients.id, id), eq(clients.userId, userId)));
+      .where(eq(clients.id, id));
     return result.rowCount ? result.rowCount > 0 : false;
   }
 
   // Meeting operations
-  async getMeetings(userId: string): Promise<MeetingWithClient[]> {
+  async getMeetings(): Promise<MeetingWithClient[]> {
     return await db
       .select({
         id: meetings.id,
@@ -141,11 +140,10 @@ export class DatabaseStorage implements IStorage {
       })
       .from(meetings)
       .innerJoin(clients, eq(meetings.clientId, clients.id))
-      .where(eq(meetings.userId, userId))
       .orderBy(desc(meetings.date), desc(meetings.time));
   }
 
-  async getMeetingsByDateRange(userId: string, startDate: string, endDate: string): Promise<MeetingWithClient[]> {
+  async getMeetingsByDateRange(startDate: string, endDate: string): Promise<MeetingWithClient[]> {
     return await db
       .select({
         id: meetings.id,
@@ -171,7 +169,6 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(clients, eq(meetings.clientId, clients.id))
       .where(
         and(
-          eq(meetings.userId, userId),
           gte(meetings.date, startDate),
           lte(meetings.date, endDate)
         )
@@ -179,7 +176,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(meetings.date, meetings.time);
   }
 
-  async getMeeting(id: string, userId: string): Promise<MeetingWithClient | undefined> {
+  async getMeeting(id: string): Promise<MeetingWithClient | undefined> {
     const [meeting] = await db
       .select({
         id: meetings.id,
@@ -203,36 +200,36 @@ export class DatabaseStorage implements IStorage {
       })
       .from(meetings)
       .innerJoin(clients, eq(meetings.clientId, clients.id))
-      .where(and(eq(meetings.id, id), eq(meetings.userId, userId)));
+      .where(eq(meetings.id, id));
     return meeting;
   }
 
-  async createMeeting(meeting: InsertMeeting, userId: string): Promise<Meeting> {
+  async createMeeting(meeting: InsertMeeting): Promise<Meeting> {
     const [newMeeting] = await db
       .insert(meetings)
-      .values({ ...meeting, userId })
+      .values({ ...meeting, userId: 'demo-user' })
       .returning();
     return newMeeting;
   }
 
-  async updateMeeting(id: string, meeting: Partial<InsertMeeting>, userId: string): Promise<Meeting | undefined> {
+  async updateMeeting(id: string, meeting: Partial<InsertMeeting>): Promise<Meeting | undefined> {
     const [updatedMeeting] = await db
       .update(meetings)
       .set({ ...meeting, updatedAt: new Date() })
-      .where(and(eq(meetings.id, id), eq(meetings.userId, userId)))
+      .where(eq(meetings.id, id))
       .returning();
     return updatedMeeting;
   }
 
-  async deleteMeeting(id: string, userId: string): Promise<boolean> {
+  async deleteMeeting(id: string): Promise<boolean> {
     const result = await db
       .delete(meetings)
-      .where(and(eq(meetings.id, id), eq(meetings.userId, userId)));
+      .where(eq(meetings.id, id));
     return result.rowCount ? result.rowCount > 0 : false;
   }
 
   // Analytics
-  async getMeetingStats(userId: string): Promise<{
+  async getMeetingStats(): Promise<{
     todayCount: number;
     weekCount: number;
     totalClients: number;
@@ -244,22 +241,21 @@ export class DatabaseStorage implements IStorage {
     const [todayMeetings] = await db
       .select({ count: sql<number>`count(*)::int` })
       .from(meetings)
-      .where(and(eq(meetings.userId, userId), eq(meetings.date, today)));
+      .where(eq(meetings.date, today));
 
     const [weekMeetings] = await db
       .select({ count: sql<number>`count(*)::int` })
       .from(meetings)
-      .where(and(eq(meetings.userId, userId), gte(meetings.date, weekStart)));
+      .where(gte(meetings.date, weekStart));
 
     const [totalClientsResult] = await db
       .select({ count: sql<number>`count(*)::int` })
-      .from(clients)
-      .where(eq(clients.userId, userId));
+      .from(clients);
 
     const [completedMeetingsResult] = await db
       .select({ count: sql<number>`count(*)::int` })
       .from(meetings)
-      .where(and(eq(meetings.userId, userId), eq(meetings.status, 'completed')));
+      .where(eq(meetings.status, 'completed'));
 
     return {
       todayCount: todayMeetings?.count || 0,

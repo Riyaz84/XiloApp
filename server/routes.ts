@@ -2,32 +2,17 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertClientSchema, insertMeetingSchema } from "@shared/schema";
 import { hasActiveSubscription, PLANS } from "./subscription";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth middleware
-  await setupAuth(app);
 
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
 
   // Client routes
-  app.get("/api/clients", isAuthenticated, async (req: any, res) => {
+  app.get("/api/clients", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const clients = await storage.getClients(userId);
+      const clients = await storage.getClients();
       res.json(clients);
     } catch (error) {
       console.error("Error fetching clients:", error);
@@ -35,11 +20,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/clients", isAuthenticated, async (req: any, res) => {
+  app.post("/api/clients", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
       const clientData = insertClientSchema.parse(req.body);
-      const client = await storage.createClient(clientData, userId);
+      const client = await storage.createClient(clientData);
       res.status(201).json(client);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -50,12 +34,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/clients/:id", isAuthenticated, async (req: any, res) => {
+  app.put("/api/clients/:id", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
       const { id } = req.params;
       const clientData = insertClientSchema.partial().parse(req.body);
-      const client = await storage.updateClient(id, clientData, userId);
+      const client = await storage.updateClient(id, clientData);
       if (!client) {
         return res.status(404).json({ message: "Client not found" });
       }
@@ -69,11 +52,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/clients/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/clients/:id", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
       const { id } = req.params;
-      const deleted = await storage.deleteClient(id, userId);
+      const deleted = await storage.deleteClient(id);
       if (!deleted) {
         return res.status(404).json({ message: "Client not found" });
       }
@@ -85,16 +67,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Meeting routes
-  app.get("/api/meetings", isAuthenticated, async (req: any, res) => {
+  app.get("/api/meetings", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
       const { startDate, endDate } = req.query;
       
       let meetings;
       if (startDate && endDate) {
-        meetings = await storage.getMeetingsByDateRange(userId, startDate as string, endDate as string);
+        meetings = await storage.getMeetingsByDateRange(startDate as string, endDate as string);
       } else {
-        meetings = await storage.getMeetings(userId);
+        meetings = await storage.getMeetings();
       }
       
       res.json(meetings);
@@ -104,11 +85,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/meetings/:id", isAuthenticated, async (req: any, res) => {
+  app.get("/api/meetings/:id", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
       const { id } = req.params;
-      const meeting = await storage.getMeeting(id, userId);
+      const meeting = await storage.getMeeting(id);
       if (!meeting) {
         return res.status(404).json({ message: "Meeting not found" });
       }
@@ -119,11 +99,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/meetings", isAuthenticated, async (req: any, res) => {
+  app.post("/api/meetings", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
       const meetingData = insertMeetingSchema.parse(req.body);
-      const meeting = await storage.createMeeting(meetingData, userId);
+      const meeting = await storage.createMeeting(meetingData);
       res.status(201).json(meeting);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -134,12 +113,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/meetings/:id", isAuthenticated, async (req: any, res) => {
+  app.put("/api/meetings/:id", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
       const { id } = req.params;
       const meetingData = insertMeetingSchema.partial().parse(req.body);
-      const meeting = await storage.updateMeeting(id, meetingData, userId);
+      const meeting = await storage.updateMeeting(id, meetingData);
       if (!meeting) {
         return res.status(404).json({ message: "Meeting not found" });
       }
@@ -153,11 +131,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/meetings/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/meetings/:id", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
       const { id } = req.params;
-      const deleted = await storage.deleteMeeting(id, userId);
+      const deleted = await storage.deleteMeeting(id);
       if (!deleted) {
         return res.status(404).json({ message: "Meeting not found" });
       }
@@ -169,10 +146,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Analytics routes
-  app.get("/api/analytics/stats", isAuthenticated, async (req: any, res) => {
+  app.get("/api/analytics/stats", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const stats = await storage.getMeetingStats(userId);
+      const stats = await storage.getMeetingStats();
       res.json(stats);
     } catch (error) {
       console.error("Error fetching analytics:", error);
@@ -181,16 +157,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Subscription routes
-  app.get("/api/subscription/status", isAuthenticated, async (req: any, res) => {
+  app.get("/api/subscription/status", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      const hasActive = await hasActiveSubscription(userId);
-      
       res.json({
-        status: user?.subscriptionStatus || "free",
-        hasActive,
-        plan: PLANS[user?.subscriptionStatus || "free"]
+        status: "free",
+        hasActive: false,
+        plan: PLANS["free"]
       });
     } catch (error) {
       console.error("Error fetching subscription status:", error);
@@ -199,7 +171,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Stripe subscription route (placeholder)
-  app.post("/api/create-subscription", isAuthenticated, async (req: any, res) => {
+  app.post("/api/create-subscription", async (req: any, res) => {
     try {
       // This will be implemented once Stripe keys are provided
       res.status(501).json({ 
@@ -212,7 +184,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PayPal subscription route (placeholder)
-  app.post("/api/paypal/create-subscription", isAuthenticated, async (req: any, res) => {
+  app.post("/api/paypal/create-subscription", async (req: any, res) => {
     try {
       // This will be implemented once PayPal keys are provided
       res.status(501).json({ 
