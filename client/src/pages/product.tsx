@@ -29,6 +29,7 @@ import {
   Sparkles
 } from "lucide-react";
 import { Link } from "wouter";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 export default function Product() {
   const { isAuthenticated } = useAuth();
@@ -143,6 +144,60 @@ export default function Product() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(255,106,173,0.2),transparent_50%)]"></div>
       <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/20 rounded-full filter blur-3xl"></div>
       <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-500/20 rounded-full filter blur-3xl"></div>
+      
+      {/* Navigation Header */}
+      <nav className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="flex justify-between items-center">
+          <Link href="/">
+            <div className="flex items-center space-x-3 cursor-pointer group">
+              <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                <Calendar className="w-6 h-6 text-white" />
+              </div>
+              <span className="text-2xl font-bold group-hover:text-purple-200 transition-colors">MeetSync Pro</span>
+            </div>
+          </Link>
+          <div className="flex items-center space-x-6">
+            <LanguageSwitcher />
+            <Link href="/">
+              <Button 
+                variant="ghost"
+                className="text-white hover:text-purple-200 transition-colors"
+                data-testid="nav-home"
+              >
+                Home
+              </Button>
+            </Link>
+            <Link href="/pricing">
+              <Button 
+                variant="ghost"
+                className="text-white hover:text-purple-200 transition-colors"
+                data-testid="nav-pricing"
+              >
+                {t('product.hero.viewPricing')}
+              </Button>
+            </Link>
+            {isAuthenticated ? (
+              <Link href="/dashboard">
+                <Button 
+                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
+                  data-testid="nav-dashboard"
+                >
+                  {t('product.hero.goToDashboard')}
+                </Button>
+              </Link>
+            ) : (
+              <Link href="/login">
+                <Button 
+                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
+                  data-testid="nav-login"
+                >
+                  {t('product.hero.getStarted')}
+                </Button>
+              </Link>
+            )}
+          </div>
+        </div>
+      </nav>
       
       {/* Hero Section */}
       <div className="relative z-10">
