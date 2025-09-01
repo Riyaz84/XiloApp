@@ -8,6 +8,56 @@ const ollamaClient = new Ollama({
   host: 'http://127.0.0.1:11434' // Default Ollama host
 });
 
+// Intelligent fallback for meeting description generation
+function generateMeetingDescriptionFallback(prompt: string): string {
+  try {
+    // Extract meeting details from the prompt
+    const titleMatch = prompt.match(/Meeting Title: ([^-\n]+)/);
+    const typeMatch = prompt.match(/Meeting Type: ([^-\n]+)/);
+    const clientMatch = prompt.match(/Client: ([^-\n]+)/);
+    const locationMatch = prompt.match(/Location\/Platform: ([^-\n]+)/);
+    const durationMatch = prompt.match(/Duration: ([^-\n]+)/);
+    
+    const title = titleMatch?.[1]?.trim() || 'Meeting';
+    const type = typeMatch?.[1]?.trim() || 'Discussion';
+    const client = clientMatch?.[1]?.trim() || 'Client';
+    const location = locationMatch?.[1]?.trim() || 'TBD';
+    const duration = durationMatch?.[1]?.trim() || '60 minutes';
+    
+    // Generate contextual description based on meeting type and details
+    let description = '';
+    
+    if (type.toLowerCase().includes('discovery') || type.toLowerCase().includes('initial')) {
+      description = `Initial ${type.toLowerCase()} session with ${client} to understand their requirements, discuss project scope, and establish key objectives. We'll explore their current challenges, define success metrics, and outline next steps for our collaboration.`;
+    } else if (type.toLowerCase().includes('demo') || type.toLowerCase().includes('presentation')) {
+      description = `${type} session with ${client} to showcase our solutions and capabilities. We'll demonstrate key features, address specific use cases relevant to their business, and gather feedback to tailor our approach to their needs.`;
+    } else if (type.toLowerCase().includes('follow-up') || type.toLowerCase().includes('review')) {
+      description = `${type} meeting with ${client} to review progress, discuss deliverables, and address any questions or concerns. We'll align on next steps and ensure project milestones are on track.`;
+    } else if (type.toLowerCase().includes('planning') || type.toLowerCase().includes('strategy')) {
+      description = `Strategic ${type.toLowerCase()} session with ${client} to develop actionable plans and define project roadmap. We'll collaborate on strategic decisions, timeline planning, and resource allocation.`;
+    } else if (type.toLowerCase().includes('training') || type.toLowerCase().includes('onboarding')) {
+      description = `${type} session with ${client} to ensure smooth adoption of our solutions. We'll provide hands-on guidance, best practices, and support to maximize their success with our platform.`;
+    } else {
+      description = `Professional ${type.toLowerCase()} with ${client} to discuss project requirements and strategic objectives. We'll collaborate on key initiatives, address important topics, and establish clear action items for continued progress.`;
+    }
+    
+    // Add location context if specified
+    if (location !== 'TBD' && location !== 'Not specified') {
+      if (location.toLowerCase().includes('zoom') || location.toLowerCase().includes('teams') || location.toLowerCase().includes('meet')) {
+        description += ` This virtual meeting will be conducted via ${location} for optimal collaboration.`;
+      } else {
+        description += ` Meeting scheduled for ${location}.`;
+      }
+    }
+    
+    return description;
+    
+  } catch (error) {
+    // If parsing fails, return a generic professional description
+    return "Professional meeting to discuss project requirements, strategic objectives, and collaborative opportunities. We'll align on key priorities, address important topics, and establish clear next steps for continued progress.";
+  }
+}
+
 // Chat endpoint
 router.post("/chat", async (req, res) => {
   try {
@@ -50,12 +100,20 @@ router.post("/chat", async (req, res) => {
       });
 
     } catch (ollamaError: any) {
-      // Fallback to a simple response if Ollama is not available
+      // Fallback to intelligent response generation if Ollama is not available
       console.warn("Ollama not available, using fallback:", ollamaError?.message || ollamaError);
+      
+      let fallbackContent = "I'm here to help you with RIA MeetSync! However, the AI assistant is currently setting up. Please try again in a moment, or feel free to ask me about scheduling meetings, managing clients, or any other features of the application.";
+      
+      // Check if this is a meeting description generation request
+      if (message.toLowerCase().includes('generate a professional meeting description') || 
+          message.toLowerCase().includes('meeting details:')) {
+        fallbackContent = generateMeetingDescriptionFallback(message);
+      }
       
       const fallbackResponse = {
         role: 'assistant',
-        content: "I'm here to help you with RIA MeetSync! However, the AI assistant is currently setting up. Please try again in a moment, or feel free to ask me about scheduling meetings, managing clients, or any other features of the application."
+        content: fallbackContent
       };
 
       res.json({
