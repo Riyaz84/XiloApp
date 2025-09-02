@@ -29,6 +29,9 @@ import SharedMeeting from "@/pages/shared-meeting";
 import Checkout from "@/pages/checkout";
 import Subscribe from "@/pages/subscribe";
 import HealthScores from "@/pages/health-scores";
+import Communications from "@/pages/communications";
+import Reminders from "@/pages/reminders";
+import Deals from "@/pages/deals";
 import Sidebar from "@/components/sidebar";
 import { ChatbotWidget } from "@/components/chatbot";
 
@@ -212,6 +215,42 @@ function AuthWrapper() {
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <HealthScores />
+            </main>
+            <ChatbotWidget />
+          </div>
+        );
+      }} />
+      <Route path="/communications" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return (
+          <div className="min-h-screen flex bg-background">
+            <Sidebar />
+            <main className="flex-1 ml-64 min-h-screen">
+              <Communications />
+            </main>
+            <ChatbotWidget />
+          </div>
+        );
+      }} />
+      <Route path="/reminders" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return (
+          <div className="min-h-screen flex bg-background">
+            <Sidebar />
+            <main className="flex-1 ml-64 min-h-screen">
+              <Reminders />
+            </main>
+            <ChatbotWidget />
+          </div>
+        );
+      }} />
+      <Route path="/deals" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return (
+          <div className="min-h-screen flex bg-background">
+            <Sidebar />
+            <main className="flex-1 ml-64 min-h-screen">
+              <Deals />
             </main>
             <ChatbotWidget />
           </div>
