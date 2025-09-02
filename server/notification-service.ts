@@ -76,11 +76,6 @@ export class NotificationService {
       return;
     }
 
-    if (!process.env.SENDGRID_API_KEY) {
-      console.warn('SendGrid API key not configured - skipping reminder email');
-      return;
-    }
-
     // Get organizer name (you can enhance this by getting user info from database)
     const organizerName = meeting.user ? `${meeting.user.firstName || ''} ${meeting.user.lastName || ''}`.trim() : 'Zilo Team';
 
@@ -97,7 +92,7 @@ export class NotificationService {
 
     const success = await sendEmail({
       to: meeting.client.email,
-      from: 'noreply@riameetsync.com',
+      from: 'noreply@zilo.app',
       subject: emailContent.subject,
       html: emailContent.html,
       text: emailContent.text

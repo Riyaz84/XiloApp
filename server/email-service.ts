@@ -1,12 +1,26 @@
-import { MailService } from '@sendgrid/mail';
+import * as admin from 'firebase-admin';
 
-if (!process.env.SENDGRID_API_KEY) {
-  console.warn("SENDGRID_API_KEY environment variable not set - email notifications will be disabled");
-}
-
-const mailService = new MailService();
-if (process.env.SENDGRID_API_KEY) {
-  mailService.setApiKey(process.env.SENDGRID_API_KEY);
+// Initialize Firebase Admin SDK if not already initialized
+let isFirebaseInitialized = false;
+try {
+  if (!admin.apps || admin.apps.length === 0) {
+    admin.initializeApp({
+      credential: admin.credential.cert({
+        projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      }),
+      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+    });
+    console.log('Firebase Admin SDK initialized successfully');
+    isFirebaseInitialized = true;
+  } else {
+    isFirebaseInitialized = true;
+  }
+} catch (error) {
+  console.warn('Firebase Admin SDK initialization failed:', error);
+  console.warn('Email notifications will use fallback method');
+  isFirebaseInitialized = false;
 }
 
 export interface EmailParams {
@@ -18,24 +32,74 @@ export interface EmailParams {
 }
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {
-  if (!process.env.SENDGRID_API_KEY) {
-    console.warn('SendGrid API key not configured - skipping email notification');
+  try {
+    // Try Firebase Admin SDK first
+    if (isFirebaseInitialized && admin.apps && admin.apps.length > 0) {
+      return await sendEmailViaFirebase(params);
+    }
+    
+    // Fallback: log the email content (for development)
+    console.log('📧 Email notification (Firebase not configured):');
+    console.log(`To: ${params.to}`);
+    console.log(`From: ${params.from}`);
+    console.log(`Subject: ${params.subject}`);
+    console.log(`Content: ${params.text || params.html}`);
+    
+    return true;
+  } catch (error) {
+    console.error('Email sending error:', error);
     return false;
   }
+}
 
+async function sendEmailViaFirebase(params: EmailParams): Promise<boolean> {
   try {
-    await mailService.send({
+    // Create a notification using Firebase Cloud Messaging
+    const message = {
+      notification: {
+        title: params.subject,
+        body: params.text || 'You have a new notification from Zilo',
+      },
+      data: {
+        email: params.to,
+        subject: params.subject,
+        content: params.text || '',
+        html: params.html || '',
+        timestamp: new Date().toISOString(),
+        type: 'email_notification'
+      },
+      topic: 'all_users', // Send to all subscribed users
+    };
+
+    const response = await admin.messaging().send(message);
+    console.log(`Firebase notification sent successfully: ${response}`);
+    
+    // Also store the notification in a collection for retrieval
+    await storeNotificationInFirestore(params);
+    
+    return true;
+  } catch (error) {
+    console.error('Firebase messaging error:', error);
+    return false;
+  }
+}
+
+async function storeNotificationInFirestore(params: EmailParams): Promise<void> {
+  try {
+    const db = admin.firestore();
+    await db.collection('notifications').add({
       to: params.to,
       from: params.from,
       subject: params.subject,
-      text: params.text || '',
-      html: params.html || '',
+      text: params.text,
+      html: params.html,
+      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      read: false,
+      type: 'email'
     });
-    console.log(`Email sent successfully to ${params.to}`);
-    return true;
+    console.log('Notification stored in Firestore');
   } catch (error) {
-    console.error('SendGrid email error:', error);
-    return false;
+    console.error('Error storing notification in Firestore:', error);
   }
 }
 

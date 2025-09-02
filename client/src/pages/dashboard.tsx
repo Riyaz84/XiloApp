@@ -69,6 +69,53 @@ export default function Dashboard() {
     retry: false,
   });
 
+  // Fetch real notifications from Firebase
+  const { data: notifications = [], isLoading: notificationsLoading, refetch: refetchNotifications } = useQuery<any[]>({
+    queryKey: ["/api/notifications"],
+    queryFn: async () => {
+      try {
+        if (!user?.firebaseUid) return [];
+        const res = await fetch(`/api/notifications?firebaseUid=${user.firebaseUid}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data) ? data : [];
+      } catch (error) {
+        console.error('Failed to fetch notifications:', error);
+        return [];
+      }
+    },
+    enabled: !!user?.firebaseUid,
+    retry: false,
+  });
+
+  // Mark all notifications as read
+  const markAllAsRead = useMutation({
+    mutationFn: async () => {
+      if (!user?.firebaseUid) throw new Error('User not found');
+      const res = await fetch('/api/notifications/read-all', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ firebaseUid: user.firebaseUid })
+      });
+      if (!res.ok) throw new Error('Failed to mark all as read');
+      return res.json();
+    },
+    onSuccess: () => {
+      refetchNotifications();
+      toast({
+        title: "Notifications Updated",
+        description: "All notifications marked as read",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update notifications",
+        variant: "destructive"
+      });
+    }
+  });
+
 
   // Authentication removed - always render dashboard
 
@@ -208,40 +255,90 @@ export default function Dashboard() {
                 <PopoverTrigger asChild>
                   <button className="relative p-2 text-secondary-400 hover:text-secondary-600 transition-colors" data-testid="button-notifications">
                     <Bell className="w-5 h-5" />
-                    <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                    {notifications.filter(n => !n.read).length > 0 && (
+                      <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                    )}
                   </button>
                 </PopoverTrigger>
                 <PopoverContent className="w-80" align="end">
-                  <div className="space-y-2">
-                    <h4 className="font-medium text-sm">Notifications</h4>
-                    <div className="space-y-2">
-                      <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
-                        <div className="flex items-start space-x-2">
-                          <Bell className="w-4 h-4 text-blue-500 mt-0.5" />
-                          <div>
-                            <p className="text-sm font-medium text-blue-800">Meeting Reminder</p>
-                            <p className="text-xs text-blue-600">You have a meeting in 30 minutes</p>
-                          </div>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium text-sm">Notifications</h4>
+                      {notifications.filter(n => !n.read).length > 0 && (
+                        <Button 
+                          size="sm" 
+                          variant="ghost" 
+                          className="text-xs h-6 px-2"
+                          onClick={() => markAllAsRead.mutate()}
+                          disabled={markAllAsRead.isPending}
+                        >
+                          Mark all read
+                        </Button>
+                      )}
+                    </div>
+                    <div className="space-y-3 max-h-96 overflow-y-auto">
+                      {notificationsLoading ? (
+                        <div className="flex items-center space-x-2 p-3">
+                          <div className="w-4 h-4 border-2 border-primary-200 border-t-primary-500 rounded-full animate-spin"></div>
+                          <span className="text-sm text-secondary-400">Loading notifications...</span>
                         </div>
-                      </div>
-                      <div className="p-3 bg-green-50 rounded-lg border border-green-200">
-                        <div className="flex items-start space-x-2">
-                          <Users className="w-4 h-4 text-green-500 mt-0.5" />
-                          <div>
-                            <p className="text-sm font-medium text-green-800">New Client Added</p>
-                            <p className="text-xs text-green-600">John Doe was added to your clients</p>
-                          </div>
+                      ) : notifications.length === 0 ? (
+                        <div className="text-center py-6 text-secondary-400">
+                          <Bell className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                          <p className="text-sm">No notifications yet</p>
                         </div>
-                      </div>
-                      <div className="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
-                        <div className="flex items-start space-x-2">
-                          <Calendar className="w-4 h-4 text-yellow-500 mt-0.5" />
-                          <div>
-                            <p className="text-sm font-medium text-yellow-800">Schedule Update</p>
-                            <p className="text-xs text-yellow-600">Your calendar has been updated</p>
-                          </div>
-                        </div>
-                      </div>
+                      ) : (
+                        notifications.map((notification) => {
+                          const getNotificationIcon = (type: string) => {
+                            switch (type) {
+                              case 'meeting_reminder':
+                                return <Bell className="w-4 h-4 text-blue-500 mt-0.5" />;
+                              case 'meeting_confirmation':
+                                return <Calendar className="w-4 h-4 text-green-500 mt-0.5" />;
+                              case 'email':
+                                return <Mail className="w-4 h-4 text-purple-500 mt-0.5" />;
+                              default:
+                                return <Bell className="w-4 h-4 text-gray-500 mt-0.5" />;
+                            }
+                          };
+
+                          const getNotificationBgColor = (type: string) => {
+                            switch (type) {
+                              case 'meeting_reminder':
+                                return 'bg-blue-50 border-blue-200';
+                              case 'meeting_confirmation':
+                                return 'bg-green-50 border-green-200';
+                              case 'email':
+                                return 'bg-purple-50 border-purple-200';
+                              default:
+                                return 'bg-gray-50 border-gray-200';
+                            }
+                          };
+
+                          return (
+                            <div 
+                              key={notification.id} 
+                              className={`p-3 rounded-lg border ${getNotificationBgColor(notification.type)} ${!notification.read ? 'ring-1 ring-primary-200' : ''}`}
+                            >
+                              <div className="flex items-start space-x-2">
+                                {getNotificationIcon(notification.type)}
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-medium text-secondary-800 truncate">{notification.title}</p>
+                                  <p className="text-xs text-secondary-600 mt-1">{notification.message}</p>
+                                  {notification.timestamp && (
+                                    <p className="text-xs text-secondary-400 mt-2">
+                                      {new Date(notification.timestamp).toLocaleDateString()} {new Date(notification.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                    </p>
+                                  )}
+                                </div>
+                                {!notification.read && (
+                                  <div className="w-2 h-2 bg-primary-500 rounded-full mt-1.5"></div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
                     </div>
                   </div>
                 </PopoverContent>

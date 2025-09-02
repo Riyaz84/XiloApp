@@ -7,6 +7,7 @@ import { hasActiveSubscription, PLANS } from "./subscription";
 import { z } from "zod";
 import { sendEmail, generateMeetingConfirmationEmail } from "./email-service";
 import { getNotificationService } from "./notification-service";
+import { getUserNotifications, createNotification, markNotificationAsRead, markAllNotificationsAsRead } from "./firebase-notifications";
 import authRoutes from "./routes/auth";
 import chatbotRoutes from "./routes/chatbot";
 import searchRoutes from "./routes/search";
@@ -443,6 +444,118 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
     });
+  });
+
+  // Firebase notification endpoints
+  app.get("/api/notifications", async (req: any, res) => {
+    try {
+      // Get user from Firebase UID from the session or query
+      const firebaseUid = req.query.firebaseUid || req.session?.firebaseUid;
+      
+      if (!firebaseUid) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Get user by Firebase UID to get the internal user ID
+      const user = await storage.getUserByFirebaseUid(firebaseUid as string);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const notifications = await getUserNotifications(user.id);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  app.post("/api/notifications", async (req: any, res) => {
+    try {
+      // Get user from Firebase UID from the session or query
+      const firebaseUid = req.query.firebaseUid || req.session?.firebaseUid || req.body.firebaseUid;
+      
+      if (!firebaseUid) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Get user by Firebase UID to get the internal user ID
+      const user = await storage.getUserByFirebaseUid(firebaseUid as string);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const { title, message, type = 'system', data = {} } = req.body;
+      
+      if (!title || !message) {
+        return res.status(400).json({ message: "Title and message are required" });
+      }
+
+      const success = await createNotification({
+        userId: user.id,
+        title,
+        message,
+        type,
+        read: false,
+        data
+      });
+
+      if (success) {
+        res.status(201).json({ message: "Notification created successfully" });
+      } else {
+        res.status(500).json({ message: "Failed to create notification" });
+      }
+    } catch (error) {
+      console.error("Error creating notification:", error);
+      res.status(500).json({ message: "Failed to create notification" });
+    }
+  });
+
+  app.patch("/api/notifications/:id/read", async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const success = await markNotificationAsRead(id);
+      
+      if (success) {
+        res.json({ message: "Notification marked as read" });
+      } else {
+        res.status(404).json({ message: "Notification not found or failed to update" });
+      }
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ message: "Failed to mark notification as read" });
+    }
+  });
+
+  app.patch("/api/notifications/read-all", async (req: any, res) => {
+    try {
+      // Get user from Firebase UID from the session or query
+      const firebaseUid = req.query.firebaseUid || req.session?.firebaseUid || req.body.firebaseUid;
+      
+      if (!firebaseUid) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Get user by Firebase UID to get the internal user ID
+      const user = await storage.getUserByFirebaseUid(firebaseUid as string);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const success = await markAllNotificationsAsRead(user.id);
+      
+      if (success) {
+        res.json({ message: "All notifications marked as read" });
+      } else {
+        res.status(500).json({ message: "Failed to mark notifications as read" });
+      }
+    } catch (error) {
+      console.error("Error marking all notifications as read:", error);
+      res.status(500).json({ message: "Failed to mark all notifications as read" });
+    }
   });
 
   // Test endpoints for notification service
