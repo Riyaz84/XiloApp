@@ -124,13 +124,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Meeting routes
   app.get("/api/meetings", async (req: any, res) => {
     try {
+      // Get user from session for user-specific meetings
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
       const { startDate, endDate } = req.query;
       
       let meetings;
       if (startDate && endDate) {
         meetings = await storage.getMeetingsByDateRange(startDate as string, endDate as string);
       } else {
-        meetings = await storage.getMeetings();
+        meetings = await storage.getMeetingsByUser(userId);
       }
       
       res.json(meetings);
@@ -156,9 +162,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/meetings", async (req: any, res) => {
     try {
+      // Get user from session - this app uses Firebase auth with session sync
+      const userId = req.session?.user?.id;
+      console.log('Meeting creation - Session user:', req.session?.user);
+      console.log('Meeting creation - User ID:', userId);
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
       const meetingData = insertMeetingSchema.parse(req.body);
-      // TODO: Get actual userId from authenticated user context
-      const userId = 'temp-user-id'; // This should be replaced with actual auth middleware
       const meeting = await storage.createMeeting(meetingData, userId);
       
       // Get full meeting with client info for email notification

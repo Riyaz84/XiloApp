@@ -6,10 +6,6 @@ const router = express.Router();
 // Sync Firebase user with database
 router.post("/sync", async (req, res) => {
   try {
-    console.log('Auth sync - Session exists:', !!req.session);
-    console.log('Auth sync - Session ID:', req.sessionID);
-    console.log('Auth sync - Current session data:', req.session);
-    
     const { 
       firebaseUid, 
       email, 

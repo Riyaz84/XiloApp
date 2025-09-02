@@ -196,6 +196,44 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(meetings.date), desc(meetings.time));
   }
 
+  async getMeetingsByUser(userId: string): Promise<MeetingWithClient[]> {
+    return await db
+      .select({
+        id: meetings.id,
+        title: meetings.title,
+        description: meetings.description,
+        type: meetings.type,
+        status: meetings.status,
+        date: meetings.date,
+        time: meetings.time,
+        duration: meetings.duration,
+        location: meetings.location,
+        notes: meetings.notes,
+        followUpNotes: meetings.followUpNotes,
+        isVideoCall: meetings.isVideoCall,
+        videoCallRoomId: meetings.videoCallRoomId,
+        videoCallPin: meetings.videoCallPin,
+        transcript: meetings.transcript,
+        aiSummary: meetings.aiSummary,
+        keyPoints: meetings.keyPoints,
+        actionItems: meetings.actionItems,
+        speakingTime: meetings.speakingTime,
+        engagementScore: meetings.engagementScore,
+        sentiment: meetings.sentiment,
+        recordingUrl: meetings.recordingUrl,
+
+        userId: meetings.userId,
+        clientId: meetings.clientId,
+        createdAt: meetings.createdAt,
+        updatedAt: meetings.updatedAt,
+        client: clients,
+      })
+      .from(meetings)
+      .innerJoin(clients, eq(meetings.clientId, clients.id))
+      .where(eq(meetings.userId, userId))
+      .orderBy(desc(meetings.date), desc(meetings.time));
+  }
+
   async getMeetingsByDateRange(startDate: string, endDate: string): Promise<MeetingWithClient[]> {
     return await db
       .select({
