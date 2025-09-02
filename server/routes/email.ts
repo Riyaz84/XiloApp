@@ -153,4 +153,42 @@ router.post('/send-password-reset', async (req, res) => {
   }
 });
 
+// Send custom email (for meeting invitations, etc.)
+router.post('/send', async (req: any, res) => {
+  try {
+    const userId = req.session?.user?.id;
+    
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized - Please log in" });
+    }
+
+    const { to, subject, text, html } = req.body;
+    
+    if (!to || !subject) {
+      return res.status(400).json({ message: 'Recipient email and subject are required' });
+    }
+
+    // Get user info to set appropriate from address
+    const user = req.session.user;
+    const fromEmail = user?.email || 'noreply@nexsysiaconsulting.com';
+    
+    const emailSent = await sendEmail({
+      to,
+      from: fromEmail,
+      subject,
+      text: text || '',
+      html: html || text || ''
+    });
+    
+    if (emailSent) {
+      res.status(200).json({ message: 'Email sent successfully' });
+    } else {
+      res.status(500).json({ message: 'Failed to send email' });
+    }
+  } catch (error) {
+    console.error('Error sending email:', error);
+    res.status(500).json({ message: 'Failed to send email' });
+  }
+});
+
 export default router;

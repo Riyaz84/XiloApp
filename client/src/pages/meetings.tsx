@@ -9,7 +9,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Calendar, Clock, Edit, Trash2, MapPin, Video, Brain, FileText, BarChart3, Phone, Share2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Plus, Search, Calendar, Clock, Edit, Trash2, MapPin, Video, Brain, FileText, BarChart3, Phone, Share2, Mail, Send } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
 import VideoCall from "@/components/video-call";
 import { MeetingTranscript } from "@/components/meeting-transcript";
@@ -37,6 +40,15 @@ export default function Meetings() {
     isOrganizer: boolean;
   } | null>(null);
   const [selectedMeeting, setSelectedMeeting] = useState<MeetingWithClient | null>(null);
+  const [emailDialog, setEmailDialog] = useState<{
+    isOpen: boolean;
+    meeting: MeetingWithClient | null;
+  }>({ isOpen: false, meeting: null });
+  const [emailForm, setEmailForm] = useState({
+    to: '',
+    subject: '',
+    message: ''
+  });
 
   const { data: meetings = [], isLoading } = useQuery<MeetingWithClient[]>({
     queryKey: ["/api/meetings"],
@@ -167,6 +179,88 @@ export default function Meetings() {
         audioOnly: true,
         pinCode: meeting.videoCallPin || undefined,
         isOrganizer: meeting.userId === user?.id
+      });
+    }
+  };
+
+  const sendEmailMutation = useMutation({
+    mutationFn: async ({ meeting, to, subject, message }: { 
+      meeting: MeetingWithClient; 
+      to: string; 
+      subject: string; 
+      message: string; 
+    }) => {
+      const shareUrl = `${window.location.origin}/meetings/shared/${meeting.id}`;
+      const emailContent = `${message}\n\nMeeting Link: ${shareUrl}`;
+      
+      await apiRequest("POST", "/api/email/send", {
+        to,
+        subject,
+        text: emailContent,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+              <h2 style="color: #333; margin: 0 0 10px 0;">${meeting.title}</h2>
+              <p style="color: #666; margin: 0; font-size: 14px;">Meeting Invitation</p>
+            </div>
+            
+            <div style="padding: 20px 0;">
+              ${message.replace(/\n/g, '<br>')}
+            </div>
+            
+            <div style="background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0;">
+              <h3 style="color: #1565c0; margin: 0 0 15px 0;">Meeting Details</h3>
+              <p style="margin: 5px 0;"><strong>Date:</strong> ${new Date(meeting.date).toLocaleDateString()}</p>
+              <p style="margin: 5px 0;"><strong>Time:</strong> ${meeting.time}</p>
+              <p style="margin: 5px 0;"><strong>Duration:</strong> ${meeting.duration} minutes</p>
+              ${meeting.location ? `<p style="margin: 5px 0;"><strong>Location:</strong> ${meeting.location}</p>` : ''}
+              ${meeting.description ? `<p style="margin: 15px 0 5px 0;"><strong>Description:</strong></p><p style="margin: 5px 0; color: #666;">${meeting.description}</p>` : ''}
+            </div>
+            
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="${shareUrl}" style="background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View Meeting Details</a>
+            </div>
+            
+            <div style="border-top: 1px solid #e0e0e0; padding-top: 20px; text-align: center; color: #666; font-size: 12px;">
+              <p>Powered by Zilo Meeting Management</p>
+            </div>
+          </div>
+        `
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Email Sent",
+        description: "Meeting invitation has been sent successfully",
+      });
+      setEmailDialog({ isOpen: false, meeting: null });
+      setEmailForm({ to: '', subject: '', message: '' });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to send email invitation",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSendEmail = (meeting: MeetingWithClient) => {
+    setEmailDialog({ isOpen: true, meeting });
+    setEmailForm({
+      to: meeting.client.email || '',
+      subject: `Meeting Invitation: ${meeting.title}`,
+      message: `Hello ${meeting.client.name},\n\nI hope this email finds you well. I'm writing to share the details for our upcoming meeting.\n\nLooking forward to our discussion.\n\nBest regards`
+    });
+  };
+
+  const submitEmail = () => {
+    if (emailDialog.meeting && emailForm.to && emailForm.subject) {
+      sendEmailMutation.mutate({
+        meeting: emailDialog.meeting,
+        to: emailForm.to,
+        subject: emailForm.subject,
+        message: emailForm.message
       });
     }
   };
@@ -412,6 +506,15 @@ export default function Meetings() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        onClick={() => handleSendEmail(meeting)}
+                        className="text-green-500 hover:text-green-600"
+                        data-testid={`button-email-meeting-${meeting.id}`}
+                      >
+                        <Mail className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleShareMeeting(meeting)}
                         className="text-blue-500 hover:text-blue-600"
                         data-testid={`button-share-meeting-${meeting.id}`}
@@ -482,6 +585,91 @@ export default function Meetings() {
         </Dialog>
       )}
       
+      {/* Email Dialog */}
+      <Dialog open={emailDialog.isOpen} onOpenChange={(open) => setEmailDialog({ isOpen: open, meeting: null })}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Mail className="w-5 h-5 text-green-600" />
+              Send Meeting Invitation
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="email-to">Recipient Email</Label>
+              <Input
+                id="email-to"
+                type="email"
+                placeholder="client@example.com"
+                value={emailForm.to}
+                onChange={(e) => setEmailForm({ ...emailForm, to: e.target.value })}
+                data-testid="input-email-to"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="email-subject">Subject</Label>
+              <Input
+                id="email-subject"
+                placeholder="Meeting invitation subject"
+                value={emailForm.subject}
+                onChange={(e) => setEmailForm({ ...emailForm, subject: e.target.value })}
+                data-testid="input-email-subject"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="email-message">Message</Label>
+              <Textarea
+                id="email-message"
+                placeholder="Your personal message to the client..."
+                value={emailForm.message}
+                onChange={(e) => setEmailForm({ ...emailForm, message: e.target.value })}
+                rows={6}
+                data-testid="input-email-message"
+              />
+            </div>
+            
+            {emailDialog.meeting && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h4 className="font-medium text-blue-800 mb-2">Meeting Details (will be included)</h4>
+                <div className="text-sm text-blue-700 space-y-1">
+                  <p><strong>Meeting:</strong> {emailDialog.meeting.title}</p>
+                  <p><strong>Date:</strong> {new Date(emailDialog.meeting.date).toLocaleDateString()}</p>
+                  <p><strong>Time:</strong> {emailDialog.meeting.time}</p>
+                  <p><strong>Duration:</strong> {emailDialog.meeting.duration} minutes</p>
+                  <p><strong>Meeting Link:</strong> Will be included automatically</p>
+                </div>
+              </div>
+            )}
+            
+            <div className="flex space-x-2 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => setEmailDialog({ isOpen: false, meeting: null })}
+                className="flex-1"
+                data-testid="button-cancel-email"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={submitEmail}
+                disabled={!emailForm.to || !emailForm.subject || sendEmailMutation.isPending}
+                className="flex-1 bg-green-600 hover:bg-green-700"
+                data-testid="button-send-email"
+              >
+                {sendEmailMutation.isPending ? (
+                  <div className="w-4 h-4 mr-2 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                ) : (
+                  <Send className="w-4 h-4 mr-2" />
+                )}
+                Send Invitation
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Embedded Chatbot */}
       <ChatbotWidget />
     </div>
