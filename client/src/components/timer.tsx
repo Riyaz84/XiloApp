@@ -213,6 +213,54 @@ export function Timer({ className }: TimerProps) {
     return colors[category as keyof typeof colors] || colors.other;
   };
 
+  const getSessionColors = (index: number) => {
+    const colorSchemes = [
+      {
+        bg: 'bg-gradient-to-r from-blue-50 to-indigo-50',
+        border: 'border-l-4 border-blue-400',
+        labelBg: 'bg-blue-100',
+        labelText: 'text-blue-800',
+        accent: 'text-blue-600'
+      },
+      {
+        bg: 'bg-gradient-to-r from-green-50 to-emerald-50',
+        border: 'border-l-4 border-green-400',
+        labelBg: 'bg-green-100',
+        labelText: 'text-green-800',
+        accent: 'text-green-600'
+      },
+      {
+        bg: 'bg-gradient-to-r from-purple-50 to-violet-50',
+        border: 'border-l-4 border-purple-400',
+        labelBg: 'bg-purple-100',
+        labelText: 'text-purple-800',
+        accent: 'text-purple-600'
+      },
+      {
+        bg: 'bg-gradient-to-r from-orange-50 to-amber-50',
+        border: 'border-l-4 border-orange-400',
+        labelBg: 'bg-orange-100',
+        labelText: 'text-orange-800',
+        accent: 'text-orange-600'
+      },
+      {
+        bg: 'bg-gradient-to-r from-pink-50 to-rose-50',
+        border: 'border-l-4 border-pink-400',
+        labelBg: 'bg-pink-100',
+        labelText: 'text-pink-800',
+        accent: 'text-pink-600'
+      },
+      {
+        bg: 'bg-gradient-to-r from-teal-50 to-cyan-50',
+        border: 'border-l-4 border-teal-400',
+        labelBg: 'bg-teal-100',
+        labelText: 'text-teal-800',
+        accent: 'text-teal-600'
+      }
+    ];
+    return colorSchemes[index % colorSchemes.length];
+  };
+
   return (
     <Card className={className}>
       <CardHeader className="border-b border-secondary-100">
@@ -354,15 +402,17 @@ export function Timer({ className }: TimerProps) {
               <div className="max-h-80 overflow-y-auto">
                 {historyView === 'list' ? (
                   <div className="space-y-2">
-                    {getFilteredSessions().slice(0, 15).map((session) => (
+                    {getFilteredSessions().slice(0, 15).map((session, index) => {
+                      const colors = getSessionColors(index);
+                      return (
                       <div
                         key={session.id}
-                        className="flex items-center justify-between p-3 bg-secondary-50 rounded-lg border hover:bg-secondary-100 transition-colors"
+                        className={`flex items-center justify-between p-3 ${colors.bg} ${colors.border} rounded-lg border hover:shadow-md transition-all duration-200 transform hover:scale-[1.02]`}
                       >
                         <div className="flex-1">
                           <div className="flex items-center space-x-2 mb-1">
-                            <Tag className="w-3 h-3 text-primary-500" />
-                            <span className="text-sm font-medium text-secondary-600">
+                            <Tag className={`w-3 h-3 ${colors.accent}`} />
+                            <span className={`text-sm font-bold px-2 py-1 rounded-md ${colors.labelBg} ${colors.labelText}`}>
                               {session.label}
                             </span>
                             <Badge variant="outline" className="text-xs">
@@ -376,7 +426,7 @@ export function Timer({ className }: TimerProps) {
                           </div>
                           
                           {session.meetingTitle && (
-                            <div className="flex items-center space-x-1 text-xs text-blue-600 mb-1 ml-5">
+                            <div className={`flex items-center space-x-1 text-xs ${colors.accent} mb-1 ml-5 bg-white px-2 py-1 rounded-md`}>
                               <Calendar className="w-3 h-3" />
                               <span>Meeting: {session.meetingTitle}</span>
                             </div>
@@ -407,7 +457,8 @@ export function Timer({ className }: TimerProps) {
                           <Trash2 className="w-3 h-3" />
                         </Button>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -432,14 +483,16 @@ export function Timer({ className }: TimerProps) {
                           </div>
                           
                           <div className="space-y-2">
-                            {dateSessions.map((session) => (
+                            {dateSessions.map((session, sessionIndex) => {
+                              const colors = getSessionColors(sessionIndex);
+                              return (
                               <div
                                 key={session.id}
-                                className="flex items-center justify-between p-2 bg-white rounded border-l-4 border-primary-200"
+                                className={`flex items-center justify-between p-2 ${colors.bg} ${colors.border} rounded border hover:shadow-md transition-all duration-200`}
                               >
                                 <div className="flex-1">
                                   <div className="flex items-center space-x-2">
-                                    <span className="text-sm font-medium text-secondary-600">
+                                    <span className={`text-sm font-bold px-2 py-1 rounded-md ${colors.labelBg} ${colors.labelText}`}>
                                       {session.label}
                                     </span>
                                     <Badge variant="outline" className="text-xs">
@@ -453,7 +506,7 @@ export function Timer({ className }: TimerProps) {
                                   </div>
                                   
                                   {session.meetingTitle && (
-                                    <div className="flex items-center space-x-1 text-xs text-blue-600 mt-1">
+                                    <div className={`flex items-center space-x-1 text-xs ${colors.accent} mt-1 bg-white px-2 py-1 rounded-md`}>
                                       <Calendar className="w-3 h-3" />
                                       <span>{session.meetingTitle}</span>
                                     </div>
@@ -477,7 +530,8 @@ export function Timer({ className }: TimerProps) {
                                   <Trash2 className="w-3 h-3" />
                                 </Button>
                               </div>
-                            ))}
+                              );
+                            })}
                           </div>
                         </div>
                       ))
