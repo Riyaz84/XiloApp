@@ -11,10 +11,10 @@ let Tesseract: any;
 
 const router = express.Router();
 
-// Initialize OpenAI client - uses free model by default
-const getOpenAIClient = (): OpenAI => {
+// Initialize OpenAI client with user-specific API key
+const getOpenAIClient = (apiKey?: string): OpenAI => {
   return new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY || ''
+    apiKey: apiKey || process.env.OPENAI_API_KEY || ''
   });
 };
 
@@ -385,6 +385,25 @@ router.post("/chat", async (req, res) => {
       return res.status(400).json({ error: "Message is required" });
     }
 
+    // Get user settings and API key
+    const userId = req.session?.user?.id;
+    let userApiKey = null;
+    let selectedModel = "gpt-oss";
+    let useProModel = false;
+
+    if (userId) {
+      try {
+        const user = await storage.getUser(userId);
+        if (user?.openaiApiKey && user?.aiEnabled) {
+          userApiKey = user.openaiApiKey;
+          selectedModel = user.aiModel || "gpt-3.5-turbo";
+          useProModel = true;
+        }
+      } catch (error) {
+        console.log("Could not fetch user AI settings:", error);
+      }
+    }
+
     // Generate contextual system prompt based on current page/section
     const systemPrompt = getContextualPrompt(context);
     
@@ -399,21 +418,28 @@ router.post("/chat", async (req, res) => {
     ];
 
     try {
-      // Use OpenAI free model for embedded chat
-      const openaiClient = getOpenAIClient();
+      // Use OpenAI with user's API key if available, otherwise system key
+      const openaiClient = getOpenAIClient(userApiKey);
       
-      if (!process.env.OPENAI_API_KEY) {
+      if (!userApiKey && !process.env.OPENAI_API_KEY) {
         throw new Error("No OpenAI API key available");
       }
 
+      // Use advanced models when user has pro access
+      const modelToUse = useProModel ? 
+        (selectedModel === "gpt-4-turbo" ? "gpt-4-turbo" : 
+         selectedModel === "gpt-4" ? "gpt-4" : 
+         "gpt-3.5-turbo") : 
+        "gpt-oss";
+
       const response = await openaiClient.chat.completions.create({
-        model: "gpt-oss", // Open source model
+        model: modelToUse,
         messages: messages.map(msg => ({
           role: msg.role === 'user' ? 'user' as const : msg.role === 'system' ? 'system' as const : 'assistant' as const,
           content: msg.content
         })),
         temperature: 0.7,
-        max_tokens: 800,
+        max_tokens: useProModel ? 1500 : 800,
       });
 
       const reply = response.choices[0]?.message?.content || "I'm sorry, I couldn't process your request.";
@@ -430,7 +456,7 @@ router.post("/chat", async (req, res) => {
 
     } catch (openaiError: any) {
       // Fallback if OpenAI is not available
-      console.warn("OpenAI not available, using fallback:", openaiError?.message || openaiError);
+      console.log("OpenAI not available, using fallback:", openaiError?.message || openaiError);
       
       let fallbackContent = generateAdvancedContextualFallback(message, context);
       
@@ -440,6 +466,11 @@ router.post("/chat", async (req, res) => {
           message.toLowerCase().includes('générer une description') ||
           message.toLowerCase().includes('détails de réunion:')) {
         fallbackContent = generateMeetingDescriptionFallback(message);
+      }
+
+      // Add note about pro features when user doesn't have API key
+      if (!userApiKey) {
+        fallbackContent += `\n\n💡 **Upgrade to Pro**: Add your OpenAI API key in Settings → AI Settings to unlock advanced AI features with GPT-3.5, GPT-4, and better responses.`;
       }
       
       const fallbackResponse = {
@@ -515,18 +546,42 @@ router.post("/analyze-document", async (req, res) => {
         analysisPrompt = `Please analyze this document and provide insights. Document details: ${documentContent}`;
     }
 
+    // Get user settings and API key
+    const userId = req.session?.user?.id;
+    let userApiKey = null;
+    let selectedModel = "gpt-oss";
+    let useProModel = false;
+
+    if (userId) {
+      try {
+        const user = await storage.getUser(userId);
+        if (user?.openaiApiKey && user?.aiEnabled) {
+          userApiKey = user.openaiApiKey;
+          selectedModel = user.aiModel || "gpt-3.5-turbo";
+          useProModel = true;
+        }
+      } catch (error) {
+        console.log("Could not fetch user AI settings:", error);
+      }
+    }
+
     try {
-      // Use OpenAI for document analysis
-      const openaiClient = new OpenAI({
-        apiKey: process.env.OPENAI_API_KEY || ''
-      });
+      // Use user's API key if available
+      const openaiClient = getOpenAIClient(userApiKey);
       
-      if (!process.env.OPENAI_API_KEY) {
+      if (!userApiKey && !process.env.OPENAI_API_KEY) {
         throw new Error("No OpenAI API key available");
       }
 
+      // Use advanced models when user has pro access
+      const modelToUse = useProModel ? 
+        (selectedModel === "gpt-4-turbo" ? "gpt-4-turbo" : 
+         selectedModel === "gpt-4" ? "gpt-4" : 
+         "gpt-3.5-turbo") : 
+        "gpt-oss";
+
       const response = await openaiClient.chat.completions.create({
-        model: 'gpt-oss',
+        model: modelToUse,
         messages: [
           {
             role: 'system',
@@ -535,7 +590,7 @@ router.post("/analyze-document", async (req, res) => {
           { role: 'user', content: analysisPrompt }
         ],
         temperature: 0.5,
-        max_tokens: 600,
+        max_tokens: useProModel ? 1200 : 600,
       });
 
       const analysis = response.choices[0]?.message?.content || "Unable to analyze document.";
