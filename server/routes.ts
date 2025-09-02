@@ -866,11 +866,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         apiVersion: "2023-10-16",
       });
 
-      if (!req.isAuthenticated()) {
-        return res.sendStatus(401);
+      // Get user from session (Firebase auth)
+      const user = req.session?.user;
+      if (!user) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
       }
-
-      let user = req.user;
 
       // Check if user already has a subscription
       if (user.stripeSubscriptionId) {
