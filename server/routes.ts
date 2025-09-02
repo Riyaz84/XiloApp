@@ -789,16 +789,112 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Stripe subscription route (placeholder)
+  // Stripe payment intent for one-time payments
+  app.post("/api/create-payment-intent", async (req, res) => {
+    try {
+      if (!process.env.STRIPE_SECRET_KEY) {
+        return res.status(500).json({ 
+          message: "Stripe not configured. Please add STRIPE_SECRET_KEY environment variable." 
+        });
+      }
+
+      const Stripe = (await import('stripe')).default;
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+        apiVersion: "2023-10-16",
+      });
+
+      const { amount } = req.body;
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount * 100), // Convert to cents
+        currency: "usd",
+      });
+      
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error: any) {
+      console.error("Payment intent error:", error);
+      res.status(500).json({ message: "Error creating payment intent: " + error.message });
+    }
+  });
+
+  // Stripe subscription route
   app.post("/api/create-subscription", async (req: any, res) => {
     try {
-      // This will be implemented once Stripe keys are provided
-      res.status(501).json({ 
-        message: "Stripe integration not configured. Please add STRIPE_SECRET_KEY and VITE_STRIPE_PUBLIC_KEY environment variables." 
+      if (!process.env.STRIPE_SECRET_KEY) {
+        return res.status(500).json({ 
+          message: "Stripe not configured. Please add STRIPE_SECRET_KEY environment variable." 
+        });
+      }
+
+      const Stripe = (await import('stripe')).default;
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+        apiVersion: "2023-10-16",
       });
-    } catch (error) {
+
+      if (!req.isAuthenticated()) {
+        return res.sendStatus(401);
+      }
+
+      let user = req.user;
+
+      // Check if user already has a subscription
+      if (user.stripeSubscriptionId) {
+        const subscription = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
+        const invoice = await stripe.invoices.retrieve(subscription.latest_invoice as string, {
+          expand: ['payment_intent']
+        });
+
+        return res.json({
+          subscriptionId: subscription.id,
+          clientSecret: (invoice.payment_intent as any)?.client_secret,
+        });
+      }
+
+      if (!user.email) {
+        throw new Error('No user email on file');
+      }
+
+      // Create Stripe customer
+      const customer = await stripe.customers.create({
+        email: user.email,
+        name: user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.email,
+      });
+
+      // Create subscription with default Pro plan price
+      const subscription = await stripe.subscriptions.create({
+        customer: customer.id,
+        items: [{
+          price_data: {
+            currency: 'usd',
+            product_data: {
+              name: 'Zilo Pro Plan',
+              description: 'Advanced features for business professionals'
+            },
+            unit_amount: 2900, // $29/month
+            recurring: {
+              interval: 'month'
+            }
+          },
+        }],
+        payment_behavior: 'default_incomplete',
+        expand: ['latest_invoice.payment_intent'],
+      });
+
+      // Update user with Stripe customer and subscription info
+      await storage.updateUser(user.id, {
+        stripeCustomerId: customer.id,
+        stripeSubscriptionId: subscription.id,
+        subscriptionStatus: 'active'
+      });
+
+      const invoice = subscription.latest_invoice as any;
+      
+      res.json({
+        subscriptionId: subscription.id,
+        clientSecret: invoice.payment_intent?.client_secret,
+      });
+    } catch (error: any) {
       console.error("Stripe subscription error:", error);
-      res.status(500).json({ message: "Failed to create subscription" });
+      res.status(500).json({ message: "Failed to create subscription: " + error.message });
     }
   });
 

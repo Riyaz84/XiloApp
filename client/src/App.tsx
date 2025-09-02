@@ -26,6 +26,8 @@ import Tasks from "@/pages/tasks";
 import Todo from "@/pages/todo";
 import NotFound from "@/pages/not-found";
 import SharedMeeting from "@/pages/shared-meeting";
+import Checkout from "@/pages/checkout";
+import Subscribe from "@/pages/subscribe";
 import Sidebar from "@/components/sidebar";
 import { ChatbotWidget } from "@/components/chatbot";
 
@@ -48,6 +50,11 @@ function AuthWrapper() {
       <Route path="/use-cases" component={UseCases} />
       <Route path="/login" component={Login} />
       <Route path="/pricing" component={Pricing} />
+      <Route path="/checkout" component={Checkout} />
+      <Route path="/subscribe" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return <Subscribe />;
+      }} />
       <Route path="/meetings/shared/:id" component={SharedMeeting} />
       <Route path="/chatbot-setup" component={() => {
         if (!isAuthenticated) return <Login />;

@@ -49,6 +49,9 @@ export const users = pgTable("users", {
   subscriptionId: varchar("subscription_id"),
   customerId: varchar("customer_id"),
   subscriptionEndDate: timestamp("subscription_end_date"),
+  // Stripe-specific billing
+  stripeCustomerId: varchar("stripe_customer_id"),
+  stripeSubscriptionId: varchar("stripe_subscription_id"),
   // AI Settings
   openaiApiKey: varchar("openai_api_key"), // User's personal OpenAI API key
   aiModel: varchar("ai_model").default("gpt-3.5-turbo"), // 'gpt-3.5-turbo' (free tier) or 'gpt-4' (pro)

@@ -18,14 +18,14 @@ export default function Pricing() {
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'stripe' | 'paypal'>('stripe');
 
-  // Check for payment parameter and auto-open payment dialog
+  // Check for payment parameter and auto-redirect to subscription page
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('payment') === 'true' && isAuthenticated) {
-      setIsPaymentDialogOpen(true);
-      // Clean up URL parameter
+      // Clean up URL parameter and redirect to subscription page
       const newUrl = window.location.pathname;
       window.history.replaceState({}, '', newUrl);
+      window.location.href = '/subscribe';
     }
   }, [isAuthenticated]);
 
@@ -75,8 +75,8 @@ export default function Pricing() {
 
   const handleUpgrade = () => {
     if (isAuthenticated) {
-      // User is already logged in, open payment dialog directly
-      setIsPaymentDialogOpen(true);
+      // User is already logged in, redirect to subscription page directly
+      window.location.href = '/subscribe';
     } else {
       // User needs to login first, then redirect to payment
       window.location.href = '/login?upgrade=pro';
@@ -86,23 +86,12 @@ export default function Pricing() {
   const processStripePayment = async () => {
     try {
       toast({
-        title: "Redirecting to Stripe",
+        title: "Redirecting to Payment",
         description: "Setting up your subscription...",
       });
       
-      // This will be implemented once Stripe keys are provided
-      const response = await fetch('/api/create-subscription', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        // Redirect to Stripe checkout or handle subscription
-        window.location.href = data.checkoutUrl || '/dashboard';
-      } else {
-        throw new Error('Subscription creation failed');
-      }
+      // Redirect to the subscription page
+      window.location.href = '/subscribe';
     } catch (error) {
       toast({
         title: "Payment Error",
