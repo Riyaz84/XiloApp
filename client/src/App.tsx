@@ -28,6 +28,7 @@ import NotFound from "@/pages/not-found";
 import SharedMeeting from "@/pages/shared-meeting";
 import Checkout from "@/pages/checkout";
 import Subscribe from "@/pages/subscribe";
+import HealthScores from "@/pages/health-scores";
 import Sidebar from "@/components/sidebar";
 import { ChatbotWidget } from "@/components/chatbot";
 
@@ -199,6 +200,18 @@ function AuthWrapper() {
             <Sidebar />
             <main className="flex-1 ml-64 min-h-screen">
               <Todo />
+            </main>
+            <ChatbotWidget />
+          </div>
+        );
+      }} />
+      <Route path="/health-scores" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return (
+          <div className="min-h-screen flex bg-background">
+            <Sidebar />
+            <main className="flex-1 ml-64 min-h-screen">
+              <HealthScores />
             </main>
             <ChatbotWidget />
           </div>
