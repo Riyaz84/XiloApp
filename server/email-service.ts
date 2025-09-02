@@ -56,7 +56,9 @@ export function generateMeetingConfirmationEmail(
   duration: number,
   location: string,
   description?: string,
-  organizerName?: string
+  organizerName?: string,
+  meetingId?: string,
+  baseUrl?: string
 ): { subject: string; html: string; text: string } {
   const formattedDate = new Date(meetingDate).toLocaleDateString('en-US', {
     weekday: 'long',
@@ -81,6 +83,12 @@ ${description ? `\nDescription: ${description}` : ''}
 
 ${organizerName ? `This meeting has been scheduled by ${organizerName}.` : ''}
 
+PLEASE CONFIRM YOUR ATTENDANCE:
+${meetingId && baseUrl ? `
+• Confirm attendance: ${baseUrl}/api/meeting-response/${meetingId}/confirm
+• Decline meeting: ${baseUrl}/api/meeting-response/${meetingId}/decline
+` : ''}
+
 If you need to reschedule or have any questions, please let us know.
 
 Best regards,
@@ -103,7 +111,13 @@ Zilo Team
     .label { font-weight: bold; color: #374151; }
     .value { color: #6b7280; }
     .footer { margin-top: 30px; text-align: center; color: #6b7280; font-size: 14px; }
-    .button { display: inline-block; background-color: #3b82f6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 20px 0; }
+    .button { display: inline-block; background-color: #3b82f6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px; font-weight: bold; }
+    .button:hover { background-color: #2563eb; }
+    .button.confirm { background-color: #10b981; }
+    .button.confirm:hover { background-color: #059669; }
+    .button.decline { background-color: #ef4444; }
+    .button.decline:hover { background-color: #dc2626; }
+    .buttons-container { text-align: center; margin: 30px 0; background-color: white; padding: 25px; border-radius: 8px; border: 2px solid #e5e7eb; }
   </style>
 </head>
 <body>
@@ -148,6 +162,21 @@ Zilo Team
     </div>
     
     ${organizerName ? `<p><em>This meeting has been scheduled by ${organizerName}.</em></p>` : ''}
+    
+    ${meetingId && baseUrl ? `
+    <div class="buttons-container">
+      <h3 style="color: #374151; margin-top: 0;">Please Confirm Your Attendance</h3>
+      <p style="color: #6b7280; margin-bottom: 20px;">Click one of the buttons below to confirm or decline this meeting:</p>
+      
+      <a href="${baseUrl}/api/meeting-response/${meetingId}/confirm" class="button confirm">
+        ✅ Yes, I'll Attend
+      </a>
+      
+      <a href="${baseUrl}/api/meeting-response/${meetingId}/decline" class="button decline">
+        ❌ I Can't Attend
+      </a>
+    </div>
+    ` : ''}
     
     <p>If you need to reschedule or have any questions, please don't hesitate to reach out.</p>
     

@@ -224,7 +224,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             meetingWithClient.duration || 60,
             meetingWithClient.location || 'TBD',
             meetingWithClient.description || undefined,
-            'Zilo Team'
+            'Zilo Team',
+            meeting.id,
+            process.env.NODE_ENV === 'development' ? 'http://localhost:5000' : 'https://your-app.replit.app'
           );
 
           await sendEmail({
@@ -287,6 +289,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error("Error updating meeting:", error);
       res.status(500).json({ message: "Failed to update meeting" });
+    }
+  });
+
+  // Handle meeting confirmation/decline from email
+  app.get("/api/meeting-response/:id/:action", async (req, res) => {
+    try {
+      const { id, action } = req.params;
+      
+      if (!['confirm', 'decline'].includes(action)) {
+        return res.status(400).send(`
+          <html>
+            <head><title>Invalid Action</title></head>
+            <body style="font-family: Arial, sans-serif; text-align: center; margin: 50px;">
+              <h2>❌ Invalid Action</h2>
+              <p>Please use the correct link from your email.</p>
+            </body>
+          </html>
+        `);
+      }
+
+      // Check if meeting exists
+      const meeting = await storage.getMeeting(id);
+      if (!meeting) {
+        return res.status(404).send(`
+          <html>
+            <head><title>Meeting Not Found</title></head>
+            <body style="font-family: Arial, sans-serif; text-align: center; margin: 50px;">
+              <h2>❌ Meeting Not Found</h2>
+              <p>This meeting may have been cancelled or the link is invalid.</p>
+            </body>
+          </html>
+        `);
+      }
+
+      // Update meeting status based on action
+      const status = action === 'confirm' ? 'confirmed' : 'declined';
+      await storage.updateMeeting(id, { status }, meeting.userId);
+
+      // Send success response
+      const actionText = action === 'confirm' ? 'confirmed' : 'declined';
+      const emoji = action === 'confirm' ? '✅' : '❌';
+      const message = action === 'confirm' 
+        ? 'Thank you for confirming! We look forward to meeting with you.'
+        : 'We understand you can\'t attend. Please contact us if you\'d like to reschedule.';
+
+      res.send(`
+        <html>
+          <head>
+            <title>Meeting ${actionText}</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          </head>
+          <body style="font-family: Arial, sans-serif; text-align: center; margin: 50px; background-color: #f9fafb;">
+            <div style="max-width: 500px; margin: 0 auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+              <h2 style="color: #374151;">${emoji} Meeting ${actionText}</h2>
+              <p style="color: #6b7280; font-size: 16px;">${message}</p>
+              <div style="margin-top: 30px; padding: 20px; background-color: #f3f4f6; border-radius: 8px;">
+                <strong>Meeting:</strong> ${meeting.title}<br>
+                <strong>Date:</strong> ${new Date(meeting.date).toLocaleDateString()}<br>
+                <strong>Time:</strong> ${meeting.time}
+              </div>
+              <p style="color: #9ca3af; font-size: 14px; margin-top: 30px;">
+                This is an automated response from Zilo.
+              </p>
+            </div>
+          </body>
+        </html>
+      `);
+
+      console.log(`✅ Meeting ${actionText}: ${meeting.title} by client`);
+    } catch (error) {
+      console.error('Error handling meeting response:', error);
+      res.status(500).send(`
+        <html>
+          <head><title>Error</title></head>
+          <body style="font-family: Arial, sans-serif; text-align: center; margin: 50px;">
+            <h2>❌ Something went wrong</h2>
+            <p>Please contact support if the problem persists.</p>
+          </body>
+        </html>
+      `);
     }
   });
 
