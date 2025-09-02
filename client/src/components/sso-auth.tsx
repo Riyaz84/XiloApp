@@ -41,7 +41,7 @@ export default function SSOAuth({ onSignIn }: SSOAuthProps) {
     setIsLoading('google');
     try {
       // Dynamic import to avoid loading Firebase if not configured
-      const { signInWithGoogle } = await import('../../../firebase');
+      const { signInWithGoogle } = await import('@/lib/auth');
       await signInWithGoogle();
       onSignIn?.('google');
     } catch (error: any) {
@@ -69,7 +69,7 @@ export default function SSOAuth({ onSignIn }: SSOAuthProps) {
     setIsLoading('apple');
     try {
       // Dynamic import to avoid loading Firebase if not configured
-      const { signInWithApple } = await import('../../../firebase');
+      const { signInWithGoogle } = await import('@/lib/auth');
       await signInWithApple();
       onSignIn?.('apple');
     } catch (error: any) {
@@ -90,7 +90,7 @@ export default function SSOAuth({ onSignIn }: SSOAuthProps) {
       if (!import.meta.env.VITE_FIREBASE_API_KEY) return;
       
       try {
-        const { handleRedirect } = await import('../../../firebase');
+        const { signInWithGoogle } = await import('@/lib/auth');
         const result = await handleRedirect();
         if (result.success && result.user) {
           toast({
