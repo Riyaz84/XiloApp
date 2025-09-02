@@ -64,8 +64,9 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-64 bg-white shadow-lg border-r border-secondary-100 fixed h-full z-30 lg:block flex flex-col" data-testid="sidebar">
-      <div className="p-6 border-b border-secondary-100 flex-shrink-0">
+    <aside className="w-64 bg-white shadow-lg border-r border-secondary-100 fixed h-screen z-30 lg:block" data-testid="sidebar">
+      {/* Header - Fixed */}
+      <div className="p-6 border-b border-secondary-100">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
             <Calendar className="text-white w-6 h-6" />
@@ -80,59 +81,63 @@ export default function Sidebar() {
         </div>
       </div>
       
-      <nav className="px-4 pt-4 flex-1 overflow-y-auto min-h-0">
-        <ul className="space-y-2 pb-4">
-          {navigation.map((item) => {
-            const active = isActive(item.href);
-            const isLocked = !item.isFree && !isPro;
-            
-            return (
-              <li key={item.name}>
-                {isLocked ? (
-                  <Link href="/pricing">
-                    <div className={`
-                      flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer
-                      text-secondary-400 hover:bg-secondary-50 relative
-                    `} data-testid={`nav-${item.name.toLowerCase()}-locked`}>
-                      <item.icon className="w-5 h-5" />
-                      <span>{item.name}</span>
-                      <div className="flex-1"></div>
-                      <Lock className="w-4 h-4 text-secondary-400" />
-                      <Badge variant="outline" className="text-xs bg-gradient-to-r from-yellow-400 to-yellow-600 text-white border-yellow-500">
-                        Pro
-                      </Badge>
-                    </div>
-                  </Link>
-                ) : (
-                  <Link href={item.href}>
-                    <div className={`
-                      flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer
-                      ${active 
-                        ? 'bg-primary-50 text-primary-600 font-medium' 
-                        : 'text-secondary-500 hover:bg-secondary-50'
-                      }
-                    `} data-testid={`nav-${item.name.toLowerCase()}`}>
-                      <item.icon className="w-5 h-5" />
-                      <span>{item.name}</span>
-                    </div>
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      {/* Scrollable Navigation */}
+      <div className="flex-1 overflow-y-auto" style={{ height: 'calc(100vh - 120px - 180px)' }}>
+        <nav className="p-4">
+          <ul className="space-y-2">
+            {navigation.map((item) => {
+              const active = isActive(item.href);
+              const isLocked = !item.isFree && !isPro;
+              
+              return (
+                <li key={item.name}>
+                  {isLocked ? (
+                    <Link href="/pricing">
+                      <div className={`
+                        flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer
+                        text-secondary-400 hover:bg-secondary-50 relative
+                      `} data-testid={`nav-${item.name.toLowerCase()}-locked`}>
+                        <item.icon className="w-5 h-5" />
+                        <span>{item.name}</span>
+                        <div className="flex-1"></div>
+                        <Lock className="w-4 h-4 text-secondary-400" />
+                        <Badge variant="outline" className="text-xs bg-gradient-to-r from-yellow-400 to-yellow-600 text-white border-yellow-500">
+                          Pro
+                        </Badge>
+                      </div>
+                    </Link>
+                  ) : (
+                    <Link href={item.href}>
+                      <div className={`
+                        flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer
+                        ${active 
+                          ? 'bg-primary-50 text-primary-600 font-medium' 
+                          : 'text-secondary-500 hover:bg-secondary-50'
+                        }
+                      `} data-testid={`nav-${item.name.toLowerCase()}`}>
+                        <item.icon className="w-5 h-5" />
+                        <span>{item.name}</span>
+                      </div>
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
       
-      <div className="p-4 border-t border-secondary-100 flex-shrink-0">
-        <div className="bg-accent-50 p-4 rounded-lg">
-          <div className="flex items-center space-x-2 mb-2">
+      {/* Footer - Fixed */}
+      <div className="p-4 border-t border-secondary-100">
+        <div className="bg-accent-50 p-3 rounded-lg">
+          <div className="flex items-center space-x-2 mb-1">
             <Shield className="text-accent-600 w-4 h-4" />
-            <span className="text-sm font-medium text-accent-600">{t('features.enterpriseSecurity')}</span>
+            <span className="text-xs font-medium text-accent-600">{t('features.enterpriseSecurity')}</span>
           </div>
           <p className="text-xs text-secondary-500">SSO enabled with advanced encryption</p>
         </div>
         
-        <div className="mt-4">
+        <div className="mt-3">
           <Button
             onClick={() => window.location.href = '/api/logout'}
             variant="outline"
