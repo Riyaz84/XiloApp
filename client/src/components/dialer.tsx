@@ -51,6 +51,13 @@ interface DIDNumber {
   features: string[];
 }
 
+interface Country {
+  code: string;
+  name: string;
+  flag: string;
+  dialCode: string;
+}
+
 interface CallLog {
   id: string;
   direction: 'inbound' | 'outbound';
@@ -76,8 +83,68 @@ export default function Dialer({ className }: DialerProps) {
   });
   const [smsMessage, setSmsMessage] = useState("");
   const [showDIDDialog, setShowDIDDialog] = useState(false);
+  const [selectedCountry, setSelectedCountry] = useState<string>("");
+  const [selectedAreaCode, setSelectedAreaCode] = useState<string>("");
+  const [availableNumbers, setAvailableNumbers] = useState<any[]>([]);
+  const [searchingNumbers, setSearchingNumbers] = useState(false);
   const { toast } = useToast();
   const callTimerRef = useRef<NodeJS.Timeout>();
+
+  // Countries data with flags
+  const countries: Country[] = [
+    { code: "US", name: "United States", flag: "🇺🇸", dialCode: "+1" },
+    { code: "CA", name: "Canada", flag: "🇨🇦", dialCode: "+1" },
+    { code: "GB", name: "United Kingdom", flag: "🇬🇧", dialCode: "+44" },
+    { code: "FR", name: "France", flag: "🇫🇷", dialCode: "+33" },
+    { code: "DE", name: "Germany", flag: "🇩🇪", dialCode: "+49" },
+    { code: "IT", name: "Italy", flag: "🇮🇹", dialCode: "+39" },
+    { code: "ES", name: "Spain", flag: "🇪🇸", dialCode: "+34" },
+    { code: "NL", name: "Netherlands", flag: "🇳🇱", dialCode: "+31" },
+    { code: "BE", name: "Belgium", flag: "🇧🇪", dialCode: "+32" },
+    { code: "CH", name: "Switzerland", flag: "🇨🇭", dialCode: "+41" },
+    { code: "AT", name: "Austria", flag: "🇦🇹", dialCode: "+43" },
+    { code: "SE", name: "Sweden", flag: "🇸🇪", dialCode: "+46" },
+    { code: "NO", name: "Norway", flag: "🇳🇴", dialCode: "+47" },
+    { code: "DK", name: "Denmark", flag: "🇩🇰", dialCode: "+45" },
+    { code: "FI", name: "Finland", flag: "🇫🇮", dialCode: "+358" },
+    { code: "PL", name: "Poland", flag: "🇵🇱", dialCode: "+48" },
+    { code: "CZ", name: "Czech Republic", flag: "🇨🇿", dialCode: "+420" },
+    { code: "HU", name: "Hungary", flag: "🇭🇺", dialCode: "+36" },
+    { code: "RO", name: "Romania", flag: "🇷🇴", dialCode: "+40" },
+    { code: "BG", name: "Bulgaria", flag: "🇧🇬", dialCode: "+359" },
+    { code: "HR", name: "Croatia", flag: "🇭🇷", dialCode: "+385" },
+    { code: "SI", name: "Slovenia", flag: "🇸🇮", dialCode: "+386" },
+    { code: "SK", name: "Slovakia", flag: "🇸🇰", dialCode: "+421" },
+    { code: "LT", name: "Lithuania", flag: "🇱🇹", dialCode: "+370" },
+    { code: "LV", name: "Latvia", flag: "🇱🇻", dialCode: "+371" },
+    { code: "EE", name: "Estonia", flag: "🇪🇪", dialCode: "+372" },
+    { code: "IE", name: "Ireland", flag: "🇮🇪", dialCode: "+353" },
+    { code: "PT", name: "Portugal", flag: "🇵🇹", dialCode: "+351" },
+    { code: "GR", name: "Greece", flag: "🇬🇷", dialCode: "+30" },
+    { code: "AU", name: "Australia", flag: "🇦🇺", dialCode: "+61" },
+    { code: "NZ", name: "New Zealand", flag: "🇳🇿", dialCode: "+64" },
+    { code: "JP", name: "Japan", flag: "🇯🇵", dialCode: "+81" },
+    { code: "KR", name: "South Korea", flag: "🇰🇷", dialCode: "+82" },
+    { code: "SG", name: "Singapore", flag: "🇸🇬", dialCode: "+65" },
+    { code: "HK", name: "Hong Kong", flag: "🇭🇰", dialCode: "+852" },
+    { code: "TW", name: "Taiwan", flag: "🇹🇼", dialCode: "+886" },
+    { code: "IN", name: "India", flag: "🇮🇳", dialCode: "+91" },
+    { code: "BR", name: "Brazil", flag: "🇧🇷", dialCode: "+55" },
+    { code: "MX", name: "Mexico", flag: "🇲🇽", dialCode: "+52" },
+    { code: "AR", name: "Argentina", flag: "🇦🇷", dialCode: "+54" },
+    { code: "CL", name: "Chile", flag: "🇨🇱", dialCode: "+56" },
+    { code: "CO", name: "Colombia", flag: "🇨🇴", dialCode: "+57" },
+    { code: "PE", name: "Peru", flag: "🇵🇪", dialCode: "+51" },
+    { code: "VE", name: "Venezuela", flag: "🇻🇪", dialCode: "+58" },
+    { code: "UY", name: "Uruguay", flag: "🇺🇾", dialCode: "+598" },
+    { code: "PY", name: "Paraguay", flag: "🇵🇾", dialCode: "+595" },
+    { code: "BO", name: "Bolivia", flag: "🇧🇴", dialCode: "+591" },
+    { code: "EC", name: "Ecuador", flag: "🇪🇨", dialCode: "+593" },
+    { code: "ZA", name: "South Africa", flag: "🇿🇦", dialCode: "+27" },
+    { code: "IL", name: "Israel", flag: "🇮🇱", dialCode: "+972" },
+    { code: "RU", name: "Russia", flag: "🇷🇺", dialCode: "+7" },
+    { code: "TR", name: "Turkey", flag: "🇹🇷", dialCode: "+90" }
+  ];
 
   // API queries
   const { data: didNumbers = [], isLoading: didLoading } = useQuery<DIDNumber[]>({
@@ -156,6 +223,52 @@ export default function Dialer({ className }: DialerProps) {
       toast({
         title: "SMS Failed",
         description: "Unable to send message. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Search numbers mutation
+  const searchNumbersMutation = useMutation({
+    mutationFn: async ({ country, areaCode }: { country: string; areaCode?: string }) => {
+      const params = new URLSearchParams({ country });
+      if (areaCode) params.append('area_code', areaCode);
+      return await apiRequest("GET", `/api/dialer/numbers/search?${params.toString()}`);
+    },
+    onSuccess: (data) => {
+      setAvailableNumbers(data.numbers || []);
+      setSearchingNumbers(false);
+    },
+    onError: (error) => {
+      toast({
+        title: "Search Failed",
+        description: "Unable to search available numbers. Please try again.",
+        variant: "destructive",
+      });
+      setSearchingNumbers(false);
+    },
+  });
+
+  // Purchase number mutation
+  const purchaseNumberMutation = useMutation({
+    mutationFn: async (numberData: any) => {
+      return await apiRequest("POST", "/api/dialer/numbers/purchase", numberData);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Number Purchased",
+        description: "DID number purchased successfully!",
+      });
+      setShowDIDDialog(false);
+      setAvailableNumbers([]);
+      setSelectedCountry("");
+      setSelectedAreaCode("");
+      queryClient.invalidateQueries({ queryKey: ["/api/dialer/did-numbers"] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Purchase Failed",
+        description: "Unable to purchase number. Please try again.",
         variant: "destructive",
       });
     },
@@ -296,6 +409,48 @@ export default function Dialer({ className }: DialerProps) {
     });
   };
 
+  // Handle search for available numbers
+  const handleSearchNumbers = () => {
+    if (!selectedCountry) {
+      toast({
+        title: "Error",
+        description: "Please select a country first",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSearchingNumbers(true);
+    setAvailableNumbers([]);
+    searchNumbersMutation.mutate({
+      country: selectedCountry,
+      areaCode: selectedAreaCode || undefined
+    });
+  };
+
+  // Handle purchase number
+  const handlePurchaseNumber = (number: any) => {
+    const selectedCountryData = countries.find(c => c.code === selectedCountry);
+    if (!selectedCountryData) {
+      toast({
+        title: "Error",
+        description: "Please select a country first",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    purchaseNumberMutation.mutate({
+      numberId: number.id,
+      number: number.number,
+      country: selectedCountry,
+      areaCode: number.area_code || "",
+      monthlyPrice: number.monthly_price,
+      setupFee: number.setup_fee || 0,
+      destination: `sip:user@${selectedCountryData.dialCode.replace('+', '')}.example.com`
+    });
+  };
+
   const formatDuration = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -330,29 +485,113 @@ export default function Dialer({ className }: DialerProps) {
                   Buy DID
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>Purchase DID Number</DialogTitle>
                 </DialogHeader>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>Country</Label>
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select country" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="us">United States</SelectItem>
-                        <SelectItem value="ca">Canada</SelectItem>
-                        <SelectItem value="uk">United Kingdom</SelectItem>
-                      </SelectContent>
-                    </Select>
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Country</Label>
+                      <Select value={selectedCountry} onValueChange={setSelectedCountry}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select country" />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-60">
+                          {countries.map((country) => (
+                            <SelectItem key={country.code} value={country.code}>
+                              <div className="flex items-center gap-2">
+                                <span className="text-lg">{country.flag}</span>
+                                <span>{country.name}</span>
+                                <span className="text-gray-500 text-sm">{country.dialCode}</span>
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Area Code (Optional)</Label>
+                      <Input 
+                        value={selectedAreaCode}
+                        onChange={(e) => setSelectedAreaCode(e.target.value)}
+                        placeholder="e.g., 212, 415, 646" 
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label>Area Code</Label>
-                    <Input placeholder="e.g., 212, 415, 646" />
-                  </div>
-                  <Button className="w-full">Search Available Numbers</Button>
+                  
+                  <Button 
+                    className="w-full" 
+                    onClick={handleSearchNumbers}
+                    disabled={!selectedCountry || searchingNumbers}
+                    data-testid="search-numbers-button"
+                  >
+                    {searchingNumbers ? "Searching..." : "Search Available Numbers"}
+                  </Button>
+
+                  {/* Available Numbers */}
+                  {availableNumbers.length > 0 && (
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold">Available Numbers</h3>
+                      <div className="grid gap-3 max-h-60 overflow-y-auto">
+                        {availableNumbers.map((number) => (
+                          <div
+                            key={number.id}
+                            className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50"
+                          >
+                            <div className="flex-1">
+                              <p className="font-medium text-lg">{number.number}</p>
+                              <div className="flex items-center gap-2 mt-1">
+                                {countries.find(c => c.code === selectedCountry)?.flag}
+                                <span className="text-sm text-gray-600">
+                                  {countries.find(c => c.code === selectedCountry)?.name}
+                                </span>
+                                {number.area_code && (
+                                  <Badge variant="outline" className="text-xs">
+                                    Area {number.area_code}
+                                  </Badge>
+                                )}
+                                {number.features.map((feature: string) => (
+                                  <Badge key={feature} variant="secondary" className="text-xs">
+                                    {feature}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="text-right mr-4">
+                              <p className="font-medium">{formatCurrency(number.monthly_price)}/mo</p>
+                              {number.setup_fee > 0 && (
+                                <p className="text-sm text-gray-500">
+                                  Setup: {formatCurrency(number.setup_fee)}
+                                </p>
+                              )}
+                            </div>
+                            <Button
+                              size="sm"
+                              onClick={() => handlePurchaseNumber(number)}
+                              disabled={purchaseNumberMutation.isPending}
+                              data-testid={`purchase-number-${number.id}`}
+                            >
+                              {purchaseNumberMutation.isPending ? "Purchasing..." : "Purchase"}
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {searchingNumbers && (
+                    <div className="text-center py-8">
+                      <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+                      <p className="text-gray-600">Searching for available numbers...</p>
+                    </div>
+                  )}
+
+                  {!searchingNumbers && availableNumbers.length === 0 && selectedCountry && (
+                    <div className="text-center py-8 text-gray-500">
+                      <p>No numbers found. Try a different area code or country.</p>
+                    </div>
+                  )}
                 </div>
               </DialogContent>
             </Dialog>
