@@ -395,6 +395,228 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // CRM API Routes
+  app.get("/api/crm/pipeline", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      // Mock pipeline data - in real app, this would come from database
+      const pipelineData = {
+        leads: 12,
+        prospects: 8,
+        activeClients: await storage.getClientsByUser(userId).then(clients => clients.length),
+        vipClients: 5,
+        leadsTrend: "+3 this week",
+        prospectsTrend: "+2 this week"
+      };
+
+      res.json(pipelineData);
+    } catch (error) {
+      console.error("Error fetching pipeline data:", error);
+      res.status(500).json({ message: "Failed to fetch pipeline data" });
+    }
+  });
+
+  app.get("/api/crm/revenue", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      // Mock revenue data - in real app, this would come from database
+      const revenueData = {
+        thisMonth: 45200,
+        forecast: 52000,
+        pipelineValue: 125400,
+        growth: "+12%",
+        status: "On Track"
+      };
+
+      res.json(revenueData);
+    } catch (error) {
+      console.error("Error fetching revenue data:", error);
+      res.status(500).json({ message: "Failed to fetch revenue data" });
+    }
+  });
+
+  app.get("/api/crm/communications", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      // Mock communication history - in real app, this would come from database
+      const communications = [
+        {
+          id: "1",
+          type: "call",
+          client: "TechCorp",
+          title: "Call with TechCorp",
+          description: "Discussed project timeline and requirements",
+          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
+          icon: "phone"
+        },
+        {
+          id: "2",
+          type: "email",
+          client: "StartupXYZ",
+          title: "Email to StartupXYZ",
+          description: "Sent proposal and meeting invitation",
+          timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), // 5 hours ago
+          icon: "mail"
+        },
+        {
+          id: "3",
+          type: "meeting",
+          client: "DesignCo",
+          title: "Meeting with DesignCo",
+          description: "Strategy review session completed",
+          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
+          icon: "calendar"
+        }
+      ];
+
+      res.json(communications);
+    } catch (error) {
+      console.error("Error fetching communications:", error);
+      res.status(500).json({ message: "Failed to fetch communications" });
+    }
+  });
+
+  app.get("/api/crm/reminders", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      // Mock follow-up reminders - in real app, this would come from database
+      const reminders = [
+        {
+          id: "1",
+          client: "TechCorp",
+          title: "Follow-up: TechCorp",
+          description: "Send contract amendments - Due: Yesterday",
+          priority: "overdue",
+          dueDate: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+        },
+        {
+          id: "2",
+          client: "StartupXYZ",
+          title: "Check-in: StartupXYZ",
+          description: "Schedule progress review meeting",
+          priority: "today",
+          dueDate: new Date().toISOString()
+        },
+        {
+          id: "3",
+          client: "DesignCo",
+          title: "Proposal: DesignCo",
+          description: "Send updated project proposal",
+          priority: "tomorrow",
+          dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+        }
+      ];
+
+      res.json(reminders);
+    } catch (error) {
+      console.error("Error fetching reminders:", error);
+      res.status(500).json({ message: "Failed to fetch reminders" });
+    }
+  });
+
+  app.get("/api/crm/health-scores", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      // Mock client health scores - in real app, this would be calculated from various metrics
+      const healthScores = [
+        {
+          id: "1",
+          client: "TechCorp",
+          initials: "TC",
+          duration: "8 months",
+          score: 85,
+          status: "healthy"
+        },
+        {
+          id: "2",
+          client: "StartupXYZ",
+          initials: "SX",
+          duration: "3 months",
+          score: 65,
+          status: "warning"
+        },
+        {
+          id: "3",
+          client: "DesignCo",
+          initials: "DC",
+          duration: "1 month",
+          score: 45,
+          status: "risk"
+        }
+      ];
+
+      res.json(healthScores);
+    } catch (error) {
+      console.error("Error fetching health scores:", error);
+      res.status(500).json({ message: "Failed to fetch health scores" });
+    }
+  });
+
+  app.get("/api/crm/deals", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      // Mock active deals - in real app, this would come from database
+      const deals = [
+        {
+          id: "1",
+          client: "TechCorp",
+          title: "Enterprise Package - TechCorp",
+          value: 25000,
+          probability: 85,
+          closeDate: "2024-12-15",
+          status: "negotiation"
+        },
+        {
+          id: "2",
+          client: "StartupXYZ",
+          title: "Consulting Service - StartupXYZ",
+          value: 12500,
+          probability: 60,
+          closeDate: "2024-12-20",
+          status: "proposal"
+        },
+        {
+          id: "3",
+          client: "DesignCo",
+          title: "Design Partnership - DesignCo",
+          value: 8000,
+          probability: 40,
+          closeDate: "2025-01-05",
+          status: "discovery"
+        }
+      ];
+
+      res.json(deals);
+    } catch (error) {
+      console.error("Error fetching deals:", error);
+      res.status(500).json({ message: "Failed to fetch deals" });
+    }
+  });
+
   // Handle meeting confirmation/decline from email
   app.get("/api/meeting-response/:id/:action", async (req, res) => {
     try {
