@@ -95,6 +95,11 @@ export default function Sidebar() {
                 <p className="text-sm font-medium text-secondary-700 truncate" data-testid="text-user-name">
                   {user.displayName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email}
                 </p>
+                {user.title && (
+                  <p className="text-xs text-secondary-600 truncate font-medium" data-testid="text-user-title">
+                    {user.title}
+                  </p>
+                )}
                 <p className="text-xs text-secondary-500 truncate" data-testid="text-user-email">
                   {user.email}
                 </p>

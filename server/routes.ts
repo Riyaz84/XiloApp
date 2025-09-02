@@ -122,13 +122,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Unauthorized - Please log in" });
       }
 
-      const { firstName, lastName, displayName, timezone } = req.body;
+      const { firstName, lastName, displayName, title, timezone } = req.body;
 
       // Update user profile information
       const updates: any = {};
       if (firstName !== undefined) updates.firstName = firstName.trim() || null;
       if (lastName !== undefined) updates.lastName = lastName.trim() || null;
       if (displayName !== undefined) updates.displayName = displayName.trim() || null;
+      if (title !== undefined) updates.title = title.trim() || null;
       if (timezone !== undefined) updates.timezone = timezone;
 
       const user = await storage.updateUser(userId, updates);

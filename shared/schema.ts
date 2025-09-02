@@ -33,6 +33,7 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   displayName: varchar("display_name"), // Full display name from SSO
+  title: varchar("title"), // Job title/position (e.g., "Founder & CEO")
   profileImageUrl: varchar("profile_image_url"),
   provider: varchar("provider"), // 'google', 'apple', 'email'
   providerId: varchar("provider_id"), // Specific provider ID (google.com, facebook.com, etc.)

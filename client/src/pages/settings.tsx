@@ -111,7 +111,7 @@ export default function SettingsPage() {
 
   // Profile update mutation
   const updateProfileMutation = useMutation({
-    mutationFn: async (profileData: { firstName: string; lastName: string; displayName: string; timezone: string }) => {
+    mutationFn: async (profileData: { firstName: string; lastName: string; displayName: string; title: string; timezone: string }) => {
       return apiRequest("PUT", "/api/user/profile", profileData);
     },
     onSuccess: () => {
@@ -137,13 +137,15 @@ export default function SettingsPage() {
     // Get form values
     const firstName = (document.getElementById('firstName') as HTMLInputElement)?.value || '';
     const lastName = (document.getElementById('lastName') as HTMLInputElement)?.value || '';
-    const displayName = `${firstName} ${lastName}`.trim();
+    const displayName = (document.getElementById('displayName') as HTMLInputElement)?.value || `${firstName} ${lastName}`.trim();
+    const title = (document.getElementById('title') as HTMLInputElement)?.value || '';
     const timezone = 'utc'; // Default for now
 
     updateProfileMutation.mutate({
       firstName,
       lastName,
       displayName,
+      title,
       timezone
     });
   };
@@ -268,6 +270,16 @@ export default function SettingsPage() {
                     placeholder="John Doe" 
                     defaultValue={user?.displayName || ''} 
                     data-testid="input-display-name"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="title">Job Title</Label>
+                  <Input 
+                    id="title" 
+                    placeholder="Founder & CEO" 
+                    defaultValue={user?.title || ''} 
+                    data-testid="input-title"
                   />
                 </div>
                 
