@@ -260,6 +260,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Public shared meeting endpoint - no authentication required
+  app.get("/api/meetings/shared/:id", async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const meeting = await storage.getMeeting(id);
+      
+      if (!meeting) {
+        return res.status(404).json({ message: "Meeting not found" });
+      }
+
+      // Return meeting data with client info for public sharing
+      // Remove sensitive data like internal notes
+      const publicMeeting = {
+        id: meeting.id,
+        title: meeting.title,
+        description: meeting.description,
+        date: meeting.date,
+        time: meeting.time,
+        duration: meeting.duration,
+        location: meeting.location,
+        type: meeting.type,
+        status: meeting.status,
+        isVideoCall: meeting.isVideoCall,
+        videoCallPin: meeting.videoCallPin ? '••••' : null, // Mask PIN but show if exists
+        client: {
+          name: meeting.client.name,
+          email: meeting.client.email,
+          phone: meeting.client.phone,
+          company: meeting.client.company
+        }
+      };
+      
+      res.json(publicMeeting);
+    } catch (error) {
+      console.error("Error fetching shared meeting:", error);
+      res.status(500).json({ message: "Failed to fetch meeting details" });
+    }
+  });
+
   app.post("/api/meetings", async (req: any, res) => {
     try {
       // Get user from session - this app uses Firebase auth with session sync

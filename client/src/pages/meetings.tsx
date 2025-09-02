@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Calendar, Clock, Edit, Trash2, MapPin, Video, Brain, FileText, BarChart3, Phone } from "lucide-react";
+import { Plus, Search, Calendar, Clock, Edit, Trash2, MapPin, Video, Brain, FileText, BarChart3, Phone, Share2 } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
 import VideoCall from "@/components/video-call";
 import { MeetingTranscript } from "@/components/meeting-transcript";
@@ -106,6 +106,39 @@ export default function Meetings() {
   const handleDelete = (meetingId: string) => {
     if (window.confirm("Are you sure you want to delete this meeting?")) {
       deleteMutation.mutate(meetingId);
+    }
+  };
+
+  const handleShareMeeting = async (meeting: MeetingWithClient) => {
+    const shareUrl = `${window.location.origin}/meetings/shared/${meeting.id}`;
+    
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast({
+        title: "Link Copied",
+        description: `Meeting link for "${meeting.title}" has been copied to clipboard`,
+      });
+    } catch (error) {
+      // Fallback for browsers that don't support clipboard API
+      const textArea = document.createElement("textarea");
+      textArea.value = shareUrl;
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        toast({
+          title: "Link Copied", 
+          description: `Meeting link for "${meeting.title}" has been copied to clipboard`,
+        });
+      } catch (fallbackError) {
+        toast({
+          title: "Share Link",
+          description: shareUrl,
+          variant: "default",
+        });
+      }
+      document.body.removeChild(textArea);
     }
   };
 
@@ -375,6 +408,15 @@ export default function Meetings() {
                         data-testid={`button-view-details-${meeting.id}`}
                       >
                         <Brain className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleShareMeeting(meeting)}
+                        className="text-blue-500 hover:text-blue-600"
+                        data-testid={`button-share-meeting-${meeting.id}`}
+                      >
+                        <Share2 className="w-4 h-4" />
                       </Button>
                       <Button
                         variant="ghost"
