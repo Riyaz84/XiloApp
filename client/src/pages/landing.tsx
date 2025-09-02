@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { Calendar, Users, BarChart3, Shield, ArrowRight, Star, CheckCircle, LogOut } from "lucide-react";
+import { Calendar, Users, BarChart3, Shield, ArrowRight, Star, CheckCircle, LogOut, Menu, X } from "lucide-react";
 import { Link } from "wouter";
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { signOut } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
@@ -11,6 +12,7 @@ export default function Landing() {
   const { isAuthenticated, user } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleSignOut = async () => {
     try {
@@ -38,20 +40,22 @@ export default function Landing() {
       
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
         {/* Navigation */}
-        <nav className="flex flex-col sm:flex-row justify-between items-center mb-8 sm:mb-16 space-y-4 sm:space-y-0">
+        <nav className="flex justify-between items-center mb-8 sm:mb-16">
+          {/* Logo */}
           <div className="flex items-center space-x-3">
             <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
               <Calendar className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
             <span className="text-xl sm:text-2xl font-bold">Xilo</span>
           </div>
-          <div className="flex flex-wrap justify-center sm:justify-start space-x-2 sm:space-x-6 items-center">
+
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center space-x-6">
             <LanguageSwitcher />
             <Button 
               onClick={() => window.location.href = '/product'}
               variant="ghost"
-              size="sm"
-              className="text-white hover:text-purple-200 transition-colors text-sm sm:text-base"
+              className="text-white hover:text-purple-200 transition-colors"
               data-testid="nav-product"
             >
               {t('nav.product')}
@@ -59,8 +63,7 @@ export default function Landing() {
             <Button 
               onClick={() => window.location.href = '/use-cases'}
               variant="ghost"
-              size="sm"
-              className="text-white hover:text-purple-200 transition-colors text-sm sm:text-base"
+              className="text-white hover:text-purple-200 transition-colors"
               data-testid="nav-usecases"
             >
               {t('nav.usecases')}
@@ -68,8 +71,7 @@ export default function Landing() {
             <Button 
               onClick={() => window.location.href = '/pricing'}
               variant="ghost"
-              size="sm"
-              className="text-white hover:text-purple-200 transition-colors text-sm sm:text-base"
+              className="text-white hover:text-purple-200 transition-colors"
               data-testid="nav-pricing"
             >
               {t('nav.pricing')}
@@ -77,21 +79,19 @@ export default function Landing() {
             <Button 
               onClick={() => window.location.href = '/contact'}
               variant="ghost"
-              size="sm"
-              className="text-white hover:text-purple-200 transition-colors text-sm sm:text-base"
+              className="text-white hover:text-purple-200 transition-colors"
               data-testid="nav-contact"
             >
               Contact
             </Button>
             {isAuthenticated ? (
               <>
-                <span className="text-white text-sm sm:text-base hidden sm:block">
+                <span className="text-white text-sm">
                   {t('nav.welcome')}, {user?.firstName || user?.email}!
                 </span>
                 <Button 
                   onClick={() => window.location.href = '/dashboard'}
-                  size="sm"
-                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-4 sm:px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg text-sm sm:text-base"
+                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
                   data-testid="nav-dashboard"
                 >
                   {t('nav.dashboard')}
@@ -108,15 +108,148 @@ export default function Landing() {
             ) : (
               <Button 
                 onClick={() => window.location.href = '/login'}
-                size="sm"
-                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-4 sm:px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg text-sm sm:text-base"
+                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
                 data-testid="nav-login"
               >
                 {t('nav.signin')}
               </Button>
             )}
           </div>
+
+          {/* Mobile Hamburger Button */}
+          <div className="lg:hidden">
+            <Button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              variant="ghost"
+              size="sm"
+              className="text-white hover:text-purple-200 transition-colors"
+              data-testid="mobile-menu-button"
+            >
+              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </Button>
+          </div>
         </nav>
+
+        {/* Mobile Menu Overlay */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm">
+            <div className="flex flex-col h-full">
+              {/* Mobile Menu Header */}
+              <div className="flex justify-between items-center p-6 border-b border-slate-700/50">
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
+                    <Calendar className="w-5 h-5 text-white" />
+                  </div>
+                  <span className="text-xl font-bold text-white">Xilo</span>
+                </div>
+                <Button
+                  onClick={() => setMobileMenuOpen(false)}
+                  variant="ghost"
+                  size="sm"
+                  className="text-white hover:text-purple-200 transition-colors"
+                >
+                  <X className="h-6 w-6" />
+                </Button>
+              </div>
+
+              {/* Mobile Menu Items */}
+              <div className="flex-1 px-6 py-8 space-y-6">
+                <LanguageSwitcher />
+                
+                <Button 
+                  onClick={() => {
+                    window.location.href = '/product';
+                    setMobileMenuOpen(false);
+                  }}
+                  variant="ghost"
+                  className="w-full justify-start text-white hover:text-purple-200 hover:bg-purple-500/20 transition-colors text-lg py-4"
+                  data-testid="mobile-nav-product"
+                >
+                  {t('nav.product')}
+                </Button>
+                
+                <Button 
+                  onClick={() => {
+                    window.location.href = '/use-cases';
+                    setMobileMenuOpen(false);
+                  }}
+                  variant="ghost"
+                  className="w-full justify-start text-white hover:text-purple-200 hover:bg-purple-500/20 transition-colors text-lg py-4"
+                  data-testid="mobile-nav-usecases"
+                >
+                  {t('nav.usecases')}
+                </Button>
+                
+                <Button 
+                  onClick={() => {
+                    window.location.href = '/pricing';
+                    setMobileMenuOpen(false);
+                  }}
+                  variant="ghost"
+                  className="w-full justify-start text-white hover:text-purple-200 hover:bg-purple-500/20 transition-colors text-lg py-4"
+                  data-testid="mobile-nav-pricing"
+                >
+                  {t('nav.pricing')}
+                </Button>
+                
+                <Button 
+                  onClick={() => {
+                    window.location.href = '/contact';
+                    setMobileMenuOpen(false);
+                  }}
+                  variant="ghost"
+                  className="w-full justify-start text-white hover:text-purple-200 hover:bg-purple-500/20 transition-colors text-lg py-4"
+                  data-testid="mobile-nav-contact"
+                >
+                  Contact
+                </Button>
+
+                {isAuthenticated ? (
+                  <div className="space-y-4 pt-6 border-t border-slate-700/50">
+                    <p className="text-slate-300 text-sm px-4">
+                      {t('nav.welcome')}, {user?.firstName || user?.email}!
+                    </p>
+                    <Button 
+                      onClick={() => {
+                        window.location.href = '/dashboard';
+                        setMobileMenuOpen(false);
+                      }}
+                      className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-4 text-lg rounded-lg font-medium transition-all duration-200 shadow-lg"
+                      data-testid="mobile-nav-dashboard"
+                    >
+                      {t('nav.dashboard')}
+                    </Button>
+                    <Button 
+                      onClick={() => {
+                        handleSignOut();
+                        setMobileMenuOpen(false);
+                      }}
+                      variant="ghost"
+                      className="w-full justify-start text-red-300 hover:text-red-200 hover:bg-red-500/20 transition-colors text-lg py-4"
+                      data-testid="mobile-button-signout"
+                    >
+                      <LogOut className="w-5 h-5 mr-3" />
+                      {t('auth.signOut')}
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="pt-6 border-t border-slate-700/50">
+                    <Button 
+                      onClick={() => {
+                        window.location.href = '/login';
+                        setMobileMenuOpen(false);
+                      }}
+                      className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-4 text-lg rounded-lg font-medium transition-all duration-200 shadow-lg"
+                      data-testid="mobile-nav-login"
+                    >
+                      {t('nav.signin')}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Hero Section */}
         <div className="text-center mb-12 sm:mb-20 px-4">
