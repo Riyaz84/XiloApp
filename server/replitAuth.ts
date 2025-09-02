@@ -117,12 +117,18 @@ export async function setupAuth(app: Express) {
 
   app.get("/api/logout", (req, res) => {
     req.logout(() => {
-      res.redirect(
-        client.buildEndSessionUrl(config, {
+      try {
+        // Try to build the external logout URL, but fallback to local redirect if it fails
+        const logoutUrl = client.buildEndSessionUrl(config, {
           client_id: process.env.REPL_ID!,
           post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
-        }).href
-      );
+        }).href;
+        res.redirect(logoutUrl);
+      } catch (error) {
+        // Fallback to local redirect if external logout fails
+        console.warn('External logout failed, redirecting locally:', error);
+        res.redirect('/');
+      }
     });
   });
 }
