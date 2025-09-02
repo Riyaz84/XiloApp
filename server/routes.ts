@@ -234,10 +234,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Subscription routes
   app.get("/api/subscription/status", async (req: any, res) => {
     try {
+      // Get user from Firebase UID from the session or query
+      const firebaseUid = req.query.firebaseUid || req.session?.firebaseUid;
+      
+      if (!firebaseUid) {
+        return res.json({
+          status: "free",
+          hasActive: false,
+          plan: PLANS["free"]
+        });
+      }
+
+      // Get user by Firebase UID
+      const user = await storage.getUserByFirebaseUid(firebaseUid as string);
+      
+      if (!user) {
+        return res.json({
+          status: "free",
+          hasActive: false,
+          plan: PLANS["free"]
+        });
+      }
+
+      const status = user.subscriptionStatus || "free";
+      const hasActive = status === "active" && 
+        !!user.subscriptionEndDate && 
+        new Date(user.subscriptionEndDate) > new Date();
+
+      const plan = PLANS[status === "active" ? "pro" : "free"];
+
       res.json({
-        status: "free",
-        hasActive: false,
-        plan: PLANS["free"]
+        status: hasActive ? "active" : "free",
+        hasActive,
+        plan
       });
     } catch (error) {
       console.error("Error fetching subscription status:", error);
