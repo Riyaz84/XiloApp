@@ -170,7 +170,7 @@ export default function Dialer({ className }: DialerProps) {
         didNumberId
       });
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       setCallState(prev => ({ 
         ...prev, 
         callId: data.callId,
@@ -235,7 +235,7 @@ export default function Dialer({ className }: DialerProps) {
       if (areaCode) params.append('area_code', areaCode);
       return await apiRequest("GET", `/api/dialer/numbers/search?${params.toString()}`);
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       setAvailableNumbers(data.numbers || []);
       setSearchingNumbers(false);
     },
