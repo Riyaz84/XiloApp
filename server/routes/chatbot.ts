@@ -3,8 +3,11 @@ import { Ollama } from "ollama";
 import { storage } from "../storage";
 import fs from "fs/promises";
 import path from "path";
-// Import PDF parsing dynamically to avoid startup issues
+// Import document parsing libraries dynamically to avoid startup issues
 let pdfParse: any;
+let mammoth: any;
+let XLSX: any;
+let Tesseract: any;
 
 const router = express.Router();
 
@@ -84,6 +87,11 @@ function generateAdvancedDocumentResponse(message: string, documents: any[], isF
 // Extract text content from uploaded documents
 async function extractDocumentContent(document: any): Promise<string> {
   try {
+    // Handle missing document URL
+    if (!document.url) {
+      return `Document "${document.name}" - No file path available`;
+    }
+    
     const filePath = path.resolve(document.url);
     
     // Check if file exists
@@ -108,11 +116,71 @@ async function extractDocumentContent(document: any): Promise<string> {
       // Read text files directly
       const content = await fs.readFile(filePath, 'utf-8');
       return content;
-    } else if (document.type === 'document') {
-      // For other document types, return metadata for now
-      return `Document "${document.name}" (${document.type}) - ${Math.round(document.size / 1024)}KB`;
+    } else if (document.mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+      // Extract text from .docx files
+      try {
+        if (!mammoth) {
+          mammoth = await import('mammoth');
+        }
+        const dataBuffer = await fs.readFile(filePath);
+        const result = await mammoth.extractRawText({ buffer: dataBuffer });
+        return result.value || 'Could not extract text from Word document';
+      } catch (docxError) {
+        console.error('DOCX parsing error:', docxError);
+        return `Word document "${document.name}" - Unable to extract text content. Please review the document manually.`;
+      }
+    } else if (document.mimeType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || 
+               document.mimeType === 'application/vnd.ms-excel') {
+      // Extract data from Excel files
+      try {
+        if (!XLSX) {
+          XLSX = await import('xlsx');
+        }
+        const dataBuffer = await fs.readFile(filePath);
+        const workbook = XLSX.read(dataBuffer, { type: 'buffer' });
+        let content = '';
+        
+        workbook.SheetNames.forEach((sheetName: string) => {
+          const sheet = workbook.Sheets[sheetName];
+          const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+          content += `\nSheet: ${sheetName}\n`;
+          jsonData.slice(0, 50).forEach((row: any[], index: number) => { // Limit to first 50 rows
+            if (row.length > 0) {
+              content += `Row ${index + 1}: ${row.join(' | ')}\n`;
+            }
+          });
+        });
+        
+        return content || 'Could not extract data from Excel file';
+      } catch (xlsxError) {
+        console.error('Excel parsing error:', xlsxError);
+        return `Excel document "${document.name}" - Unable to extract content. Please review the spreadsheet manually.`;
+      }
     } else if (document.type === 'image') {
-      return `Image "${document.name}" - Visual content that may contain diagrams, charts, or important visual information for presentations`;
+      // Extract text from images using OCR
+      try {
+        if (!Tesseract) {
+          Tesseract = await import('tesseract.js');
+        }
+        const imageBuffer = await fs.readFile(filePath);
+        const { data: { text } } = await Tesseract.recognize(imageBuffer, 'eng+fra', {
+          logger: m => console.log(m)
+        });
+        
+        if (text && text.trim().length > 10) {
+          return `Image "${document.name}" extracted text:\n\n${text}`;
+        } else {
+          return `Image "${document.name}" - Visual content that may contain diagrams, charts, or important visual information for presentations. No readable text detected.`;
+        }
+      } catch (ocrError) {
+        console.error('OCR error:', ocrError);
+        return `Image "${document.name}" - Visual content with diagrams, charts, or visual information. OCR text extraction not available.`;
+      }
+    } else if (document.type === 'document') {
+      // For other document types, provide enhanced metadata analysis
+      const sizeKB = Math.round(document.size / 1024);
+      const created = document.createdAt ? new Date(document.createdAt).toLocaleDateString() : 'Unknown date';
+      return `Document "${document.name}" (${document.mimeType})\nSize: ${sizeKB}KB\nCreated: ${created}\n${document.description ? `Description: ${document.description}` : 'Business document containing structured information relevant to meetings and client interactions.'}`;
     }
     
     return `Document "${document.name}" content cannot be extracted automatically`;
@@ -511,13 +579,19 @@ router.post("/chat-with-documents", async (req, res) => {
       documentContext = `\n\nContext: You are analyzing the following documents with their full content:\n`;
       for (let i = 0; i < documents.length; i++) {
         const doc = documents[i];
-        const content = await extractDocumentContent(doc);
-        documentContext += `\n${i + 1}. Document: "${doc.name}" (${doc.type.toUpperCase()})\n`;
-        documentContext += `Full Content: ${content.substring(0, 3000)}${content.length > 3000 ? '... [content truncated for processing]' : ''}\n`;
-        if (doc.description) {
-          documentContext += `Description: ${doc.description}\n`;
+        // Get the full document from database to ensure we have all properties
+        const fullDoc = await storage.getDocument(doc.id);
+        if (fullDoc) {
+          const content = await extractDocumentContent(fullDoc);
+          documentContext += `\n${i + 1}. Document: "${fullDoc.name}" (${fullDoc.type.toUpperCase()})\n`;
+          documentContext += `Full Content: ${content.substring(0, 3000)}${content.length > 3000 ? '... [content truncated for processing]' : ''}\n`;
+          if (fullDoc.description) {
+            documentContext += `Description: ${fullDoc.description}\n`;
+          }
+          documentContext += `---\n`;
+        } else {
+          documentContext += `\n${i + 1}. Document: "${doc.name}" (${doc.type.toUpperCase()}) - Could not load document details\n---\n`;
         }
-        documentContext += `---\n`;
       }
       documentContext += `\nProvide intelligent analysis, summaries, key points, and insights based on the actual document content above. Answer user questions using specific information from the documents.\n`;
     }
