@@ -1,0 +1,260 @@
+import { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import { useToast } from '@/hooks/use-toast';
+
+interface TimerSession {
+  id: string;
+  label: string;
+  description?: string;
+  startTime: number;
+  endTime: number;
+  duration: number;
+  createdAt: string;
+  meetingId?: string;
+  meetingTitle?: string;
+  category?: 'meeting' | 'task' | 'break' | 'focus' | 'other';
+}
+
+interface TimerState {
+  isRunning: boolean;
+  isPaused: boolean;
+  time: number;
+  startTime: number | null;
+  sessions: TimerSession[];
+}
+
+interface TimerContextType {
+  // Timer state
+  isRunning: boolean;
+  isPaused: boolean;
+  time: number;
+  startTime: number | null;
+  sessions: TimerSession[];
+  
+  // Timer actions
+  startTimer: () => void;
+  pauseTimer: () => void;
+  resumeTimer: () => void;
+  stopTimer: () => void;
+  resetTimer: () => void;
+  saveTimerSession: (label: string, description?: string, meetingId?: string, category?: 'meeting' | 'task' | 'break' | 'focus' | 'other') => void;
+  deleteSession: (sessionId: string) => void;
+  
+  // Utility
+  formatTime: (seconds: number) => string;
+}
+
+const TimerContext = createContext<TimerContextType | undefined>(undefined);
+
+const STORAGE_KEY = 'persistent-timer-state';
+const SESSIONS_KEY = 'timer-sessions';
+
+export function TimerProvider({ children }: { children: ReactNode }) {
+  const { toast } = useToast();
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  
+  // Initialize state from localStorage
+  const [timerState, setTimerState] = useState<TimerState>(() => {
+    try {
+      const savedState = localStorage.getItem(STORAGE_KEY);
+      const savedSessions = localStorage.getItem(SESSIONS_KEY);
+      
+      if (savedState) {
+        const parsed = JSON.parse(savedState);
+        // If timer was running, calculate elapsed time since last save
+        if (parsed.isRunning && !parsed.isPaused && parsed.startTime) {
+          const now = Date.now();
+          const elapsedSinceStart = Math.floor((now - parsed.startTime) / 1000);
+          parsed.time = Math.max(0, elapsedSinceStart);
+        }
+        
+        return {
+          ...parsed,
+          sessions: savedSessions ? JSON.parse(savedSessions) : []
+        };
+      }
+    } catch (error) {
+      console.error('Failed to load timer state:', error);
+    }
+    
+    return {
+      isRunning: false,
+      isPaused: false,
+      time: 0,
+      startTime: null,
+      sessions: []
+    };
+  });
+
+  // Save state to localStorage whenever it changes
+  useEffect(() => {
+    const stateToSave = {
+      isRunning: timerState.isRunning,
+      isPaused: timerState.isPaused,
+      time: timerState.time,
+      startTime: timerState.startTime
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+    localStorage.setItem(SESSIONS_KEY, JSON.stringify(timerState.sessions));
+  }, [timerState]);
+
+  // Timer tick effect
+  useEffect(() => {
+    if (timerState.isRunning && !timerState.isPaused) {
+      intervalRef.current = setInterval(() => {
+        setTimerState(prev => ({
+          ...prev,
+          time: prev.time + 1
+        }));
+      }, 1000);
+    } else {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    }
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [timerState.isRunning, timerState.isPaused]);
+
+  const formatTime = (seconds: number) => {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+    
+    if (hours > 0) {
+      return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+    return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const startTimer = () => {
+    const now = Date.now();
+    setTimerState(prev => ({
+      ...prev,
+      isRunning: true,
+      isPaused: false,
+      startTime: prev.startTime || now
+    }));
+    
+    toast({
+      title: "Timer Started",
+      description: "Your timer session has begun",
+    });
+  };
+
+  const pauseTimer = () => {
+    setTimerState(prev => ({ ...prev, isPaused: true }));
+    toast({
+      title: "Timer Paused",
+      description: "Timer session paused",
+    });
+  };
+
+  const resumeTimer = () => {
+    setTimerState(prev => ({ ...prev, isPaused: false }));
+    toast({
+      title: "Timer Resumed",
+      description: "Timer session resumed",
+    });
+  };
+
+  const stopTimer = () => {
+    setTimerState(prev => ({
+      ...prev,
+      isRunning: false,
+      isPaused: false
+    }));
+  };
+
+  const resetTimer = () => {
+    setTimerState(prev => ({
+      ...prev,
+      isRunning: false,
+      isPaused: false,
+      time: 0,
+      startTime: null
+    }));
+  };
+
+  const saveTimerSession = (
+    label: string, 
+    description?: string, 
+    meetingId?: string, 
+    category: 'meeting' | 'task' | 'break' | 'focus' | 'other' = 'task'
+  ) => {
+    if (!timerState.startTime) return;
+
+    const endTime = Date.now();
+    const session: TimerSession = {
+      id: `session-${endTime}`,
+      label: label.trim(),
+      description: description?.trim(),
+      startTime: timerState.startTime,
+      endTime,
+      duration: timerState.time,
+      createdAt: new Date().toISOString(),
+      meetingId: meetingId !== 'none' ? meetingId : undefined,
+      category
+    };
+
+    setTimerState(prev => ({
+      ...prev,
+      sessions: [session, ...prev.sessions],
+      isRunning: false,
+      isPaused: false,
+      time: 0,
+      startTime: null
+    }));
+
+    toast({
+      title: "Session Saved",
+      description: `Timer session "${label}" has been saved (${formatTime(timerState.time)})`,
+    });
+  };
+
+  const deleteSession = (sessionId: string) => {
+    setTimerState(prev => ({
+      ...prev,
+      sessions: prev.sessions.filter(s => s.id !== sessionId)
+    }));
+    
+    toast({
+      title: "Session Deleted",
+      description: "Timer session has been removed",
+    });
+  };
+
+  const contextValue: TimerContextType = {
+    isRunning: timerState.isRunning,
+    isPaused: timerState.isPaused,
+    time: timerState.time,
+    startTime: timerState.startTime,
+    sessions: timerState.sessions,
+    startTimer,
+    pauseTimer,
+    resumeTimer,
+    stopTimer,
+    resetTimer,
+    saveTimerSession,
+    deleteSession,
+    formatTime
+  };
+
+  return (
+    <TimerContext.Provider value={contextValue}>
+      {children}
+    </TimerContext.Provider>
+  );
+}
+
+export function useTimer() {
+  const context = useContext(TimerContext);
+  if (context === undefined) {
+    throw new Error('useTimer must be used within a TimerProvider');
+  }
+  return context;
+}

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain, Package, Download, Zap, CheckSquare, List, Timer as TimerIcon, FileText, Lock } from "lucide-react";
 import SubscriptionBadge from "@/components/subscription-badge";
+import { SidebarTimer } from "@/components/sidebar-timer";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useQuery } from "@tanstack/react-query";
@@ -126,6 +127,9 @@ export default function Sidebar() {
           </ul>
         </nav>
       </div>
+      
+      {/* Timer Widget */}
+      <SidebarTimer />
       
       {/* Footer - Fixed */}
       <div className="p-4 border-t border-secondary-100">

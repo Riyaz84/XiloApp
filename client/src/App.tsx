@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider, useLanguage } from "@/lib/i18n";
 import { useAuth } from "@/hooks/useAuth";
+import { TimerProvider } from "@/hooks/useTimer";
 import { useEffect } from "react";
 import Landing from "@/pages/landing";
 import Login from "@/pages/login";
@@ -216,10 +217,12 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        <TooltipProvider>
-          <Toaster />
-          <AuthWrapper />
-        </TooltipProvider>
+        <TimerProvider>
+          <TooltipProvider>
+            <Toaster />
+            <AuthWrapper />
+          </TooltipProvider>
+        </TimerProvider>
       </LanguageProvider>
     </QueryClientProvider>
   );

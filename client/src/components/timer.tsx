@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { useTimer } from "@/hooks/useTimer";
 import { useQuery } from "@tanstack/react-query";
 import { 
   Play, 
@@ -45,21 +46,30 @@ interface TimerProps {
 }
 
 export function Timer({ className }: TimerProps) {
+  const {
+    isRunning,
+    isPaused,
+    time,
+    sessions,
+    startTimer,
+    pauseTimer,
+    resumeTimer,
+    stopTimer,
+    resetTimer,
+    saveTimerSession,
+    deleteSession,
+    formatTime
+  } = useTimer();
+  
   const { toast } = useToast();
-  const [isRunning, setIsRunning] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-  const [time, setTime] = useState(0);
-  const [startTime, setStartTime] = useState<number | null>(null);
   const [isLabelDialogOpen, setIsLabelDialogOpen] = useState(false);
   const [sessionLabel, setSessionLabel] = useState("");
   const [sessionDescription, setSessionDescription] = useState("");
-  const [sessions, setSessions] = useState<TimerSession[]>([]);
   const [showHistory, setShowHistory] = useState(false);
   const [selectedMeeting, setSelectedMeeting] = useState<string>("none");
   const [sessionCategory, setSessionCategory] = useState<'meeting' | 'task' | 'break' | 'focus' | 'other'>('task');
   const [historyFilter, setHistoryFilter] = useState<'all' | 'today' | 'week' | 'month'>('all');
   const [historyView, setHistoryView] = useState<'list' | 'calendar'>('list');
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Fetch meetings for association
   const { data: meetings = [] } = useQuery<MeetingWithClient[]>({
@@ -67,101 +77,17 @@ export function Timer({ className }: TimerProps) {
     retry: false,
   });
 
-  // Load saved sessions from localStorage
-  useEffect(() => {
-    const savedSessions = localStorage.getItem('timer-sessions');
-    if (savedSessions) {
-      try {
-        setSessions(JSON.parse(savedSessions));
-      } catch (error) {
-        console.error('Failed to load timer sessions:', error);
-      }
-    }
-  }, []);
-
-  // Save sessions to localStorage
-  const saveSessions = (newSessions: TimerSession[]) => {
-    setSessions(newSessions);
-    localStorage.setItem('timer-sessions', JSON.stringify(newSessions));
-  };
-
-  // Timer tick
-  useEffect(() => {
-    if (isRunning && !isPaused) {
-      intervalRef.current = setInterval(() => {
-        setTime(prevTime => prevTime + 1);
-      }, 1000);
-    } else {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-    }
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [isRunning, isPaused]);
-
-  const formatTime = (seconds: number) => {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
-    
-    if (hours > 0) {
-      return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    }
-    return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  const startTimer = () => {
-    setIsRunning(true);
-    setIsPaused(false);
-    if (!startTime) {
-      setStartTime(Date.now());
-    }
-    toast({
-      title: "Timer Started",
-      description: "Your timer session has begun",
-    });
-  };
-
-  const pauseTimer = () => {
-    setIsPaused(true);
-    toast({
-      title: "Timer Paused",
-      description: "Timer session paused",
-    });
-  };
-
-  const resumeTimer = () => {
-    setIsPaused(false);
-    toast({
-      title: "Timer Resumed",
-      description: "Timer session resumed",
-    });
-  };
-
-  const stopTimer = () => {
+  // Handle stop timer with session save dialog
+  const handleStopTimer = () => {
     if (time > 0) {
-      setIsRunning(false);
-      setIsPaused(false);
+      stopTimer();
       setIsLabelDialogOpen(true);
     } else {
       resetTimer();
     }
   };
 
-  const resetTimer = () => {
-    setIsRunning(false);
-    setIsPaused(false);
-    setTime(0);
-    setStartTime(null);
-  };
-
-  const saveTimerSession = () => {
+  const handleSaveTimerSession = () => {
     if (!sessionLabel.trim()) {
       toast({
         title: "Label Required",
@@ -171,34 +97,16 @@ export function Timer({ className }: TimerProps) {
       return;
     }
 
-    const selectedMeetingData = meetings.find(m => m.id === selectedMeeting);
     const meetingId = selectedMeeting === "none" || !selectedMeeting ? undefined : selectedMeeting;
-    
-    const newSession: TimerSession = {
-      id: `timer-${Date.now()}`,
-      label: sessionLabel.trim(),
-      description: sessionDescription.trim(),
-      startTime: startTime || Date.now() - (time * 1000),
-      endTime: Date.now(),
-      duration: time,
-      createdAt: new Date().toISOString(),
-      meetingId: meetingId,
-      meetingTitle: selectedMeetingData?.title || undefined,
-      category: sessionCategory,
-    };
 
-    const updatedSessions = [newSession, ...sessions];
-    saveSessions(updatedSessions);
+    saveTimerSession(
+      sessionLabel.trim(),
+      sessionDescription.trim() || undefined,
+      meetingId,
+      sessionCategory
+    );
 
-    toast({
-      title: "Timer Session Saved",
-      description: `"${sessionLabel}" saved successfully${
-        selectedMeetingData ? ` and linked to ${selectedMeetingData.title}` : ''
-      }`,
-    });
-
-    // Reset everything
-    resetTimer();
+    // Reset form
     setSessionLabel("");
     setSessionDescription("");
     setSelectedMeeting("none");
@@ -240,21 +148,16 @@ export function Timer({ className }: TimerProps) {
     return `${minutes}m`;
   };
 
-  const deleteSession = (sessionId: string) => {
+  const handleDeleteSession = (sessionId: string) => {
     const sessionToDelete = sessions.find(s => s.id === sessionId);
     if (window.confirm(`Are you sure you want to delete "${sessionToDelete?.label}"? This action cannot be undone.`)) {
-      const updatedSessions = sessions.filter(s => s.id !== sessionId);
-      saveSessions(updatedSessions);
-      toast({
-        title: "Session Deleted",
-        description: "Timer session removed successfully",
-      });
+      deleteSession(sessionId);
     }
   };
 
   const clearAllSessions = () => {
     if (window.confirm(`Are you sure you want to delete all ${sessions.length} timer sessions? This action cannot be undone.`)) {
-      saveSessions([]);
+      sessions.forEach(session => deleteSession(session.id));
       toast({
         title: "All Sessions Deleted",
         description: "All timer sessions have been removed",
@@ -376,7 +279,7 @@ export function Timer({ className }: TimerProps) {
                 </Button>
               )}
               <Button
-                onClick={stopTimer}
+                onClick={handleStopTimer}
                 variant="destructive"
                 data-testid="button-stop-timer"
               >
@@ -497,7 +400,7 @@ export function Timer({ className }: TimerProps) {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => deleteSession(session.id)}
+                          onClick={() => handleDeleteSession(session.id)}
                           className="text-red-500 hover:text-red-700 hover:bg-red-50"
                           data-testid={`button-delete-session-${session.id}`}
                         >
@@ -567,7 +470,7 @@ export function Timer({ className }: TimerProps) {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  onClick={() => deleteSession(session.id)}
+                                  onClick={() => handleDeleteSession(session.id)}
                                   className="text-red-500 hover:text-red-700"
                                   data-testid={`button-delete-session-${session.id}`}
                                 >
@@ -682,7 +585,7 @@ export function Timer({ className }: TimerProps) {
                   Cancel
                 </Button>
                 <Button
-                  onClick={saveTimerSession}
+                  onClick={handleSaveTimerSession}
                   className="bg-primary-500 hover:bg-primary-600"
                   data-testid="button-save-session"
                 >
