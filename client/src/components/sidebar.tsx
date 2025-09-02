@@ -37,6 +37,7 @@ export default function Sidebar() {
   // Free features - always available
   const freeFeatures = [
     { name: t('nav.dashboard'), href: "/dashboard", icon: Home, isFree: true },
+    { name: t('clients.title'), href: "/clients", icon: Users, isFree: false },
     { name: "Timer", href: "/timer", icon: TimerIcon, isFree: true },
     { name: "Documents", href: "/documents", icon: FileText, isFree: true },
   ];
@@ -44,7 +45,6 @@ export default function Sidebar() {
   // Pro features - require subscription
   const proFeatures = [
     { name: "Calendar", href: "/calendar", icon: Calendar, isFree: false },
-    { name: t('clients.title'), href: "/clients", icon: Users, isFree: false },
     { name: t('meetings.title'), href: "/meetings", icon: Clock, isFree: false },
     { name: "Tasks", href: "/tasks", icon: CheckSquare, isFree: false },
     { name: "Personal Tasks", href: "/todo", icon: List, isFree: false },
