@@ -114,84 +114,86 @@ export function ChatbotWidget() {
             className="fixed bottom-4 right-4 h-14 w-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-xl border-2 border-white"
             style={{ zIndex: 9999 }}
             data-testid="button-open-chat"
-            title="AI Chat Assistant"
+            title="Zilo Assistant"
           >
             <MessageCircle className="h-7 w-7 text-white" />
           </Button>
         </DialogTrigger>
         
-        <DialogContent className="sm:max-w-md h-[600px] flex flex-col bg-gray-900 border-gray-700" aria-describedby="chat-description">
-          <DialogHeader>
+        <DialogContent className="sm:max-w-lg w-full h-[700px] flex flex-col bg-gray-900 border-gray-700" aria-describedby="chat-description">
+          <DialogHeader className="flex-shrink-0 pb-4">
             <DialogTitle className="text-white flex items-center gap-2">
-              <Bot className="h-5 w-5 text-purple-400" />
-              {t('chat.title')}
+              <Bot className="h-5 w-5 text-blue-400" />
+              Zilo Assistant
             </DialogTitle>
             <div id="chat-description" className="sr-only">
-              AI-powered chatbot to help you with meeting scheduling and management tasks
+              AI-powered assistant to help you with meeting scheduling and management tasks
             </div>
           </DialogHeader>
           
-          <Card className="flex-1 flex flex-col bg-gray-800 border-gray-700">
-            <CardContent className="flex-1 flex flex-col p-4">
-              <ScrollArea className="flex-1 pr-4">
-                <div className="space-y-4">
-                  {messages.map((message, index) => (
-                    <div
-                      key={index}
-                      className={`flex items-start gap-3 ${
-                        message.role === 'user' ? 'justify-end' : 'justify-start'
-                      }`}
-                      data-testid={`message-${message.role}-${index}`}
-                    >
-                      {message.role === 'assistant' && (
-                        <div className="bg-purple-600 rounded-full p-2 mt-1">
+          <Card className="flex-1 flex flex-col bg-gray-800 border-gray-700 overflow-hidden">
+            <CardContent className="flex-1 flex flex-col p-0">
+              <div className="flex-1 overflow-hidden">
+                <ScrollArea className="h-full p-4">
+                  <div className="space-y-4 min-h-full">
+                    {messages.map((message, index) => (
+                      <div
+                        key={index}
+                        className={`flex items-start gap-3 ${
+                          message.role === 'user' ? 'justify-end' : 'justify-start'
+                        }`}
+                        data-testid={`message-${message.role}-${index}`}
+                      >
+                        {message.role === 'assistant' && (
+                          <div className="bg-blue-600 rounded-full p-2 mt-1 flex-shrink-0">
+                            <Bot className="h-4 w-4 text-white" />
+                          </div>
+                        )}
+                        <div
+                          className={`max-w-[75%] rounded-lg p-3 text-sm break-words ${
+                            message.role === 'user'
+                              ? 'bg-blue-600 text-white'
+                              : 'bg-gray-700 text-gray-100'
+                          }`}
+                        >
+                          <div className="whitespace-pre-wrap">{message.content}</div>
+                        </div>
+                        {message.role === 'user' && (
+                          <div className="bg-purple-600 rounded-full p-2 mt-1 flex-shrink-0">
+                            <User className="h-4 w-4 text-white" />
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {isLoading && (
+                      <div className="flex items-start gap-3">
+                        <div className="bg-blue-600 rounded-full p-2 mt-1 flex-shrink-0">
                           <Bot className="h-4 w-4 text-white" />
                         </div>
-                      )}
-                      <div
-                        className={`max-w-[80%] rounded-lg p-3 text-sm ${
-                          message.role === 'user'
-                            ? 'bg-purple-600 text-white'
-                            : 'bg-gray-700 text-gray-100'
-                        }`}
-                      >
-                        {message.content}
-                      </div>
-                      {message.role === 'user' && (
-                        <div className="bg-blue-600 rounded-full p-2 mt-1">
-                          <User className="h-4 w-4 text-white" />
+                        <div className="bg-gray-700 text-gray-100 rounded-lg p-3 text-sm">
+                          <Loader2 className="h-4 w-4 animate-spin" />
                         </div>
-                      )}
-                    </div>
-                  ))}
-                  {isLoading && (
-                    <div className="flex items-start gap-3">
-                      <div className="bg-purple-600 rounded-full p-2 mt-1">
-                        <Bot className="h-4 w-4 text-white" />
                       </div>
-                      <div className="bg-gray-700 text-gray-100 rounded-lg p-3 text-sm">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      </div>
-                    </div>
-                  )}
-                  <div ref={messagesEndRef} />
-                </div>
-              </ScrollArea>
+                    )}
+                    <div ref={messagesEndRef} />
+                  </div>
+                </ScrollArea>
+              </div>
               
-              <div className="flex gap-2 mt-4">
+              <div className="flex gap-2 p-4 border-t border-gray-700 bg-gray-800 flex-shrink-0">
                 <Input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  placeholder={t('chat.placeholder')}
+                  placeholder="Ask Zilo Assistant anything..."
                   disabled={isLoading}
-                  className="flex-1 bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+                  className="flex-1 bg-gray-700 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
                   data-testid="input-chat-message"
                 />
                 <Button
                   onClick={sendMessage}
                   disabled={isLoading || !input.trim()}
-                  className="bg-purple-600 hover:bg-purple-700"
+                  className="bg-blue-600 hover:bg-blue-700 px-3"
                   data-testid="button-send-message"
                 >
                   <Send className="h-4 w-4" />
