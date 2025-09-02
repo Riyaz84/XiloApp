@@ -16,7 +16,7 @@ export default function Pricing() {
   const { toast } = useToast();
   const { t } = useLanguage();
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'stripe' | 'paypal'>('stripe');
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'stripe'>('stripe');
 
   // Check for payment parameter and auto-redirect to subscription page
   useEffect(() => {
@@ -101,34 +101,6 @@ export default function Pricing() {
     }
   };
 
-  const processPayPalPayment = async () => {
-    try {
-      toast({
-        title: "Redirecting to PayPal",
-        description: "Setting up your subscription...",
-      });
-      
-      // This will be implemented once PayPal keys are provided
-      const response = await fetch('/api/paypal/create-subscription', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        // Redirect to PayPal or handle subscription
-        window.location.href = data.approvalUrl || '/dashboard';
-      } else {
-        throw new Error('PayPal subscription creation failed');
-      }
-    } catch (error) {
-      toast({
-        title: "Payment Error",
-        description: "Unable to process PayPal subscription. Please try again.",
-        variant: "destructive"
-      });
-    }
-  };
 
   const currentPlan = user?.subscriptionStatus || 'free';
 
@@ -373,60 +345,30 @@ export default function Pricing() {
       <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
         <DialogContent className="max-w-md bg-slate-800 border-slate-700">
           <DialogHeader>
-            <DialogTitle className="text-white">{t('pricing.choosePaymentMethod')}</DialogTitle>
+            <DialogTitle className="text-white">{t('pricing.securePayment')}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <p className="text-slate-300">{t('pricing.selectPreferredPayment')}</p>
+            <p className="text-slate-300">{t('pricing.secureStripePayment')}</p>
             
-            <Tabs value={selectedPaymentMethod} onValueChange={(value) => setSelectedPaymentMethod(value as 'stripe' | 'paypal')}>
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="stripe" data-testid="tab-stripe">
-                  {t('pricing.creditCard')}
-                </TabsTrigger>
-                <TabsTrigger value="paypal" data-testid="tab-paypal">
-                  {t('pricing.paypal')}
-                </TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="stripe" className="space-y-4">
-                <div className="text-center py-4">
-                  <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none">
-                      <path d="M3 10h18v4H3v-4z" fill="#6366f1"/>
-                      <path d="M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" stroke="#6366f1" strokeWidth="2" fill="none"/>
-                    </svg>
-                  </div>
-                  <h4 className="font-semibold mb-2">{t('pricing.secureCardPayment')}</h4>
-                  <p className="text-sm text-gray-600">{t('pricing.paySecurelyWithCard')}</p>
+            <div className="space-y-4">
+              <div className="text-center py-4">
+                <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none">
+                    <path d="M3 10h18v4H3v-4z" fill="#6366f1"/>
+                    <path d="M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" stroke="#6366f1" strokeWidth="2" fill="none"/>
+                  </svg>
                 </div>
-                <Button 
-                  onClick={processStripePayment} 
-                  className="w-full bg-blue-600 hover:bg-blue-700"
-                  data-testid="button-pay-stripe"
-                >
-                  {t('pricing.continueWithStripe')}
-                </Button>
-              </TabsContent>
-              
-              <TabsContent value="paypal" className="space-y-4">
-                <div className="text-center py-4">
-                  <div className="w-16 h-16 bg-yellow-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg className="w-8 h-8" viewBox="0 0 24 24" fill="#fbbf24">
-                      <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944 2.79A.859.859 0 0 1 5.790 2h8.263c.734 0 1.434.155 2.029.428.539.25.1004.627 1.317 1.142.44.183.821.401 1.142.663.44.359.738.854.738 1.142v.001c0 .428-.185.919-.519 1.405-.334.486-.803.951-1.332 1.364-.529.413-1.117.765-1.742 1.034-.625.27-1.278.452-1.929.452H9.648a.859.859 0 0 0-.846.691l-.804 5.09H6.273a.641.641 0 0 1-.633-.74l.436-2.76z"/>
-                    </svg>
-                  </div>
-                  <h4 className="font-semibold mb-2">{t('pricing.paypalPayment')}</h4>
-                  <p className="text-sm text-gray-600">{t('pricing.payWithPaypalAccount')}</p>
-                </div>
-                <Button 
-                  onClick={processPayPalPayment} 
-                  className="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900"
-                  data-testid="button-pay-paypal"
-                >
-                  {t('pricing.continueWithPaypal')}
-                </Button>
-              </TabsContent>
-            </Tabs>
+                <h4 className="font-semibold mb-2">{t('pricing.secureCardPayment')}</h4>
+                <p className="text-sm text-gray-600">{t('pricing.paySecurelyWithCard')}</p>
+              </div>
+              <Button 
+                onClick={processStripePayment} 
+                className="w-full bg-blue-600 hover:bg-blue-700"
+                data-testid="button-pay-stripe"
+              >
+                {t('pricing.continueWithStripe')}
+              </Button>
+            </div>
             
             <div className="text-xs text-slate-400 text-center">
               {t('pricing.securePaymentProcessing')}

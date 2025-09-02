@@ -963,18 +963,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // PayPal subscription route (placeholder)
-  app.post("/api/paypal/create-subscription", async (req: any, res) => {
-    try {
-      // This will be implemented once PayPal keys are provided
-      res.status(501).json({ 
-        message: "PayPal integration not configured. Please add PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET environment variables." 
-      });
-    } catch (error) {
-      console.error("PayPal subscription error:", error);
-      res.status(500).json({ message: "Failed to create PayPal subscription" });
-    }
-  });
 
   const httpServer = createServer(app);
   
