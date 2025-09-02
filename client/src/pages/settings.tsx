@@ -8,17 +8,74 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { Settings, User, Bell, Shield, Palette, Globe, Key, Database } from "lucide-react";
+import { Settings, User, Bell, Shield, Palette, Globe, Key, Database, Bot, Brain } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { apiRequest } from "@/lib/queryClient";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 
 export default function SettingsPage() {
   const { t, language, setLanguage } = useLanguage();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [pushNotifications, setPushNotifications] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [autoBackup, setAutoBackup] = useState(true);
+  const [openaiApiKey, setOpenaiApiKey] = useState("");
+  const [selectedModel, setSelectedModel] = useState("gpt-3.5-turbo");
+  const [aiEnabled, setAiEnabled] = useState(true);
+
+  // Fetch user AI settings
+  const { data: userSettings } = useQuery<{
+    openaiApiKey: string | null;
+    aiModel: string;
+    aiEnabled: boolean;
+  }>({
+    queryKey: ["/api/user/ai-settings"],
+    enabled: !!user,
+    retry: false,
+  });
+
+  // Update AI mutation
+  const updateAISettingsMutation = useMutation({
+    mutationFn: async (settings: { openaiApiKey?: string; aiModel?: string; aiEnabled?: boolean }) => {
+      return apiRequest("PUT", "/api/user/ai-settings", settings);
+    },
+    onSuccess: () => {
+      toast({
+        title: "AI Settings Updated",
+        description: "Your OpenAI settings have been saved successfully"
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/ai-settings"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update AI settings",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Load user settings
+  useEffect(() => {
+    if (userSettings) {
+      setOpenaiApiKey(userSettings.openaiApiKey || "");
+      setSelectedModel(userSettings.aiModel || "gpt-3.5-turbo");
+      setAiEnabled(userSettings.aiEnabled ?? true);
+    }
+  }, [userSettings]);
+
+  const handleSaveAISettings = () => {
+    updateAISettingsMutation.mutate({
+      openaiApiKey: openaiApiKey.trim(),
+      aiModel: selectedModel,
+      aiEnabled
+    });
+  };
 
   useEffect(() => {
     // Load dark mode preference from localStorage
@@ -104,10 +161,14 @@ export default function SettingsPage() {
         </div>
 
         <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="profile" className="flex items-center space-x-2">
               <User className="w-4 h-4" />
               <span>Profile</span>
+            </TabsTrigger>
+            <TabsTrigger value="ai" className="flex items-center space-x-2">
+              <Bot className="w-4 h-4" />
+              <span>AI Settings</span>
             </TabsTrigger>
             <TabsTrigger value="notifications" className="flex items-center space-x-2">
               <Bell className="w-4 h-4" />
@@ -172,6 +233,116 @@ export default function SettingsPage() {
                 <Button onClick={handleSaveProfile} className="w-full md:w-auto">
                   Save Profile Changes
                 </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* AI Settings */}
+          <TabsContent value="ai">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Bot className="w-5 h-5 mr-2" />
+                  AI Assistant Configuration
+                </CardTitle>
+                <p className="text-sm text-secondary-500 mt-2">
+                  Configure your personal OpenAI API key for advanced document analysis and chatbot features
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-1">
+                      <p className="font-medium">AI Assistant</p>
+                      <p className="text-sm text-secondary-500">Enable AI-powered document analysis and chatbot assistance</p>
+                    </div>
+                    <Switch 
+                      checked={aiEnabled} 
+                      onCheckedChange={setAiEnabled}
+                      data-testid="switch-ai-enabled"
+                    />
+                  </div>
+
+                  <Separator />
+
+                  {aiEnabled && (
+                    <>
+                      <div className="space-y-3">
+                        <Label htmlFor="openai-key" className="font-medium">OpenAI API Key</Label>
+                        <div className="space-y-2">
+                          <Input 
+                            id="openai-key"
+                            type="password"
+                            placeholder="sk-..." 
+                            value={openaiApiKey}
+                            onChange={(e) => setOpenaiApiKey(e.target.value)}
+                            data-testid="input-openai-key"
+                          />
+                          <p className="text-xs text-secondary-500">
+                            Your API key is stored securely and only used for your requests. 
+                            <a href="https://platform.openai.com/api-keys" target="_blank" className="text-primary-500 hover:underline ml-1">
+                              Get your key here
+                            </a>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <Label className="font-medium">AI Model</Label>
+                        <Select value={selectedModel} onValueChange={setSelectedModel}>
+                          <SelectTrigger className="w-full" data-testid="select-ai-model">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="gpt-3.5-turbo">
+                              <div className="flex items-center justify-between w-full">
+                                <span>GPT-3.5 Turbo</span>
+                                <Badge variant="secondary" className="ml-2">Free Tier</Badge>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="gpt-4">
+                              <div className="flex items-center justify-between w-full">
+                                <span>GPT-4</span>
+                                <Badge variant="outline" className="ml-2">Pro</Badge>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="gpt-4-turbo">
+                              <div className="flex items-center justify-between w-full">
+                                <span>GPT-4 Turbo</span>
+                                <Badge variant="outline" className="ml-2">Pro</Badge>
+                              </div>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <p className="text-xs text-secondary-500">
+                          {selectedModel === 'gpt-3.5-turbo' 
+                            ? 'Fast and cost-effective for most tasks' 
+                            : 'More advanced reasoning and better document understanding'
+                          }
+                        </p>
+                      </div>
+
+                      <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                        <div className="flex items-start space-x-3">
+                          <Brain className="w-5 h-5 text-blue-600 mt-0.5" />
+                          <div>
+                            <h4 className="font-medium text-blue-800 dark:text-blue-200">AI Features Available</h4>
+                            <ul className="text-sm text-blue-700 dark:text-blue-300 mt-2 space-y-1">
+                              <li>• Document content analysis (PDFs, Word, Excel, Images)</li>
+                              <li>• Intelligent document summaries</li>
+                              <li>• Multilingual support (English/French)</li>
+                              <li>• Context-aware chatbot assistance</li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+
+                      <Button onClick={() => handleSaveAISettings()} className="w-full md:w-auto" data-testid="button-save-ai-settings">
+                        Save AI Settings
+                      </Button>
+                    </>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

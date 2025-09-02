@@ -1,5 +1,5 @@
 import express from "express";
-import { Ollama } from "ollama";
+import OpenAI from "openai";
 import { storage } from "../storage";
 import fs from "fs/promises";
 import path from "path";
@@ -11,10 +11,12 @@ let Tesseract: any;
 
 const router = express.Router();
 
-// Initialize Ollama client
-const ollamaClient = new Ollama({
-  host: 'http://127.0.0.1:11434' // Default Ollama host
-});
+// Initialize OpenAI client - will be created per request with user's API key or system key
+const getOpenAIClient = (apiKey?: string): OpenAI => {
+  return new OpenAI({
+    apiKey: apiKey || process.env.OPENAI_API_KEY || ''
+  });
+};
 
 // Advanced document response generator with natural language processing
 function generateAdvancedDocumentResponse(message: string, documents: any[], isFrench: boolean): string {
@@ -596,16 +598,40 @@ router.post("/chat-with-documents", async (req, res) => {
       documentContext += `\nProvide intelligent analysis, summaries, key points, and insights based on the actual document content above. Answer user questions using specific information from the documents.\n`;
     }
 
-    // Prepare the conversation history for LLaMA
+    // Get user settings and API key
+    const userId = req.session?.user?.id;
+    let userApiKey = null;
+    let selectedModel = "gpt-3.5-turbo";
+
+    if (userId) {
+      try {
+        const user = await storage.getUser(userId);
+        if (user?.openaiApiKey && user?.aiEnabled) {
+          userApiKey = user.openaiApiKey;
+          selectedModel = user.aiModel || "gpt-3.5-turbo";
+        }
+      } catch (error) {
+        console.log("Could not fetch user AI settings:", error);
+      }
+    }
+
+    // Prepare the conversation history for OpenAI
     const conversationHistory = history.map((msg: any) => ({
-      role: msg.role,
+      role: msg.role === 'user' ? 'user' as const : 'assistant' as const,
       content: msg.content
     }));
 
     try {
-      // Try to use LLaMA model for document-specific chat
-      const response = await ollamaClient.chat({
-        model: 'llama3.1',
+      // Use OpenAI with either user's API key or system API key
+      const openaiClient = getOpenAIClient(userApiKey || undefined);
+      
+      if (!userApiKey && !process.env.OPENAI_API_KEY) {
+        throw new Error("No OpenAI API key available");
+      }
+
+      // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+      const response = await openaiClient.chat.completions.create({
+        model: selectedModel === "gpt-4-turbo" ? "gpt-4-turbo" : selectedModel === "gpt-4" ? "gpt-4" : "gpt-3.5-turbo",
         messages: [
           {
             role: 'system',
@@ -623,14 +649,11 @@ Be professional, helpful, and focus on business and meeting-related insights. R√
           ...conversationHistory,
           { role: 'user', content: message }
         ],
-        stream: false,
-        options: {
-          temperature: 0.7,
-          top_p: 0.9,
-        }
+        temperature: 0.7,
+        max_tokens: 1000,
       });
 
-      const reply = response.message?.content || "I'm sorry, I couldn't process your request.";
+      const reply = response.choices[0]?.message?.content || "I'm sorry, I couldn't process your request.";
       
       res.json({
         reply,
@@ -640,10 +663,9 @@ Be professional, helpful, and focus on business and meeting-related insights. R√
         ]
       });
 
-    } catch (ollamaError) {
-      console.log('Ollama not available, using fallback:', (ollamaError as Error).message);
-      
-      // Enhanced language detection
+    } catch (openaiError) {
+      console.log('OpenAI not available, using fallback:', (openaiError as Error).message);
+      // Enhanced language detection for fallback
       const isFrench = message.toLowerCase().includes('fran√ßais') || 
                       message.toLowerCase().includes('r√©sum√©') ||
                       message.toLowerCase().includes('qu\'est') ||

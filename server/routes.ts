@@ -45,6 +45,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Document routes
   app.use("/api/documents", documentsRoutes);
 
+  // User AI Settings routes
+  app.get("/api/user/ai-settings", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json({
+        openaiApiKey: user.openaiApiKey ? "●●●●●●●●" : null, // Mask the key for security
+        aiModel: user.aiModel || "gpt-3.5-turbo",
+        aiEnabled: user.aiEnabled ?? true
+      });
+    } catch (error) {
+      console.error("Error fetching AI settings:", error);
+      res.status(500).json({ message: "Failed to fetch AI settings" });
+    }
+  });
+
+  app.put("/api/user/ai-settings", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const { openaiApiKey, aiModel, aiEnabled } = req.body;
+
+      // Validate the AI model
+      const validModels = ["gpt-3.5-turbo", "gpt-4", "gpt-4-turbo"];
+      if (aiModel && !validModels.includes(aiModel)) {
+        return res.status(400).json({ message: "Invalid AI model selected" });
+      }
+
+      // Update user AI settings
+      const updates: any = {};
+      if (openaiApiKey !== undefined) updates.openaiApiKey = openaiApiKey.trim() || null;
+      if (aiModel !== undefined) updates.aiModel = aiModel;
+      if (aiEnabled !== undefined) updates.aiEnabled = aiEnabled ? 1 : 0;
+
+      const user = await storage.updateUser(userId, updates);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json({
+        message: "AI settings updated successfully",
+        settings: {
+          openaiApiKey: user.openaiApiKey ? "●●●●●●●●" : null,
+          aiModel: user.aiModel,
+          aiEnabled: user.aiEnabled
+        }
+      });
+    } catch (error) {
+      console.error("Error updating AI settings:", error);
+      res.status(500).json({ message: "Failed to update AI settings" });
+    }
+  });
+
   // n8n dashboard route - serve our visual workflow builder
   app.get("/dashboard/n8n*", (req, res) => {
     // Since n8n has startup issues in Replit, redirect to our automation page
