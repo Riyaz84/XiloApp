@@ -407,7 +407,7 @@ router.post("/chat", async (req, res) => {
       }
 
       const response = await openaiClient.chat.completions.create({
-        model: "gpt-3.5-turbo", // Free tier model
+        model: "gpt-oss", // Open source model
         messages: messages.map(msg => ({
           role: msg.role === 'user' ? 'user' as const : msg.role === 'system' ? 'system' as const : 'assistant' as const,
           content: msg.content
@@ -465,7 +465,8 @@ router.get("/models", async (req, res) => {
     // Return OpenAI models available
     res.json({ 
       models: [
-        { name: "gpt-3.5-turbo", description: "Fast and cost-effective (Free tier)" },
+        { name: "gpt-oss", description: "Open source model (Free tier)" },
+        { name: "gpt-3.5-turbo", description: "Fast and cost-effective" },
         { name: "gpt-4", description: "Advanced reasoning (Pro)" },
         { name: "gpt-4-turbo", description: "Most capable (Pro)" }
       ]
@@ -525,7 +526,7 @@ router.post("/analyze-document", async (req, res) => {
       }
 
       const response = await openaiClient.chat.completions.create({
-        model: 'gpt-3.5-turbo',
+        model: 'gpt-oss',
         messages: [
           {
             role: 'system',
