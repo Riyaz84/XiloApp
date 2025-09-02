@@ -10,7 +10,11 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal } from "lucide-react";
 import { signOut } from "@/lib/auth";
 import MeetingForm from "@/components/meeting-form";
 import { SearchCopilot } from "@/components/search-copilot";
@@ -26,6 +30,18 @@ export default function Dashboard() {
   const { toast } = useToast();
   const { t } = useLanguage();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  
+  // CRM editing states
+  const [editingDeal, setEditingDeal] = useState<string | null>(null);
+  const [editingReminder, setEditingReminder] = useState<string | null>(null);
+  const [showNewDealDialog, setShowNewDealDialog] = useState(false);
+  const [showNewReminderDialog, setShowNewReminderDialog] = useState(false);
+  const [showNewCommunicationDialog, setShowNewCommunicationDialog] = useState(false);
+  
+  // Form states
+  const [newDeal, setNewDeal] = useState({ title: '', client: '', value: '', probability: '', closeDate: '' });
+  const [newReminder, setNewReminder] = useState({ title: '', client: '', description: '', priority: 'today' });
+  const [newCommunication, setNewCommunication] = useState({ type: 'email', client: '', title: '', description: '' });
 
   // Authentication removed - no redirect needed
 
@@ -600,10 +616,21 @@ export default function Dashboard() {
           {/* Recent Communications */}
           <Card>
             <CardHeader className="border-b border-secondary-100">
-              <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-blue-500" />
-                Recent Communications
-              </CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5 text-blue-500" />
+                  Recent Communications
+                </CardTitle>
+                <Button
+                  size="sm"
+                  onClick={() => setShowNewCommunicationDialog(true)}
+                  className="bg-blue-600 hover:bg-blue-700"
+                  data-testid="button-add-communication"
+                >
+                  <Plus className="w-4 h-4 mr-1" />
+                  Log
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="p-6">
               <div className="space-y-4">
@@ -650,45 +677,77 @@ export default function Dashboard() {
           {/* Follow-up Reminders */}
           <Card>
             <CardHeader className="border-b border-secondary-100">
-              <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center gap-2">
-                <Clock4 className="w-5 h-5 text-orange-500" />
-                Follow-up Reminders
-              </CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center gap-2">
+                  <Clock4 className="w-5 h-5 text-orange-500" />
+                  Follow-up Reminders
+                </CardTitle>
+                <Button
+                  size="sm"
+                  onClick={() => setShowNewReminderDialog(true)}
+                  className="bg-orange-600 hover:bg-orange-700"
+                  data-testid="button-add-reminder"
+                >
+                  <Plus className="w-4 h-4 mr-1" />
+                  Add Task
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="p-6">
               <div className="space-y-4">
-                <div className="flex items-start space-x-3">
+                <div className="flex items-start space-x-3 group">
                   <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center mt-1">
                     <AlertCircle className="w-4 h-4 text-red-600" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <p className="font-medium text-secondary-600">Follow-up: TechCorp</p>
-                      <Badge className="bg-red-100 text-red-800">Overdue</Badge>
+                      <div className="flex items-center space-x-2">
+                        <Badge className="bg-red-100 text-red-800">Overdue</Badge>
+                        <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button variant="ghost" size="sm" data-testid="button-edit-reminder-1">
+                            <Edit className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
                     </div>
                     <p className="text-sm text-secondary-400 mt-1">Send contract amendments - Due: Yesterday</p>
                   </div>
                 </div>
-                <div className="flex items-start space-x-3">
+                <div className="flex items-start space-x-3 group">
                   <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center mt-1">
                     <Clock4 className="w-4 h-4 text-yellow-600" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <p className="font-medium text-secondary-600">Check-in: StartupXYZ</p>
-                      <Badge className="bg-yellow-100 text-yellow-800">Today</Badge>
+                      <div className="flex items-center space-x-2">
+                        <Badge className="bg-yellow-100 text-yellow-800">Today</Badge>
+                        <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button variant="ghost" size="sm" data-testid="button-edit-reminder-2">
+                            <Edit className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
                     </div>
                     <p className="text-sm text-secondary-400 mt-1">Schedule progress review meeting</p>
                   </div>
                 </div>
-                <div className="flex items-start space-x-3">
+                <div className="flex items-start space-x-3 group">
                   <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mt-1">
                     <CheckCircle2 className="w-4 h-4 text-green-600" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
                       <p className="font-medium text-secondary-600">Proposal: DesignCo</p>
-                      <Badge className="bg-blue-100 text-blue-800">Tomorrow</Badge>
+                      <div className="flex items-center space-x-2">
+                        <Badge className="bg-blue-100 text-blue-800">Tomorrow</Badge>
+                        <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button variant="ghost" size="sm" data-testid="button-edit-reminder-3">
+                            <Edit className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
                     </div>
                     <p className="text-sm text-secondary-400 mt-1">Send updated project proposal</p>
                   </div>
@@ -703,14 +762,25 @@ export default function Dashboard() {
           {/* Client Health Scores */}
           <Card>
             <CardHeader className="border-b border-secondary-100">
-              <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center gap-2">
-                <Heart className="w-5 h-5 text-pink-500" />
-                Client Health Scores
-              </CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center gap-2">
+                  <Heart className="w-5 h-5 text-pink-500" />
+                  Client Health Scores
+                </CardTitle>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => window.location.href = '/clients'}
+                  data-testid="button-manage-health"
+                >
+                  <Settings2 className="w-4 h-4 mr-1" />
+                  Manage
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="p-6">
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between group">
                   <div className="flex items-center space-x-3">
                     <Avatar className="w-10 h-10">
                       <AvatarFallback className="bg-green-100 text-green-600">TC</AvatarFallback>
@@ -725,9 +795,14 @@ export default function Dashboard() {
                       <div className="bg-green-500 h-2 rounded-full" style={{width: '85%'}}></div>
                     </div>
                     <span className="text-sm font-medium text-green-600">85%</span>
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button variant="ghost" size="sm" data-testid="button-edit-health-1">
+                        <Edit className="w-3 h-3" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between group">
                   <div className="flex items-center space-x-3">
                     <Avatar className="w-10 h-10">
                       <AvatarFallback className="bg-yellow-100 text-yellow-600">SX</AvatarFallback>
@@ -742,9 +817,14 @@ export default function Dashboard() {
                       <div className="bg-yellow-500 h-2 rounded-full" style={{width: '65%'}}></div>
                     </div>
                     <span className="text-sm font-medium text-yellow-600">65%</span>
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button variant="ghost" size="sm" data-testid="button-edit-health-2">
+                        <Edit className="w-3 h-3" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between group">
                   <div className="flex items-center space-x-3">
                     <Avatar className="w-10 h-10">
                       <AvatarFallback className="bg-red-100 text-red-600">DC</AvatarFallback>
@@ -759,6 +839,11 @@ export default function Dashboard() {
                       <div className="bg-red-500 h-2 rounded-full" style={{width: '45%'}}></div>
                     </div>
                     <span className="text-sm font-medium text-red-600">45%</span>
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Button variant="ghost" size="sm" data-testid="button-edit-health-3">
+                        <Edit className="w-3 h-3" />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -768,15 +853,26 @@ export default function Dashboard() {
           {/* Active Deals */}
           <Card>
             <CardHeader className="border-b border-secondary-100">
-              <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-purple-500" />
-                Active Deals
-              </CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center gap-2">
+                  <Building2 className="w-5 h-5 text-purple-500" />
+                  Active Deals
+                </CardTitle>
+                <Button
+                  size="sm"
+                  onClick={() => setShowNewDealDialog(true)}
+                  className="bg-purple-600 hover:bg-purple-700"
+                  data-testid="button-add-deal"
+                >
+                  <Plus className="w-4 h-4 mr-1" />
+                  Add Deal
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="p-6">
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
-                  <div>
+                <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg group">
+                  <div className="flex-1">
                     <p className="font-medium text-secondary-600">Enterprise Package - TechCorp</p>
                     <p className="text-sm text-secondary-400">Closing probability: 85%</p>
                   </div>
@@ -784,9 +880,28 @@ export default function Dashboard() {
                     <p className="text-lg font-semibold text-green-600">$25,000</p>
                     <p className="text-xs text-secondary-400">Close: Dec 15</p>
                   </div>
+                  <div className="opacity-0 group-hover:opacity-100 transition-opacity ml-2">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" data-testid="button-deal-menu-1">
+                          <MoreHorizontal className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem onClick={() => setEditingDeal('1')}>
+                          <Edit className="w-4 h-4 mr-2" />
+                          Edit Deal
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-red-600">
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Delete Deal
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
-                  <div>
+                <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg group">
+                  <div className="flex-1">
                     <p className="font-medium text-secondary-600">Consulting Service - StartupXYZ</p>
                     <p className="text-sm text-secondary-400">Closing probability: 60%</p>
                   </div>
@@ -794,15 +909,53 @@ export default function Dashboard() {
                     <p className="text-lg font-semibold text-blue-600">$12,500</p>
                     <p className="text-xs text-secondary-400">Close: Dec 20</p>
                   </div>
+                  <div className="opacity-0 group-hover:opacity-100 transition-opacity ml-2">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" data-testid="button-deal-menu-2">
+                          <MoreHorizontal className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem onClick={() => setEditingDeal('2')}>
+                          <Edit className="w-4 h-4 mr-2" />
+                          Edit Deal
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-red-600">
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Delete Deal
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
-                  <div>
+                <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg group">
+                  <div className="flex-1">
                     <p className="font-medium text-secondary-600">Design Partnership - DesignCo</p>
                     <p className="text-sm text-secondary-400">Closing probability: 40%</p>
                   </div>
                   <div className="text-right">
                     <p className="text-lg font-semibold text-yellow-600">$8,000</p>
                     <p className="text-xs text-secondary-400">Close: Jan 5</p>
+                  </div>
+                  <div className="opacity-0 group-hover:opacity-100 transition-opacity ml-2">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" data-testid="button-deal-menu-3">
+                          <MoreHorizontal className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem onClick={() => setEditingDeal('3')}>
+                          <Edit className="w-4 h-4 mr-2" />
+                          Edit Deal
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-red-600">
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Delete Deal
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
               </div>
@@ -1032,6 +1185,258 @@ export default function Dashboard() {
             </table>
           </div>
         </Card>
+
+        {/* CRM Dialog Forms */}
+        
+        {/* New Deal Dialog */}
+        <Dialog open={showNewDealDialog} onOpenChange={setShowNewDealDialog}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Building2 className="w-5 h-5 text-purple-600" />
+                Add New Deal
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Deal Title</Label>
+                <Input
+                  placeholder="e.g., Enterprise Package - ClientName"
+                  value={newDeal.title}
+                  onChange={(e) => setNewDeal({ ...newDeal, title: e.target.value })}
+                  data-testid="input-deal-title"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Client</Label>
+                <Input
+                  placeholder="Client name"
+                  value={newDeal.client}
+                  onChange={(e) => setNewDeal({ ...newDeal, client: e.target.value })}
+                  data-testid="input-deal-client"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-2">
+                  <Label>Deal Value ($)</Label>
+                  <Input
+                    type="number"
+                    placeholder="25000"
+                    value={newDeal.value}
+                    onChange={(e) => setNewDeal({ ...newDeal, value: e.target.value })}
+                    data-testid="input-deal-value"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Probability (%)</Label>
+                  <Input
+                    type="number"
+                    placeholder="85"
+                    max="100"
+                    value={newDeal.probability}
+                    onChange={(e) => setNewDeal({ ...newDeal, probability: e.target.value })}
+                    data-testid="input-deal-probability"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Expected Close Date</Label>
+                <Input
+                  type="date"
+                  value={newDeal.closeDate}
+                  onChange={(e) => setNewDeal({ ...newDeal, closeDate: e.target.value })}
+                  data-testid="input-deal-close-date"
+                />
+              </div>
+              <div className="flex space-x-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowNewDealDialog(false)}
+                  className="flex-1"
+                  data-testid="button-cancel-deal"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => {
+                    toast({
+                      title: "Deal Added",
+                      description: `${newDeal.title} added to pipeline`,
+                    });
+                    setNewDeal({ title: '', client: '', value: '', probability: '', closeDate: '' });
+                    setShowNewDealDialog(false);
+                  }}
+                  className="flex-1 bg-purple-600 hover:bg-purple-700"
+                  data-testid="button-save-deal"
+                >
+                  <Save className="w-4 h-4 mr-2" />
+                  Add Deal
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* New Communication Dialog */}
+        <Dialog open={showNewCommunicationDialog} onOpenChange={setShowNewCommunicationDialog}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <MessageSquare className="w-5 h-5 text-blue-600" />
+                Log Communication
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Communication Type</Label>
+                <Select value={newCommunication.type} onValueChange={(value) => setNewCommunication({ ...newCommunication, type: value })}>
+                  <SelectTrigger data-testid="select-communication-type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="email">Email</SelectItem>
+                    <SelectItem value="call">Phone Call</SelectItem>
+                    <SelectItem value="meeting">Meeting</SelectItem>
+                    <SelectItem value="message">Message</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Client</Label>
+                <Input
+                  placeholder="Client name"
+                  value={newCommunication.client}
+                  onChange={(e) => setNewCommunication({ ...newCommunication, client: e.target.value })}
+                  data-testid="input-communication-client"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Title</Label>
+                <Input
+                  placeholder="e.g., Project discussion call"
+                  value={newCommunication.title}
+                  onChange={(e) => setNewCommunication({ ...newCommunication, title: e.target.value })}
+                  data-testid="input-communication-title"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Description</Label>
+                <Textarea
+                  placeholder="Summary of the communication..."
+                  value={newCommunication.description}
+                  onChange={(e) => setNewCommunication({ ...newCommunication, description: e.target.value })}
+                  data-testid="input-communication-description"
+                />
+              </div>
+              <div className="flex space-x-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowNewCommunicationDialog(false)}
+                  className="flex-1"
+                  data-testid="button-cancel-communication"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => {
+                    toast({
+                      title: "Communication Logged",
+                      description: `${newCommunication.type} with ${newCommunication.client} recorded`,
+                    });
+                    setNewCommunication({ type: 'email', client: '', title: '', description: '' });
+                    setShowNewCommunicationDialog(false);
+                  }}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  data-testid="button-save-communication"
+                >
+                  <Save className="w-4 h-4 mr-2" />
+                  Log Activity
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* New Reminder Dialog */}
+        <Dialog open={showNewReminderDialog} onOpenChange={setShowNewReminderDialog}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Clock4 className="w-5 h-5 text-orange-600" />
+                Add Follow-up Reminder
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label>Task Title</Label>
+                <Input
+                  placeholder="e.g., Follow-up on proposal"
+                  value={newReminder.title}
+                  onChange={(e) => setNewReminder({ ...newReminder, title: e.target.value })}
+                  data-testid="input-reminder-title"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Client</Label>
+                <Input
+                  placeholder="Client name"
+                  value={newReminder.client}
+                  onChange={(e) => setNewReminder({ ...newReminder, client: e.target.value })}
+                  data-testid="input-reminder-client"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Description</Label>
+                <Textarea
+                  placeholder="Task details and notes..."
+                  value={newReminder.description}
+                  onChange={(e) => setNewReminder({ ...newReminder, description: e.target.value })}
+                  data-testid="input-reminder-description"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Priority</Label>
+                <Select value={newReminder.priority} onValueChange={(value) => setNewReminder({ ...newReminder, priority: value })}>
+                  <SelectTrigger data-testid="select-reminder-priority">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="overdue">Overdue</SelectItem>
+                    <SelectItem value="today">Today</SelectItem>
+                    <SelectItem value="tomorrow">Tomorrow</SelectItem>
+                    <SelectItem value="this-week">This Week</SelectItem>
+                    <SelectItem value="next-week">Next Week</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex space-x-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowNewReminderDialog(false)}
+                  className="flex-1"
+                  data-testid="button-cancel-reminder"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => {
+                    toast({
+                      title: "Reminder Added",
+                      description: `Task for ${newReminder.client} created`,
+                    });
+                    setNewReminder({ title: '', client: '', description: '', priority: 'today' });
+                    setShowNewReminderDialog(false);
+                  }}
+                  className="flex-1 bg-orange-600 hover:bg-orange-700"
+                  data-testid="button-save-reminder"
+                >
+                  <Save className="w-4 h-4 mr-2" />
+                  Add Task
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
       </div>
     </div>
