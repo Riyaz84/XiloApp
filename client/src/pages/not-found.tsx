@@ -57,6 +57,11 @@ export default function NotFound() {
       <footer className="relative z-10 border-t border-purple-500/20 bg-gradient-to-r from-slate-900/80 to-purple-900/80 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center">
+            <div className="mb-4">
+              <Link href="/contact" className="text-purple-400 hover:text-purple-300 transition-colors">
+                Contact Us
+              </Link>
+            </div>
             <p className="text-slate-400 text-sm">
               © 2025 Nexsys IA Consulting. All rights reserved.
             </p>

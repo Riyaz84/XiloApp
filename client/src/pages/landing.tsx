@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Calendar, Users, BarChart3, Shield, ArrowRight, Star, CheckCircle, LogOut } from "lucide-react";
+import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { signOut } from "@/lib/auth";
 import { useToast } from "@/hooks/use-toast";
@@ -247,6 +248,11 @@ export default function Landing() {
       <footer className="border-t border-slate-700/50 mt-20">
         <div className="max-w-7xl mx-auto px-6 py-8">
           <div className="text-center text-slate-400">
+            <div className="mb-4">
+              <Link href="/contact" className="text-purple-400 hover:text-purple-300 transition-colors">
+                Contact Us
+              </Link>
+            </div>
             <p>&copy; 2025 Nexsys IA Consulting. All rights reserved.</p>
           </div>
         </div>
