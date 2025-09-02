@@ -111,10 +111,12 @@ export function ChatbotWidget() {
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogTrigger asChild>
           <Button
-            className="fixed bottom-6 right-6 h-12 w-12 rounded-full bg-purple-600 hover:bg-purple-700 shadow-lg z-50"
+            className="fixed bottom-4 right-4 h-14 w-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-xl border-2 border-white"
+            style={{ zIndex: 9999 }}
             data-testid="button-open-chat"
+            title="AI Chat Assistant"
           >
-            <MessageCircle className="h-6 w-6" />
+            <MessageCircle className="h-7 w-7 text-white" />
           </Button>
         </DialogTrigger>
         
