@@ -198,33 +198,287 @@ export default function Meetings() {
         subject,
         text: emailContent,
         html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
-              <h2 style="color: #333; margin: 0 0 10px 0;">${meeting.title}</h2>
-              <p style="color: #666; margin: 0; font-size: 14px;">Meeting Invitation</p>
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Meeting Invitation - ${meeting.title}</title>
+            <style>
+              @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+              
+              body {
+                margin: 0;
+                padding: 0;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                line-height: 1.6;
+                background-color: #f8fafc;
+              }
+              
+              .email-container {
+                max-width: 600px;
+                margin: 0 auto;
+                background-color: #ffffff;
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+              }
+              
+              .header {
+                background: linear-gradient(135deg, hsl(213, 79%, 56%) 0%, hsl(187, 100%, 42%) 100%);
+                padding: 32px 40px;
+                text-align: center;
+                color: white;
+              }
+              
+              .logo {
+                font-size: 32px;
+                font-weight: 700;
+                margin-bottom: 8px;
+                letter-spacing: -0.5px;
+              }
+              
+              .tagline {
+                font-size: 14px;
+                opacity: 0.9;
+                margin: 0;
+              }
+              
+              .content {
+                padding: 40px;
+              }
+              
+              .greeting {
+                font-size: 18px;
+                font-weight: 600;
+                color: hsl(0, 0%, 13%);
+                margin: 0 0 20px 0;
+              }
+              
+              .message {
+                color: hsl(0, 0%, 26%);
+                margin-bottom: 32px;
+                line-height: 1.7;
+              }
+              
+              .meeting-card {
+                background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+                border: 1px solid hsl(0, 0%, 90%);
+                border-radius: 12px;
+                padding: 24px;
+                margin: 24px 0;
+              }
+              
+              .meeting-title {
+                font-size: 20px;
+                font-weight: 600;
+                color: hsl(0, 0%, 13%);
+                margin: 0 0 16px 0;
+              }
+              
+              .meeting-details {
+                display: grid;
+                gap: 12px;
+              }
+              
+              .detail-row {
+                display: flex;
+                align-items: center;
+                color: hsl(0, 0%, 26%);
+                font-size: 14px;
+              }
+              
+              .detail-icon {
+                width: 16px;
+                height: 16px;
+                margin-right: 12px;
+                color: hsl(213, 79%, 56%);
+              }
+              
+              .cta-section {
+                text-align: center;
+                margin: 40px 0;
+              }
+              
+              .cta-button {
+                display: inline-block;
+                background: linear-gradient(135deg, hsl(213, 79%, 56%) 0%, hsl(217, 88%, 39%) 100%);
+                color: white;
+                text-decoration: none;
+                padding: 16px 32px;
+                border-radius: 8px;
+                font-weight: 600;
+                font-size: 16px;
+                box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+                transition: transform 0.2s ease;
+              }
+              
+              .cta-button:hover {
+                transform: translateY(-2px);
+              }
+              
+              .secondary-info {
+                background-color: hsl(213, 100%, 96%);
+                border: 1px solid hsl(214, 100%, 91%);
+                border-radius: 8px;
+                padding: 16px;
+                margin: 24px 0;
+                font-size: 14px;
+                color: hsl(217, 88%, 39%);
+              }
+              
+              .footer {
+                background-color: hsl(0, 0%, 98%);
+                padding: 24px 40px;
+                text-align: center;
+                border-top: 1px solid hsl(0, 0%, 90%);
+              }
+              
+              .footer-logo {
+                font-size: 18px;
+                font-weight: 600;
+                color: hsl(213, 79%, 56%);
+                margin-bottom: 8px;
+              }
+              
+              .footer-text {
+                color: hsl(0, 0%, 74%);
+                font-size: 12px;
+                margin: 0;
+              }
+              
+              @media only screen and (max-width: 600px) {
+                .email-container {
+                  margin: 0;
+                  border-radius: 0;
+                }
+                
+                .header {
+                  padding: 24px 20px;
+                }
+                
+                .content {
+                  padding: 24px 20px;
+                }
+                
+                .footer {
+                  padding: 20px;
+                }
+              }
+            </style>
+          </head>
+          <body>
+            <div style="padding: 20px; background-color: #f8fafc;">
+              <div class="email-container">
+                <!-- Header with Zilo Branding -->
+                <div class="header">
+                  <div class="logo">Zilo</div>
+                  <p class="tagline">Professional Meeting Management</p>
+                </div>
+                
+                <!-- Main Content -->
+                <div class="content">
+                  <h1 class="greeting">You're Invited to a Meeting!</h1>
+                  
+                  <div class="message">
+                    ${message.replace(/\n/g, '<br>')}
+                  </div>
+                  
+                  <!-- Meeting Information Card -->
+                  <div class="meeting-card">
+                    <h2 class="meeting-title">${meeting.title}</h2>
+                    
+                    <div class="meeting-details">
+                      <div class="detail-row">
+                        <span class="detail-icon">📅</span>
+                        <strong>Date:</strong>&nbsp;&nbsp;${new Date(meeting.date).toLocaleDateString('en-US', { 
+                          weekday: 'long', 
+                          year: 'numeric', 
+                          month: 'long', 
+                          day: 'numeric' 
+                        })}
+                      </div>
+                      
+                      <div class="detail-row">
+                        <span class="detail-icon">🕐</span>
+                        <strong>Time:</strong>&nbsp;&nbsp;${meeting.time}
+                      </div>
+                      
+                      <div class="detail-row">
+                        <span class="detail-icon">⏱️</span>
+                        <strong>Duration:</strong>&nbsp;&nbsp;${meeting.duration} minutes
+                      </div>
+                      
+                      ${meeting.location ? `
+                        <div class="detail-row">
+                          <span class="detail-icon">📍</span>
+                          <strong>Location:</strong>&nbsp;&nbsp;${meeting.location}
+                        </div>
+                      ` : ''}
+                      
+                      ${meeting.isVideoCall === 1 ? `
+                        <div class="detail-row">
+                          <span class="detail-icon">🎥</span>
+                          <strong>Type:</strong>&nbsp;&nbsp;Video Conference
+                          ${meeting.videoCallPin ? ' (PIN Protected)' : ''}
+                        </div>
+                      ` : ''}
+                    </div>
+                    
+                    ${meeting.description ? `
+                      <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid hsl(0, 0%, 90%);">
+                        <strong style="color: hsl(0, 0%, 13%);">Meeting Description:</strong>
+                        <p style="margin: 8px 0 0 0; color: hsl(0, 0%, 26%); line-height: 1.6;">
+                          ${meeting.description}
+                        </p>
+                      </div>
+                    ` : ''}
+                  </div>
+                  
+                  <!-- Call to Action -->
+                  <div class="cta-section">
+                    <a href="${shareUrl}" class="cta-button">
+                      View Meeting Details & Join
+                    </a>
+                  </div>
+                  
+                  <!-- Additional Information -->
+                  <div class="secondary-info">
+                    <p style="margin: 0; font-weight: 500;">💡 Quick Access</p>
+                    <p style="margin: 8px 0 0 0;">
+                      Click the button above to view full meeting details, access documents, and join the video call when it's time.
+                    </p>
+                  </div>
+                  
+                  <!-- Meeting Type Badge -->
+                  <div style="text-align: center; margin: 20px 0;">
+                    <span style="
+                      background: linear-gradient(135deg, hsl(187, 100%, 42%) 0%, hsl(188, 100%, 28%) 100%);
+                      color: white;
+                      padding: 6px 16px;
+                      border-radius: 20px;
+                      font-size: 12px;
+                      font-weight: 500;
+                      text-transform: uppercase;
+                      letter-spacing: 0.5px;
+                    ">
+                      ${meeting.type.replace('_', ' ')}
+                    </span>
+                  </div>
+                </div>
+                
+                <!-- Footer -->
+                <div class="footer">
+                  <div class="footer-logo">Zilo</div>
+                  <p class="footer-text">
+                    Professional Meeting Management Platform<br>
+                    Streamline your business relationships
+                  </p>
+                </div>
+              </div>
             </div>
-            
-            <div style="padding: 20px 0;">
-              ${message.replace(/\n/g, '<br>')}
-            </div>
-            
-            <div style="background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 20px 0;">
-              <h3 style="color: #1565c0; margin: 0 0 15px 0;">Meeting Details</h3>
-              <p style="margin: 5px 0;"><strong>Date:</strong> ${new Date(meeting.date).toLocaleDateString()}</p>
-              <p style="margin: 5px 0;"><strong>Time:</strong> ${meeting.time}</p>
-              <p style="margin: 5px 0;"><strong>Duration:</strong> ${meeting.duration} minutes</p>
-              ${meeting.location ? `<p style="margin: 5px 0;"><strong>Location:</strong> ${meeting.location}</p>` : ''}
-              ${meeting.description ? `<p style="margin: 15px 0 5px 0;"><strong>Description:</strong></p><p style="margin: 5px 0; color: #666;">${meeting.description}</p>` : ''}
-            </div>
-            
-            <div style="text-align: center; margin: 30px 0;">
-              <a href="${shareUrl}" style="background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">View Meeting Details</a>
-            </div>
-            
-            <div style="border-top: 1px solid #e0e0e0; padding-top: 20px; text-align: center; color: #666; font-size: 12px;">
-              <p>Powered by Zilo Meeting Management</p>
-            </div>
-          </div>
+          </body>
+          </html>
         `
       });
     },
