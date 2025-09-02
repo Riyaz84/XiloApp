@@ -20,6 +20,10 @@ import automationRoutes from "./routes/automation";
 import documentsRoutes from "./routes/documents";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Setup authentication and session middleware first
+  const { setupAuth } = await import("./replitAuth");
+  await setupAuth(app);
+  
   // Authentication routes
   app.use("/api/auth", authRoutes);
   

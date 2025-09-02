@@ -108,7 +108,13 @@ router.post("/sync", async (req, res) => {
     // Store user in session for other API routes to access
     (req as any).session.user = user;
     
-    res.json({ user });
+    // Explicitly save the session to ensure persistence
+    (req as any).session.save((err: any) => {
+      if (err) {
+        console.error('Session save error:', err);
+      }
+      res.json({ user });
+    });
   } catch (error) {
     console.error("Auth sync error:", error);
     res.status(500).json({ error: "Failed to sync user" });
