@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { signOut } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,17 @@ export default function Pricing() {
   const { t } = useLanguage();
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'stripe' | 'paypal'>('stripe');
+
+  // Check for payment parameter and auto-open payment dialog
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('payment') === 'true' && isAuthenticated) {
+      setIsPaymentDialogOpen(true);
+      // Clean up URL parameter
+      const newUrl = window.location.pathname;
+      window.history.replaceState({}, '', newUrl);
+    }
+  }, [isAuthenticated]);
 
   const handleSignOut = async () => {
     try {
@@ -63,8 +74,13 @@ export default function Pricing() {
   ];
 
   const handleUpgrade = () => {
-    // Redirect to SSO login page for secure payment processing
-    window.location.href = '/login?upgrade=pro';
+    if (isAuthenticated) {
+      // User is already logged in, open payment dialog directly
+      setIsPaymentDialogOpen(true);
+    } else {
+      // User needs to login first, then redirect to payment
+      window.location.href = '/login?upgrade=pro';
+    }
   };
 
   const processStripePayment = async () => {

@@ -110,6 +110,11 @@ export async function setupAuth(app: Express) {
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 
   app.get("/api/login", (req, res, next) => {
+    // Store upgrade parameter in session for callback redirect
+    if (req.query.upgrade === 'pro') {
+      (req.session as any).upgrade = 'pro';
+    }
+    
     passport.authenticate(`replitauth:${req.hostname}`, {
       prompt: "login consent",
       scope: ["openid", "email", "profile", "offline_access"],
@@ -118,9 +123,21 @@ export async function setupAuth(app: Express) {
 
   app.get("/api/callback", (req, res, next) => {
     passport.authenticate(`replitauth:${req.hostname}`, {
-      successReturnToOrRedirect: "/",
+      successRedirect: "/",
       failureRedirect: "/api/login",
-    })(req, res, next);
+    })(req, res, (err?: Error) => {
+      if (err) return next(err);
+      
+      // Check if user was upgrading and redirect to pricing with payment dialog
+      const wasUpgrading = (req.session as any).upgrade === 'pro';
+      delete (req.session as any).upgrade; // Clean up session
+      
+      if (wasUpgrading) {
+        return res.redirect('/pricing?payment=true');
+      } else {
+        return res.redirect('/');
+      }
+    });
   });
 
   app.get("/api/logout", (req, res) => {
