@@ -3,14 +3,30 @@ import * as admin from 'firebase-admin';
 // Initialize Firebase Admin SDK for email notifications
 let isFirebaseInitialized = false;
 try {
+  const requiredEnvVars = {
+    projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+    privateKey: process.env.FIREBASE_PRIVATE_KEY,
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+  };
+  
+  console.log('Firebase env check:', {
+    hasProjectId: !!requiredEnvVars.projectId,
+    hasPrivateKey: !!requiredEnvVars.privateKey,
+    hasClientEmail: !!requiredEnvVars.clientEmail
+  });
+
+  if (!requiredEnvVars.projectId || !requiredEnvVars.privateKey || !requiredEnvVars.clientEmail) {
+    throw new Error('Missing required Firebase environment variables');
+  }
+
   if (!admin.apps || admin.apps.length === 0) {
     admin.initializeApp({
       credential: admin.credential.cert({
-        projectId: process.env.VITE_FIREBASE_PROJECT_ID,
-        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+        projectId: requiredEnvVars.projectId,
+        privateKey: requiredEnvVars.privateKey.replace(/\\n/g, '\n'),
+        clientEmail: requiredEnvVars.clientEmail,
       }),
-      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+      projectId: requiredEnvVars.projectId,
     });
     console.log('✅ Firebase Admin SDK initialized successfully');
     isFirebaseInitialized = true;
