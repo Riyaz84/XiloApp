@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 export default function Sidebar() {
   const [location] = useLocation();
   const { t } = useLanguage();
-  const { isAuthenticated, firebaseUser } = useAuth();
+  const { user, isAuthenticated, firebaseUser } = useAuth();
   const { toast } = useToast();
 
   const { data: subscription } = useQuery<{
@@ -83,6 +83,25 @@ export default function Sidebar() {
             </div>
           </div>
         </div>
+        
+        {/* User Profile Section */}
+        {user && (
+          <div className="mt-4 p-3 bg-secondary-50 rounded-lg">
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                {user.firstName ? user.firstName.charAt(0).toUpperCase() : user.email?.charAt(0).toUpperCase() || 'U'}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-secondary-700 truncate" data-testid="text-user-name">
+                  {user.displayName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email}
+                </p>
+                <p className="text-xs text-secondary-500 truncate" data-testid="text-user-email">
+                  {user.email}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
       
       {/* Scrollable Navigation */}

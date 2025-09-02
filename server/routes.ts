@@ -84,7 +84,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { openaiApiKey, aiModel, aiEnabled } = req.body;
 
       // Validate the AI model
-      const validModels = ["gpt-3.5-turbo", "gpt-4", "gpt-4-turbo"];
+      const validModels = ["gpt-3.5-turbo", "gpt-4", "gpt-5"];
       if (aiModel && !validModels.includes(aiModel)) {
         return res.status(400).json({ message: "Invalid AI model selected" });
       }
@@ -111,6 +111,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating AI settings:", error);
       res.status(500).json({ message: "Failed to update AI settings" });
+    }
+  });
+
+  // Profile update endpoint
+  app.put("/api/user/profile", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const { firstName, lastName, displayName, timezone } = req.body;
+
+      // Update user profile information
+      const updates: any = {};
+      if (firstName !== undefined) updates.firstName = firstName.trim() || null;
+      if (lastName !== undefined) updates.lastName = lastName.trim() || null;
+      if (displayName !== undefined) updates.displayName = displayName.trim() || null;
+      if (timezone !== undefined) updates.timezone = timezone;
+
+      const user = await storage.updateUser(userId, updates);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Update session user data
+      req.session.user = user;
+
+      res.json({
+        message: "Profile updated successfully",
+        user: user
+      });
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
     }
   });
 

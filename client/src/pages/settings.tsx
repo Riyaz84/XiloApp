@@ -109,10 +109,42 @@ export default function SettingsPage() {
     });
   };
 
+  // Profile update mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (profileData: { firstName: string; lastName: string; displayName: string; timezone: string }) => {
+      return apiRequest("PUT", "/api/user/profile", profileData);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Profile Updated",
+        description: "Your profile settings have been saved successfully"
+      });
+      // Invalidate auth queries to refresh user data
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/sync"] });
+      // Also invalidate user cache
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update profile settings",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleSaveProfile = () => {
-    toast({
-      title: "Profile Updated",
-      description: "Your profile settings have been saved successfully"
+    // Get form values
+    const firstName = (document.getElementById('firstName') as HTMLInputElement)?.value || '';
+    const lastName = (document.getElementById('lastName') as HTMLInputElement)?.value || '';
+    const displayName = `${firstName} ${lastName}`.trim();
+    const timezone = 'utc'; // Default for now
+
+    updateProfileMutation.mutate({
+      firstName,
+      lastName,
+      displayName,
+      timezone
     });
   };
 
@@ -198,22 +230,45 @@ export default function SettingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label htmlFor="firstName">First Name</Label>
-                    <Input id="firstName" placeholder="John" defaultValue="John" />
+                    <Input 
+                      id="firstName" 
+                      placeholder="John" 
+                      defaultValue={user?.firstName || ''} 
+                      data-testid="input-first-name"
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="lastName">Last Name</Label>
-                    <Input id="lastName" placeholder="Doe" defaultValue="Doe" />
+                    <Input 
+                      id="lastName" 
+                      placeholder="Doe" 
+                      defaultValue={user?.lastName || ''} 
+                      data-testid="input-last-name"
+                    />
                   </div>
                 </div>
                 
                 <div className="space-y-2">
                   <Label htmlFor="email">Email Address</Label>
-                  <Input id="email" type="email" placeholder="john@company.com" defaultValue="john@company.com" />
+                  <Input 
+                    id="email" 
+                    type="email" 
+                    placeholder="john@company.com" 
+                    defaultValue={user?.email || ''} 
+                    disabled
+                    className="bg-gray-50"
+                  />
+                  <p className="text-xs text-secondary-500">Email cannot be changed after registration</p>
                 </div>
                 
                 <div className="space-y-2">
-                  <Label htmlFor="company">Company</Label>
-                  <Input id="company" placeholder="Your Company Name" defaultValue="Startup Inc." />
+                  <Label htmlFor="displayName">Display Name</Label>
+                  <Input 
+                    id="displayName" 
+                    placeholder="John Doe" 
+                    defaultValue={user?.displayName || ''} 
+                    data-testid="input-display-name"
+                  />
                 </div>
                 
                 <div className="space-y-2">
@@ -231,8 +286,13 @@ export default function SettingsPage() {
                   </Select>
                 </div>
 
-                <Button onClick={handleSaveProfile} className="w-full md:w-auto">
-                  Save Profile Changes
+                <Button 
+                  onClick={handleSaveProfile} 
+                  className="w-full md:w-auto"
+                  disabled={updateProfileMutation.isPending}
+                  data-testid="button-save-profile"
+                >
+                  {updateProfileMutation.isPending ? "Saving..." : "Save Profile Changes"}
                 </Button>
               </CardContent>
             </Card>
