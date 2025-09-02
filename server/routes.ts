@@ -895,21 +895,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.email,
       });
 
-      // Create subscription with default Pro plan price
+      // First create or get the product
+      let product;
+      try {
+        product = await stripe.products.retrieve('prod_zilo_pro');
+      } catch (error) {
+        // Product doesn't exist, create it
+        product = await stripe.products.create({
+          id: 'prod_zilo_pro',
+          name: 'Zilo Pro Plan',
+          description: 'Advanced features for business professionals',
+        });
+      }
+
+      // Create or get the price for this product
+      let price;
+      try {
+        const prices = await stripe.prices.list({
+          product: product.id,
+          currency: 'usd',
+          recurring: { interval: 'month' },
+          unit_amount: 2900,
+          active: true,
+        });
+        price = prices.data[0];
+      } catch (error) {
+        price = null;
+      }
+
+      if (!price) {
+        price = await stripe.prices.create({
+          product: product.id,
+          currency: 'usd',
+          unit_amount: 2900, // $29/month
+          recurring: {
+            interval: 'month'
+          },
+        });
+      }
+
+      // Create subscription with the price
       const subscription = await stripe.subscriptions.create({
         customer: customer.id,
         items: [{
-          price_data: {
-            currency: 'usd',
-            product_data: {
-              name: 'Zilo Pro Plan',
-              description: 'Advanced features for business professionals'
-            },
-            unit_amount: 2900, // $29/month
-            recurring: {
-              interval: 'month'
-            }
-          },
+          price: price.id,
         }],
         payment_behavior: 'default_incomplete',
         expand: ['latest_invoice.payment_intent'],
