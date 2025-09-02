@@ -4,6 +4,7 @@ import {
   meetings,
   meetingChecklists,
   documents,
+  contactForms,
   type User,
   type UpsertUser,
   type Client,
@@ -15,6 +16,8 @@ import {
   type InsertMeetingChecklist,
   type Document,
   type InsertDocument,
+  type SelectContactForm,
+  type InsertContactForm,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, lte, sql } from "drizzle-orm";
@@ -64,6 +67,12 @@ export interface IStorage {
   createDocument(document: InsertDocument): Promise<Document>;
   updateDocument(id: string, updates: Partial<InsertDocument>): Promise<Document | undefined>;
   deleteDocument(id: string): Promise<boolean>;
+  
+  // Contact form operations
+  createContactForm(contactForm: InsertContactForm & { ipAddress?: string; userAgent?: string; captchaVerified: number; userId?: string }): Promise<SelectContactForm>;
+  getContactForms(): Promise<SelectContactForm[]>;
+  getContactForm(id: string): Promise<SelectContactForm | undefined>;
+  updateContactFormStatus(id: string, status: string): Promise<SelectContactForm | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -510,6 +519,30 @@ export class DatabaseStorage implements IStorage {
 
     const specificItems = typeSpecificItems[meetingType] || [];
     return [...baseItems, ...specificItems];
+  }
+
+  // Contact form operations
+  async createContactForm(contactFormData: InsertContactForm & { ipAddress?: string; userAgent?: string; captchaVerified: number; userId?: string }): Promise<SelectContactForm> {
+    const [contactForm] = await db.insert(contactForms).values(contactFormData).returning();
+    return contactForm;
+  }
+
+  async getContactForms(): Promise<SelectContactForm[]> {
+    return await db.select().from(contactForms).orderBy(desc(contactForms.createdAt));
+  }
+
+  async getContactForm(id: string): Promise<SelectContactForm | undefined> {
+    const [contactForm] = await db.select().from(contactForms).where(eq(contactForms.id, id));
+    return contactForm;
+  }
+
+  async updateContactFormStatus(id: string, status: string): Promise<SelectContactForm | undefined> {
+    const [contactForm] = await db
+      .update(contactForms)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(contactForms.id, id))
+      .returning();
+    return contactForm;
   }
 }
 

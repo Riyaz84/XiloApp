@@ -32,6 +32,7 @@ import HealthScores from "@/pages/health-scores";
 import Communications from "@/pages/communications";
 import Reminders from "@/pages/reminders";
 import Deals from "@/pages/deals";
+import Contact from "@/pages/contact";
 import Sidebar from "@/components/sidebar";
 import { ChatbotWidget } from "@/components/chatbot";
 
@@ -54,6 +55,7 @@ function AuthWrapper() {
       <Route path="/use-cases" component={UseCases} />
       <Route path="/login" component={Login} />
       <Route path="/pricing" component={Pricing} />
+      <Route path="/contact" component={Contact} />
       <Route path="/checkout" component={Checkout} />
       <Route path="/subscribe" component={() => {
         if (!isAuthenticated) return <Login />;

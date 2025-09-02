@@ -70,6 +70,14 @@ export default function Landing() {
             >
               {t('nav.pricing')}
             </Button>
+            <Button 
+              onClick={() => window.location.href = '/contact'}
+              variant="ghost"
+              className="text-white hover:text-purple-200 transition-colors"
+              data-testid="nav-contact"
+            >
+              Contact
+            </Button>
             {isAuthenticated ? (
               <>
                 <span className="text-white">

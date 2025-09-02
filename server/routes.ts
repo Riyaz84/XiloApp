@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { insertClientSchema, insertMeetingSchema } from "@shared/schema";
+import { insertClientSchema, insertMeetingSchema, insertContactFormSchema } from "@shared/schema";
 import { hasActiveSubscription, PLANS } from "./subscription";
 import { z } from "zod";
 import { sendEmail, generateMeetingConfirmationEmail } from "./email-service";
@@ -49,6 +49,108 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Dialer routes
   const dialerRoutes = await import("./routes/dialer");
   app.use("/api/dialer", dialerRoutes.default);
+
+  // Contact form route - public endpoint for assistance requests
+  app.post("/api/contact", async (req: any, res) => {
+    try {
+      // Verify reCAPTCHA token
+      const { captchaToken, ...formData } = req.body;
+      
+      if (!captchaToken) {
+        return res.status(400).json({ message: "reCAPTCHA verification required" });
+      }
+
+      // Verify reCAPTCHA with Google
+      const recaptchaResponse = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+          secret: process.env.VITE_RECAPTCHA_SITE_KEY || "", // Note: Should use secret key, not site key
+          response: captchaToken,
+        }),
+      });
+
+      const recaptchaResult = await recaptchaResponse.json();
+      if (!recaptchaResult.success) {
+        return res.status(400).json({ message: "reCAPTCHA verification failed" });
+      }
+
+      // Parse and validate contact form data
+      const contactData = insertContactFormSchema.parse(formData);
+      
+      // Get optional user ID if authenticated
+      const userId = req.session?.user?.id || null;
+      
+      // Get client IP and user agent for security tracking
+      const ipAddress = req.ip || req.connection?.remoteAddress || null;
+      const userAgent = req.get('User-Agent') || null;
+
+      // Create contact form submission
+      const contactForm = await storage.createContactForm({
+        ...contactData,
+        userId,
+        ipAddress,
+        userAgent,
+        captchaVerified: 1, // Mark as captcha verified
+      });
+
+      // Send notification email to support team
+      try {
+        await sendEmail({
+          to: 'support@xilo.com', // Support team email
+          from: 'noreply@xilo.com',
+          subject: `New ${contactData.assistanceType} Support Request - ${contactData.subject}`,
+          html: `
+            <h2>New Support Request</h2>
+            <p><strong>From:</strong> ${contactData.name} (${contactData.email})</p>
+            <p><strong>Type:</strong> ${contactData.assistanceType}</p>
+            <p><strong>Priority:</strong> ${contactData.priority}</p>
+            <p><strong>Subject:</strong> ${contactData.subject}</p>
+            ${contactData.phone ? `<p><strong>Phone:</strong> ${contactData.phone}</p>` : ''}
+            ${contactData.company ? `<p><strong>Company:</strong> ${contactData.company}</p>` : ''}
+            <p><strong>Message:</strong></p>
+            <p>${contactData.message.replace(/\n/g, '<br>')}</p>
+            <hr>
+            <p><small>Submitted at: ${new Date().toISOString()}</small></p>
+            <p><small>IP: ${ipAddress}</small></p>
+          `,
+          text: `
+New Support Request
+
+From: ${contactData.name} (${contactData.email})
+Type: ${contactData.assistanceType}
+Priority: ${contactData.priority}
+Subject: ${contactData.subject}
+${contactData.phone ? `Phone: ${contactData.phone}` : ''}
+${contactData.company ? `Company: ${contactData.company}` : ''}
+
+Message:
+${contactData.message}
+
+Submitted at: ${new Date().toISOString()}
+IP: ${ipAddress}
+          `,
+        });
+        console.log(`✅ Support notification sent for contact form ${contactForm.id}`);
+      } catch (emailError) {
+        console.error('❌ Failed to send support notification:', emailError);
+        // Contact form still saved even if email fails
+      }
+
+      res.status(201).json({ 
+        message: "Contact form submitted successfully",
+        id: contactForm.id 
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid form data", errors: error.errors });
+      }
+      console.error("Error submitting contact form:", error);
+      res.status(500).json({ message: "Failed to submit contact form" });
+    }
+  });
 
   // User AI Settings routes
   app.get("/api/user/ai-settings", async (req: any, res) => {

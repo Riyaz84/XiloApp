@@ -477,6 +477,41 @@ export const insertAsteriskConfigSchema = createInsertSchema(asteriskConfigs).om
   updatedAt: true,
 });
 
+// Contact Form table for assistance requests
+export const contactForms = pgTable("contact_forms", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  email: varchar("email").notNull(),
+  subject: varchar("subject").notNull(),
+  message: text("message").notNull(),
+  phone: varchar("phone"), // Optional phone number
+  company: varchar("company"), // Optional company name
+  assistanceType: varchar("assistance_type").notNull(), // 'technical', 'sales', 'general', 'billing'
+  priority: varchar("priority").notNull().default("medium"), // 'low', 'medium', 'high', 'urgent'
+  status: varchar("status").notNull().default("new"), // 'new', 'in_progress', 'resolved', 'closed'
+  ipAddress: varchar("ip_address"), // For security/tracking
+  userAgent: varchar("user_agent"), // Browser info
+  captchaVerified: integer("captcha_verified").notNull().default(0), // 0 = false, 1 = true
+  userId: varchar("user_id").references(() => users.id, { onDelete: "set null" }), // Optional - for authenticated users
+  assignedTo: varchar("assigned_to").references(() => users.id, { onDelete: "set null" }), // Optional - support team member
+  resolvedAt: timestamp("resolved_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertContactFormSchema = createInsertSchema(contactForms).omit({
+  id: true,
+  userId: true,
+  assignedTo: true,
+  resolvedAt: true,
+  createdAt: true,
+  updatedAt: true,
+  ipAddress: true,
+  userAgent: true,
+  captchaVerified: true,
+  status: true,
+});
+
 // Types for new tables
 export type InsertDidNumber = z.infer<typeof insertDidNumberSchema>;
 export type SelectDidNumber = typeof didNumbers.$inferSelect;
@@ -489,6 +524,10 @@ export type SelectSmsMessage = typeof smsMessages.$inferSelect;
 
 export type InsertAsteriskConfig = z.infer<typeof insertAsteriskConfigSchema>;
 export type SelectAsteriskConfig = typeof asteriskConfigs.$inferSelect;
+
+// Contact Form types
+export type InsertContactForm = z.infer<typeof insertContactFormSchema>;
+export type SelectContactForm = typeof contactForms.$inferSelect;
 
 // Meeting with client data
 export type MeetingWithClient = Meeting & {
