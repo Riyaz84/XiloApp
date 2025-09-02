@@ -80,8 +80,8 @@ export default function Sidebar() {
         </div>
       </div>
       
-      <nav className="px-4 pt-4 flex-1 overflow-y-auto">
-        <ul className="space-y-2">
+      <nav className="px-4 pt-4 flex-1 overflow-y-auto min-h-0">
+        <ul className="space-y-2 pb-4">
           {navigation.map((item) => {
             const active = isActive(item.href);
             const isLocked = !item.isFree && !isPro;
