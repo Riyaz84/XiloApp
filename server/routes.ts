@@ -91,7 +91,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/clients/:id", async (req: any, res) => {
     try {
+      // Get user from session for authentication and ownership check
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
       const { id } = req.params;
+      
+      // First check if the client exists and belongs to this user
+      const existingClient = await storage.getClient(id);
+      if (!existingClient) {
+        return res.status(404).json({ message: "Client not found" });
+      }
+      
+      // Check if user owns this client
+      if (existingClient.userId !== userId) {
+        return res.status(403).json({ message: "Access denied - You can only update your own clients" });
+      }
+
       const clientData = insertClientSchema.partial().parse(req.body);
       const client = await storage.updateClient(id, clientData);
       if (!client) {
@@ -109,7 +127,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/clients/:id", async (req: any, res) => {
     try {
+      // Get user from session for authentication and ownership check
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
       const { id } = req.params;
+      
+      // Check if the client exists and belongs to this user
+      const existingClient = await storage.getClient(id);
+      if (!existingClient) {
+        return res.status(404).json({ message: "Client not found" });
+      }
+      
+      // Check if user owns this client
+      if (existingClient.userId !== userId) {
+        return res.status(403).json({ message: "Access denied - You can only delete your own clients" });
+      }
+
       const deleted = await storage.deleteClient(id);
       if (!deleted) {
         return res.status(404).json({ message: "Client not found" });
