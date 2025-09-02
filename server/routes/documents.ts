@@ -49,7 +49,12 @@ if (!fs.existsSync(uploadsDir)) {
 // Get user documents
 router.get("/", async (req: any, res) => {
   try {
-    const userId = req.user?.uid || 'default-user';
+    // Get user from session - this app uses Firebase auth with session sync
+    const userId = req.session?.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized - Please log in" });
+    }
+    
     const documents = await storage.getDocuments(userId);
     res.json(documents);
   } catch (error) {
@@ -65,7 +70,12 @@ router.post("/upload", upload.single('file'), async (req: any, res) => {
       return res.status(400).json({ message: "No file uploaded" });
     }
 
-    const userId = req.user?.uid || 'default-user';
+    // Get user from session - this app uses Firebase auth with session sync
+    const userId = req.session?.user?.id;
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized - Please log in" });
+    }
+    
     const file = req.file;
     
     // Determine file type based on mime type
