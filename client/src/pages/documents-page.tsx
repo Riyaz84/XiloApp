@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Upload, FileText, Image, File, Download, Trash2, Eye, X, Plus, Brain, MessageSquare, FileSearch, Presentation, Loader2, Bot, User, Send } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { apiRequest } from "@/lib/queryClient";
+import { ChatbotWidget } from "@/components/chatbot";
 import type { Document } from "@shared/schema";
 
 interface ChatMessage {
@@ -758,6 +759,9 @@ export default function DocumentsPage() {
           </DialogContent>
         </Dialog>
       )}
+      
+      {/* Embedded Chatbot */}
+      <ChatbotWidget />
     </div>
   );
 }
