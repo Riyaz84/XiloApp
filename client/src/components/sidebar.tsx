@@ -1,29 +1,55 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain, Package, Download, Zap, CheckSquare, List, Timer as TimerIcon, FileText } from "lucide-react";
+import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain, Package, Download, Zap, CheckSquare, List, Timer as TimerIcon, FileText, Lock } from "lucide-react";
 import SubscriptionBadge from "@/components/subscription-badge";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Sidebar() {
   const [location] = useLocation();
   const { t } = useLanguage();
+  const { isAuthenticated } = useAuth();
 
-  const navigation = [
-    { name: t('nav.dashboard'), href: "/dashboard", icon: Home },
-    { name: "Timer", href: "/timer", icon: TimerIcon },
-    { name: "Documents", href: "/documents", icon: FileText },
-    { name: "Calendar", href: "/calendar", icon: Calendar },
-    { name: t('clients.title'), href: "/clients", icon: Users },
-    { name: t('meetings.title'), href: "/meetings", icon: Clock },
-    { name: "Tasks", href: "/tasks", icon: CheckSquare },
-    { name: "Personal Tasks", href: "/todo", icon: List },
-    { name: "AI Insights", href: "/ai-insights", icon: Brain },
-    { name: t('automation.workflows'), href: "/automation", icon: Zap },
-    { name: t('nav.pricing'), href: "/pricing", icon: CreditCard },
-    { name: "Settings", href: "/settings", icon: Settings },
+  const { data: subscription } = useQuery<{
+    status: string;
+    hasActive: boolean;
+    plan: { id: string; name: string; price: number; features: string[] };
+  }>({
+    queryKey: ["/api/subscription/status"],
+    enabled: isAuthenticated,
+    retry: false,
+  });
+
+  const isPro = subscription?.status === "active";
+
+  // Free features - always available
+  const freeFeatures = [
+    { name: t('nav.dashboard'), href: "/dashboard", icon: Home, isFree: true },
+    { name: "Timer", href: "/timer", icon: TimerIcon, isFree: true },
+    { name: "Documents", href: "/documents", icon: FileText, isFree: true },
   ];
+
+  // Pro features - require subscription
+  const proFeatures = [
+    { name: "Calendar", href: "/calendar", icon: Calendar, isFree: false },
+    { name: t('clients.title'), href: "/clients", icon: Users, isFree: false },
+    { name: t('meetings.title'), href: "/meetings", icon: Clock, isFree: false },
+    { name: "Tasks", href: "/tasks", icon: CheckSquare, isFree: false },
+    { name: "Personal Tasks", href: "/todo", icon: List, isFree: false },
+    { name: "AI Insights", href: "/ai-insights", icon: Brain, isFree: false },
+    { name: t('automation.workflows'), href: "/automation", icon: Zap, isFree: false },
+  ];
+
+  // Always available features
+  const alwaysAvailable = [
+    { name: t('nav.pricing'), href: "/pricing", icon: CreditCard, isFree: true },
+    { name: "Settings", href: "/settings", icon: Settings, isFree: true },
+  ];
+
+  const navigation = [...freeFeatures, ...proFeatures, ...alwaysAvailable];
 
   const isActive = (href: string) => {
     if (href === "/") {
@@ -53,20 +79,39 @@ export default function Sidebar() {
         <ul className="space-y-2">
           {navigation.map((item) => {
             const active = isActive(item.href);
+            const isLocked = !item.isFree && !isPro;
+            
             return (
               <li key={item.name}>
-                <Link href={item.href}>
-                  <div className={`
-                    flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer
-                    ${active 
-                      ? 'bg-primary-50 text-primary-600 font-medium' 
-                      : 'text-secondary-500 hover:bg-secondary-50'
-                    }
-                  `} data-testid={`nav-${item.name.toLowerCase()}`}>
-                    <item.icon className="w-5 h-5" />
-                    <span>{item.name}</span>
-                  </div>
-                </Link>
+                {isLocked ? (
+                  <Link href="/pricing">
+                    <div className={`
+                      flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer
+                      text-secondary-400 hover:bg-secondary-50 relative
+                    `} data-testid={`nav-${item.name.toLowerCase()}-locked`}>
+                      <item.icon className="w-5 h-5" />
+                      <span>{item.name}</span>
+                      <div className="flex-1"></div>
+                      <Lock className="w-4 h-4 text-secondary-400" />
+                      <Badge variant="outline" className="text-xs bg-gradient-to-r from-yellow-400 to-yellow-600 text-white border-yellow-500">
+                        Pro
+                      </Badge>
+                    </div>
+                  </Link>
+                ) : (
+                  <Link href={item.href}>
+                    <div className={`
+                      flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer
+                      ${active 
+                        ? 'bg-primary-50 text-primary-600 font-medium' 
+                        : 'text-secondary-500 hover:bg-secondary-50'
+                      }
+                    `} data-testid={`nav-${item.name.toLowerCase()}`}>
+                      <item.icon className="w-5 h-5" />
+                      <span>{item.name}</span>
+                    </div>
+                  </Link>
+                )}
               </li>
             );
           })}
