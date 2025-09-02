@@ -254,7 +254,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/meetings/:id", async (req: any, res) => {
     try {
+      // Get user from session for authentication and ownership check
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
       const { id } = req.params;
+      
+      // First check if the meeting exists and belongs to this user
+      const existingMeeting = await storage.getMeeting(id);
+      if (!existingMeeting) {
+        return res.status(404).json({ message: "Meeting not found" });
+      }
+      
+      // Check if user owns this meeting
+      if (existingMeeting.userId !== userId) {
+        return res.status(403).json({ message: "Access denied - You can only update your own meetings" });
+      }
+
       const meetingData = insertMeetingSchema.partial().parse(req.body);
       const meeting = await storage.updateMeeting(id, meetingData);
       if (!meeting) {
@@ -272,7 +290,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/meetings/:id", async (req: any, res) => {
     try {
+      // Get user from session for authentication and ownership check
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
       const { id } = req.params;
+      
+      // Check if the meeting exists and belongs to this user
+      const existingMeeting = await storage.getMeeting(id);
+      if (!existingMeeting) {
+        return res.status(404).json({ message: "Meeting not found" });
+      }
+      
+      // Check if user owns this meeting
+      if (existingMeeting.userId !== userId) {
+        return res.status(403).json({ message: "Access denied - You can only delete your own meetings" });
+      }
+
       const deleted = await storage.deleteMeeting(id);
       if (!deleted) {
         return res.status(404).json({ message: "Meeting not found" });
