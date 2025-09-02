@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain, Package, Download, Zap, CheckSquare, List, Timer as TimerIcon, FileText, Lock, LogOut, MessageCircle, Bell, Heart, TrendingUp } from "lucide-react";
+import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain, Package, Download, Zap, CheckSquare, List, Timer as TimerIcon, FileText, Lock, LogOut, MessageCircle, Bell, Heart, TrendingUp, Mail } from "lucide-react";
 import SubscriptionBadge from "@/components/subscription-badge";
 import { SidebarTimer } from "@/components/sidebar-timer";
 import { useLanguage } from "@/lib/i18n";
@@ -58,6 +58,7 @@ export default function Sidebar() {
 
   // Always available features
   const alwaysAvailable = [
+    { name: "Contact", href: "/contact", icon: Mail, isFree: true },
     { name: t('nav.pricing'), href: "/pricing", icon: CreditCard, isFree: true },
     { name: "Settings", href: "/settings", icon: Settings, isFree: true },
   ];
