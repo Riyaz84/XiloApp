@@ -118,6 +118,14 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(clients.createdAt));
   }
 
+  async getClientsByUser(userId: string): Promise<Client[]> {
+    return await db
+      .select()
+      .from(clients)
+      .where(eq(clients.userId, userId))
+      .orderBy(desc(clients.createdAt));
+  }
+
   async getClient(id: string): Promise<Client | undefined> {
     const [client] = await db
       .select()

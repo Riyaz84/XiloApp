@@ -51,7 +51,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Client routes
   app.get("/api/clients", async (req: any, res) => {
     try {
-      const clients = await storage.getClients();
+      // Get user from session - this app uses Firebase auth with session sync
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const clients = await storage.getClientsByUser(userId);
       res.json(clients);
     } catch (error) {
       console.error("Error fetching clients:", error);
@@ -61,9 +67,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/clients", async (req: any, res) => {
     try {
+      // Get user from session - this app uses Firebase auth with session sync
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
       const clientData = insertClientSchema.parse(req.body);
-      // TODO: Get actual userId from authenticated user context
-      const userId = 'temp-user-id'; // This should be replaced with actual auth middleware
       const client = await storage.createClient(clientData, userId);
       res.status(201).json(client);
     } catch (error) {
