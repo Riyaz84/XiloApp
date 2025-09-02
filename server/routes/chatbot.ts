@@ -24,8 +24,8 @@ function generateAdvancedDocumentResponse(message: string, documents: any[], isF
   
   if (documents.length === 0) {
     return isFrench ? 
-      `Je suis votre assistant IA pour l'analyse de documents dans Zilo ! ` :
-      `I'm your AI assistant for document analysis in Zilo! `;
+      `Je suis votre assistant IA pour l'analyse de documents dans Xilo ! ` :
+      `I'm your AI assistant for document analysis in Xilo! `;
   }
   
   let response = isFrench ? 

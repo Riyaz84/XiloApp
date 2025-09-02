@@ -369,7 +369,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             meetingWithClient.duration || 60,
             meetingWithClient.location || 'TBD',
             meetingWithClient.description || undefined,
-            'Zilo Team',
+            'Xilo Team',
             meeting.id,
             process.env.NODE_ENV === 'development' ? 'http://localhost:5000' : 'https://your-app.replit.app'
           );
@@ -717,7 +717,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 <strong>Time:</strong> ${meeting.time}
               </div>
               <p style="color: #9ca3af; font-size: 14px; margin-top: 30px;">
-                This is an automated response from Zilo.
+                This is an automated response from Xilo.
               </p>
             </div>
           </body>
@@ -898,12 +898,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // First create or get the product
       let product;
       try {
-        product = await stripe.products.retrieve('prod_zilo_pro');
+        product = await stripe.products.retrieve('prod_xilo_pro');
       } catch (error) {
         // Product doesn't exist, create it
         product = await stripe.products.create({
-          id: 'prod_zilo_pro',
-          name: 'Zilo Pro Plan',
+          id: 'prod_xilo_pro',
+          name: 'Xilo Pro Plan',
           description: 'Advanced features for business professionals',
         });
       }

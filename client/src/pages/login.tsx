@@ -215,7 +215,7 @@ export default function LoginPage() {
               <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center group-hover:shadow-lg group-hover:shadow-purple-500/25 transition-all duration-200">
                 <Calendar className="w-7 h-7 text-white" />
               </div>
-              <span className="text-3xl font-bold text-white group-hover:text-purple-200 transition-colors duration-200">Zilo</span>
+              <span className="text-3xl font-bold text-white group-hover:text-purple-200 transition-colors duration-200">Xilo</span>
             </Link>
             <CardTitle className="text-2xl font-semibold text-white leading-tight">{t('login.title')}</CardTitle>
             <CardDescription className="text-slate-200 text-base leading-relaxed mt-2">
@@ -313,7 +313,7 @@ export default function LoginPage() {
               <form onSubmit={handleEmailSignUp} className="space-y-4">
                 <div className="space-y-2">
                   <h3 className="text-lg font-semibold text-white">Create Your Account</h3>
-                  <p className="text-slate-300 text-sm">Join Zilo to start managing your meetings</p>
+                  <p className="text-slate-300 text-sm">Join Xilo to start managing your meetings</p>
                 </div>
                 
                 <div className="space-y-4">

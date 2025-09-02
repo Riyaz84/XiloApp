@@ -372,7 +372,7 @@ export default function Meetings() {
               <div class="email-container">
                 <!-- Header with Zilo Branding -->
                 <div class="header">
-                  <div class="logo">Zilo</div>
+                  <div class="logo">Xilo</div>
                   <p class="tagline">Professional Meeting Management</p>
                 </div>
                 
@@ -469,7 +469,7 @@ export default function Meetings() {
                 
                 <!-- Footer -->
                 <div class="footer">
-                  <div class="footer-logo">Zilo</div>
+                  <div class="footer-logo">Xilo</div>
                   <p class="footer-text">
                     Professional Meeting Management Platform<br>
                     Streamline your business relationships

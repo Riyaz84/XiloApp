@@ -114,7 +114,7 @@ export function ChatbotWidget() {
             className="fixed bottom-4 right-4 h-14 w-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-xl border-2 border-white"
             style={{ zIndex: 9999 }}
             data-testid="button-open-chat"
-            title="Zilo Assistant"
+            title="Xilo Assistant"
           >
             <MessageCircle className="h-7 w-7 text-white" />
           </Button>
@@ -124,7 +124,7 @@ export function ChatbotWidget() {
           <DialogHeader className="flex-shrink-0 pb-4">
             <DialogTitle className="text-white flex items-center gap-2">
               <Bot className="h-5 w-5 text-blue-400" />
-              Zilo Assistant
+              Xilo Assistant
             </DialogTitle>
             <div id="chat-description" className="sr-only">
               AI-powered assistant to help you with meeting scheduling and management tasks
@@ -185,7 +185,7 @@ export function ChatbotWidget() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  placeholder="Ask Zilo Assistant anything..."
+                  placeholder="Ask Xilo Assistant anything..."
                   disabled={isLoading}
                   className="flex-1 bg-gray-700 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
                   data-testid="input-chat-message"

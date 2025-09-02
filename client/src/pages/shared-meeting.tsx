@@ -348,7 +348,7 @@ export default function SharedMeeting() {
 
         {/* Footer */}
         <div className="text-center mt-8 text-secondary-400 text-sm">
-          <p>Powered by Zilo Meeting Management</p>
+          <p>Powered by Xilo Meeting Management</p>
         </div>
 
         {/* PIN Entry Dialog */}

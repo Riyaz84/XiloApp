@@ -50,7 +50,7 @@ const translations = {
     "pricing.everythingInFree": "Everything in Free",
     "pricing.unlimitedClients": "Unlimited clients",
     "pricing.prioritySupport": "Priority support",
-    "pricing.whatMakesZiloSpecial": "What Makes Zilo Special?",
+    "pricing.whatMakesZiloSpecial": "What Makes Xilo Special?",
     "pricing.faq": "Frequently Asked Questions",
     "pricing.canICancelAnytime": "Can I cancel anytime?",
     "pricing.canICancelAnytimeAnswer": "Yes, you can cancel your subscription at any time. Your access will continue until the end of your billing period.",
@@ -69,8 +69,8 @@ const translations = {
 
     // Use Cases Page  
     "usecases.forEveryProfessional": "For Every Professional",
-    "usecases.whoUsesZilo": "Who Uses Zilo?",
-    "usecases.discoverHow": "Discover how professionals across industries are transforming their client meetings with Zilo's powerful features.",
+    "usecases.whoUsesZilo": "Who Uses Xilo?",
+    "usecases.discoverHow": "Discover how professionals across industries are transforming their client meetings with Xilo's powerful features.",
     "usecases.soloEntrepreneurs": "Solo Entrepreneurs",
     "usecases.soloEntrepreneursDesc": "Perfect for freelancers and solopreneurs managing client meetings",
     "usecases.onlineSchools": "Online Schools & Educators", 
@@ -110,7 +110,7 @@ const translations = {
     "usecases.clientCommunication": "Client communication",
     "usecases.billingIntegration": "Billing integration",
     "usecases.readyToTransform": "Ready to Transform Your Meetings?",
-    "usecases.joinThousands": "Join thousands of professionals who have already streamlined their client interactions with Zilo.",
+    "usecases.joinThousands": "Join thousands of professionals who have already streamlined their client interactions with Xilo.",
     "usecases.goToDashboard": "Go to Dashboard",
     "usecases.startFreeTrial": "Start Free Trial", 
     "usecases.viewPricing": "View Pricing",
@@ -303,8 +303,8 @@ const translations = {
     
     // Chatbot
     "chat.title": "RIA Meetsync Assistant",
-    "chat.placeholder": "Ask me anything about Zilo...",
-    "chat.welcome": "Hello! I'm here to help you with Zilo. Ask me about scheduling meetings, managing clients, or any features you need help with!",
+    "chat.placeholder": "Ask me anything about Xilo...",
+    "chat.welcome": "Hello! I'm here to help you with Xilo. Ask me about scheduling meetings, managing clients, or any features you need help with!",
     "chat.error": "Chat Error",
     "chat.errorMessage": "Failed to send message. Please try again.",
     "chat.connectionError": "I'm sorry, I'm having trouble connecting right now. Please try again in a moment.",
@@ -419,7 +419,7 @@ const translations = {
     "product.features.aiAssistant.title": "AI Assistant",
     "product.features.aiAssistant.description": "Local LLaMA chatbot for personalized meeting assistance and support",
     
-    "product.benefits.title": "Why Choose Zilo",
+    "product.benefits.title": "Why Choose Xilo",
     "product.benefits.subtitle": "Built for ambitious professionals who demand excellence",
     "product.benefits.productivity.title": "3x Productivity",
     "product.benefits.productivity.description": "AI automation and intelligent workflows save hours every week",
@@ -498,7 +498,7 @@ const translations = {
     "pricing.everythingInFree": "Tout dans Gratuit",
     "pricing.unlimitedClients": "Clients illimités",
     "pricing.prioritySupport": "Support prioritaire",
-    "pricing.whatMakesZiloSpecial": "Qu'est-ce qui rend Zilo spécial ?",
+    "pricing.whatMakesZiloSpecial": "Qu'est-ce qui rend Xilo spécial ?",
     "pricing.faq": "Questions Fréquemment Posées",
     "pricing.canICancelAnytime": "Puis-je annuler à tout moment ?",
     "pricing.canICancelAnytimeAnswer": "Oui, vous pouvez annuler votre abonnement à tout moment. Votre accès continuera jusqu'à la fin de votre période de facturation.",
@@ -517,8 +517,8 @@ const translations = {
 
     // Use Cases Page
     "usecases.forEveryProfessional": "Pour Tous les Professionnels", 
-    "usecases.whoUsesZilo": "Qui Utilise Zilo ?",
-    "usecases.discoverHow": "Découvrez comment les professionnels de tous secteurs transforment leurs réunions clients avec les fonctionnalités puissantes de Zilo.",
+    "usecases.whoUsesZilo": "Qui Utilise Xilo ?",
+    "usecases.discoverHow": "Découvrez comment les professionnels de tous secteurs transforment leurs réunions clients avec les fonctionnalités puissantes de Xilo.",
     "usecases.soloEntrepreneurs": "Entrepreneurs Indépendants",
     "usecases.soloEntrepreneursDesc": "Parfait pour les freelances et entrepreneurs individuels gérant des réunions clients",
     "usecases.onlineSchools": "Écoles en Ligne et Éducateurs",
@@ -558,7 +558,7 @@ const translations = {
     "usecases.clientCommunication": "Communication client",
     "usecases.billingIntegration": "Intégration de facturation",
     "usecases.readyToTransform": "Prêt à Transformer Vos Réunions ?",
-    "usecases.joinThousands": "Rejoignez des milliers de professionnels qui ont déjà rationalisé leurs interactions clients avec Zilo.",
+    "usecases.joinThousands": "Rejoignez des milliers de professionnels qui ont déjà rationalisé leurs interactions clients avec Xilo.",
     "usecases.goToDashboard": "Aller au Tableau de Bord",
     "usecases.startFreeTrial": "Commencer l'Essai Gratuit",
     "usecases.viewPricing": "Voir les Tarifs",

@@ -47,7 +47,7 @@ const SubscribeForm = () => {
     } else {
       toast({
         title: "Subscription Active!",
-        description: "Welcome to Zilo Pro! You now have access to all premium features.",
+        description: "Welcome to Xilo Pro! You now have access to all premium features.",
       });
     }
 
@@ -61,7 +61,7 @@ const SubscribeForm = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Crown className="w-5 h-5" />
-            Zilo Pro Plan
+            Xilo Pro Plan
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -157,7 +157,7 @@ export default function Subscribe() {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 p-4">
       <div className="container mx-auto py-12">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">Upgrade to Zilo Pro</h1>
+          <h1 className="text-3xl font-bold text-white mb-2">Upgrade to Xilo Pro</h1>
           <p className="text-slate-300">Unlock the full potential of your business communication</p>
         </div>
         

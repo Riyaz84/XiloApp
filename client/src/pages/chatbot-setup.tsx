@@ -63,7 +63,7 @@ export default function ChatbotSetup() {
             <CardHeader>
               <CardTitle className="text-white flex items-center gap-2">
                 <Settings className="w-5 h-5 text-green-400" />
-                Configure in Zilo Settings
+                Configure in Xilo Settings
               </CardTitle>
               <CardDescription className="text-gray-300">
                 Add your OpenAI API key to enable advanced AI features
