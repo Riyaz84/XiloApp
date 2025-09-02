@@ -18,7 +18,7 @@ export function useAuth() {
       if (firebaseUser) {
         try {
           // Sync user with backend
-          const response = await apiRequest("/api/auth/sync", "POST", {
+          const response = await apiRequest("POST", "/api/auth/sync", {
             firebaseUid: firebaseUser.uid,
             email: firebaseUser.email,
             firstName: firebaseUser.displayName?.split(' ')[0] || null,
