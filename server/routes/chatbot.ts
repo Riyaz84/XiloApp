@@ -11,10 +11,10 @@ let Tesseract: any;
 
 const router = express.Router();
 
-// Initialize OpenAI client - will be created per request with user's API key or system key
-const getOpenAIClient = (apiKey?: string): OpenAI => {
+// Initialize OpenAI client - uses free model by default
+const getOpenAIClient = (): OpenAI => {
   return new OpenAI({
-    apiKey: apiKey || process.env.OPENAI_API_KEY || ''
+    apiKey: process.env.OPENAI_API_KEY || ''
   });
 };
 
@@ -399,30 +399,38 @@ router.post("/chat", async (req, res) => {
     ];
 
     try {
-      // Try to use LLaMA model - using llama3.1 for better multilingual support
-      const response = await ollamaClient.chat({
-        model: 'llama3.1', // Better multilingual model
-        messages: messages,
-        stream: false,
-        options: {
-          temperature: 0.7,
-          top_p: 0.9,
-        }
+      // Use OpenAI free model for embedded chat
+      const openaiClient = getOpenAIClient();
+      
+      if (!process.env.OPENAI_API_KEY) {
+        throw new Error("No OpenAI API key available");
+      }
+
+      const response = await openaiClient.chat.completions.create({
+        model: "gpt-3.5-turbo", // Free tier model
+        messages: messages.map(msg => ({
+          role: msg.role === 'user' ? 'user' as const : msg.role === 'system' ? 'system' as const : 'assistant' as const,
+          content: msg.content
+        })),
+        temperature: 0.7,
+        max_tokens: 800,
       });
 
+      const reply = response.choices[0]?.message?.content || "I'm sorry, I couldn't process your request.";
+      
       const assistantMessage = {
         role: 'assistant',
-        content: response.message.content
+        content: reply
       };
 
       res.json({
-        reply: response.message.content,
+        reply: reply,
         history: [...messages.slice(1), assistantMessage] // Remove system message from history
       });
 
-    } catch (ollamaError: any) {
-      // Enhanced fallback with advanced multilingual support
-      console.warn("Ollama not available, using advanced fallback:", ollamaError?.message || ollamaError);
+    } catch (openaiError: any) {
+      // Fallback if OpenAI is not available
+      console.warn("OpenAI not available, using fallback:", openaiError?.message || openaiError);
       
       let fallbackContent = generateAdvancedContextualFallback(message, context);
       
@@ -454,11 +462,17 @@ router.post("/chat", async (req, res) => {
 // Get available models
 router.get("/models", async (req, res) => {
   try {
-    const models = await ollamaClient.list();
-    res.json({ models: models.models });
+    // Return OpenAI models available
+    res.json({ 
+      models: [
+        { name: "gpt-3.5-turbo", description: "Fast and cost-effective (Free tier)" },
+        { name: "gpt-4", description: "Advanced reasoning (Pro)" },
+        { name: "gpt-4-turbo", description: "Most capable (Pro)" }
+      ]
+    });
   } catch (error: any) {
-    console.warn("Could not fetch Ollama models:", error?.message || error);
-    res.json({ models: [], error: "Ollama not available" });
+    console.warn("Could not fetch models:", error?.message || error);
+    res.json({ models: [], error: "Models not available" });
   }
 });
 
@@ -622,8 +636,10 @@ router.post("/chat-with-documents", async (req, res) => {
     }));
 
     try {
-      // Use OpenAI with either user's API key or system API key
-      const openaiClient = getOpenAIClient(userApiKey || undefined);
+      // Use OpenAI with user's API key if available, otherwise system key
+      const openaiClient = new OpenAI({
+        apiKey: userApiKey || process.env.OPENAI_API_KEY || ''
+      });
       
       if (!userApiKey && !process.env.OPENAI_API_KEY) {
         throw new Error("No OpenAI API key available");
