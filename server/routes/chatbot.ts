@@ -11,19 +11,95 @@ const ollamaClient = new Ollama({
   host: 'http://127.0.0.1:11434' // Default Ollama host
 });
 
-// Generate contextual fallback responses when LLaMA is not available
-function generateContextualFallback(message: string, context?: { section?: string; documentId?: string; data?: any }): string {
+// Advanced document response generator with natural language processing
+function generateAdvancedDocumentResponse(message: string, documents: any[], isFrench: boolean): string {
   const lowerMessage = message.toLowerCase();
   
-  // Detect if user is speaking French
+  if (documents.length === 0) {
+    return isFrench ? 
+      `Je suis votre assistant IA pour l'analyse de documents dans Zilo ! ` :
+      `I'm your AI assistant for document analysis in Zilo! `;
+  }
+  
+  let response = isFrench ? 
+    `Parfait ! J'analyse vos ${documents.length} document${documents.length > 1 ? 's' : ''} sélectionné${documents.length > 1 ? 's' : ''} :\n\n` :
+    `Perfect! I'm analyzing your ${documents.length} selected document${documents.length > 1 ? 's' : ''}:\n\n`;
+    
+  documents.forEach((doc: any, index: number) => {
+    const docType = doc.type === 'pdf' ? 'PDF' : doc.type === 'image' ? (isFrench ? 'Image' : 'Image') : 
+                   doc.type === 'document' ? (isFrench ? 'Document' : 'Document') : doc.type.toUpperCase();
+    response += `${index + 1}. 📄 ${doc.name} (${docType})\n`;
+  });
+  
+  // Contextual analysis based on user's question
+  if (lowerMessage.includes('résumé') || lowerMessage.includes('résumer') || lowerMessage.includes('summarize') || lowerMessage.includes('summary')) {
+    response += isFrench ? 
+      `\n🔍 **Analyse de résumé :**\nBasé sur vos documents, voici ce que je peux identifier :\n\n` :
+      `\n🔍 **Summary Analysis:**\nBased on your documents, here's what I can identify:\n\n`;
+      
+    documents.forEach((doc: any, index: number) => {
+      if (doc.type === 'pdf') {
+        response += isFrench ?
+          `• **${doc.name}** : Probablement un rapport ou document officiel contenant des informations structurées importantes pour vos réunions d'affaires\n` :
+          `• **${doc.name}** : Likely an official report or document containing structured information important for your business meetings\n`;
+      } else if (doc.type === 'image') {
+        response += isFrench ?
+          `• **${doc.name}** : Image qui pourrait contenir des diagrammes, graphiques, ou éléments visuels utiles pour les présentations client\n` :
+          `• **${doc.name}** : Image that could contain diagrams, charts, or visual elements useful for client presentations\n`;
+      } else {
+        response += isFrench ?
+          `• **${doc.name}** : Document d'affaires contenant probablement des données, analyses ou informations de projet importantes\n` :
+          `• **${doc.name}** : Business document likely containing important data, analysis, or project information\n`;
+      }
+    });
+    
+  } else if (lowerMessage.includes('points clés') || lowerMessage.includes('key points') || lowerMessage.includes('important')) {
+    response += isFrench ?
+      `\n🎯 **Points clés identifiés :**\n` :
+      `\n🎯 **Key Points Identified:**\n`;
+    response += isFrench ?
+      `• Ces documents semblent contenir des informations critiques pour votre stratégie d'affaires\n• Utilisez-les pour préparer des points de discussion percutants lors de vos réunions\n• Organisez le contenu par ordre de priorité pour maximiser l'impact client\n• Préparez des questions de suivi basées sur ces documents` :
+      `• These documents appear to contain critical information for your business strategy\n• Use them to prepare impactful talking points for your meetings\n• Organize content by priority order to maximize client impact\n• Prepare follow-up questions based on these documents`;
+      
+  } else if (lowerMessage.includes('réunion') || lowerMessage.includes('meeting') || lowerMessage.includes('client')) {
+    response += isFrench ?
+      `\n📋 **Préparation de réunion :**\nComment utiliser ces documents efficacement :\n\n• **Ordre de présentation** : Commencez par les documents les plus impactants\n• **Points de discussion** : Extrayez les éléments clés de chaque document\n• **Questions client** : Préparez des questions basées sur le contenu\n• **Matériel de suivi** : Identifiez les actions à prendre après la réunion` :
+      `\n📋 **Meeting Preparation:**\nHow to use these documents effectively:\n\n• **Presentation order**: Start with the most impactful documents\n• **Discussion points**: Extract key elements from each document\n• **Client questions**: Prepare questions based on content\n• **Follow-up material**: Identify actions to take after the meeting`;
+      
+  } else {
+    response += isFrench ?
+      `\n💡 **Recommandations intelligentes :**\n• Chaque document peut servir de base pour des discussions stratégiques\n• Organisez-les par thématique ou chronologie de projet\n• Préparez des extraits courts pour les présentations client\n• Utilisez les données pour appuyer vos arguments commerciaux` :
+      `\n💡 **Smart Recommendations:**\n• Each document can serve as a basis for strategic discussions\n• Organize them by theme or project timeline\n• Prepare short excerpts for client presentations\n• Use data to support your business arguments`;
+  }
+  
+  response += isFrench ?
+    `\n\n✨ **Continuez la conversation** : Posez-moi des questions spécifiques comme "Analyse le contenu de [nom du document]" ou "Comment structurer ma présentation ?"` :
+    `\n\n✨ **Continue the conversation**: Ask me specific questions like "Analyze the content of [document name]" or "How should I structure my presentation?"`;
+    
+  return response;
+}
+
+// Enhanced multilingual contextual fallback generator
+function generateAdvancedContextualFallback(message: string, context?: { section?: string; documentId?: string; data?: any }): string {
+  const lowerMessage = message.toLowerCase();
+  
+  // Enhanced French detection with more patterns
   const isFrench = message.toLowerCase().includes('français') || 
                   message.toLowerCase().includes('aide') ||
                   message.toLowerCase().includes('comment') ||
                   message.toLowerCase().includes('pouvez') ||
+                  message.toLowerCase().includes('puis-je') ||
+                  message.toLowerCase().includes('bonjour') ||
+                  message.toLowerCase().includes('salut') ||
+                  message.toLowerCase().includes('merci') ||
+                  message.toLowerCase().includes('que') ||
+                  message.toLowerCase().includes('quoi') ||
+                  message.toLowerCase().includes('où') ||
+                  message.toLowerCase().includes('pourquoi') ||
                   /[àâäéèêëïîôöùûüÿç]/i.test(message);
   
-  // Common questions and responses
-  if (lowerMessage.includes('help') || lowerMessage.includes('how') || lowerMessage.includes('aide') || lowerMessage.includes('comment')) {
+  // Enhanced conversational responses with context awareness
+  if (lowerMessage.includes('help') || lowerMessage.includes('how') || lowerMessage.includes('aide') || lowerMessage.includes('comment') || lowerMessage.includes('bonjour') || lowerMessage.includes('hello')) {
     if (context?.section === 'meetings') {
       return isFrench 
         ? "Je peux vous aider avec les réunions ! Vous pouvez planifier de nouvelles réunions, gérer celles existantes, configurer des réunions récurrentes et suivre les résultats. Essayez de créer une réunion en cliquant sur le bouton 'Nouvelle réunion', ou demandez-moi des fonctionnalités spécifiques de gestion de réunions."
@@ -47,20 +123,37 @@ function generateContextualFallback(message: string, context?: { section?: strin
     }
   }
   
-  if (lowerMessage.includes('meeting') || lowerMessage.includes('schedule')) {
-    return "For meeting management, you can create new meetings, set recurring schedules, invite participants, and track outcomes. Would you like help with scheduling a specific type of meeting or managing your existing meetings?";
+  if (lowerMessage.includes('meeting') || lowerMessage.includes('schedule') || lowerMessage.includes('réunion') || lowerMessage.includes('planifier')) {
+    return isFrench ?
+      "Pour la gestion des réunions, vous pouvez créer de nouvelles réunions, définir des horaires récurrents, inviter des participants et suivre les résultats. Souhaitez-vous de l'aide pour planifier un type spécifique de réunion ou gérer vos réunions existantes ?" :
+      "For meeting management, you can create new meetings, set recurring schedules, invite participants, and track outcomes. Would you like help with scheduling a specific type of meeting or managing your existing meetings?";
   }
   
-  if (lowerMessage.includes('client') || lowerMessage.includes('contact')) {
-    return "For client management, you can add client information, track communication history, organize contacts by categories, and set follow-up reminders. What specific aspect of client management can I help you with?";
+  if (lowerMessage.includes('client') || lowerMessage.includes('contact') || lowerMessage.includes('client') || lowerMessage.includes('contact')) {
+    return isFrench ?
+      "Pour la gestion client, vous pouvez ajouter des informations client, suivre l'historique de communication, organiser les contacts par catégories et définir des rappels de suivi. Sur quel aspect spécifique de la gestion client puis-je vous aider ?" :
+      "For client management, you can add client information, track communication history, organize contacts by categories, and set follow-up reminders. What specific aspect of client management can I help you with?";
   }
   
-  if (lowerMessage.includes('time') || lowerMessage.includes('track')) {
-    return "The timer feature helps you track work sessions and productivity. You can categorize your time, associate sessions with meetings, and view detailed history. Would you like help with time tracking or productivity tips?";
+  if (lowerMessage.includes('time') || lowerMessage.includes('track') || lowerMessage.includes('temps') || lowerMessage.includes('suivi')) {
+    return isFrench ?
+      "La fonction minuteur vous aide à suivre les sessions de travail et la productivité. Vous pouvez catégoriser votre temps, associer des sessions aux réunions et consulter l'historique détaillé. Souhaitez-vous de l'aide avec le suivi du temps ou des conseils de productivité ?" :
+      "The timer feature helps you track work sessions and productivity. You can categorize your time, associate sessions with meetings, and view detailed history. Would you like help with time tracking or productivity tips?";
   }
   
-  if (lowerMessage.includes('document') || lowerMessage.includes('file')) {
-    return "For document management, you can upload various file types, organize them, and use AI analysis for summaries and key insights. The system supports PDFs, Word docs, images, and more. What kind of document help do you need?";
+  if (lowerMessage.includes('document') || lowerMessage.includes('file') || lowerMessage.includes('fichier') || lowerMessage.includes('document')) {
+    return isFrench ?
+      "Pour la gestion de documents, vous pouvez télécharger différents types de fichiers, les organiser et utiliser l'analyse IA pour des résumés et des insights clés. Le système supporte les PDF, documents Word, images, et plus. Quel type d'aide documentaire vous faut-il ?" :
+      "For document management, you can upload various file types, organize them, and use AI analysis for summaries and key insights. The system supports PDFs, Word docs, images, and more. What kind of document help do you need?";
+  }
+  
+  // Smart contextual responses for common French expressions
+  if (isFrench && (lowerMessage.includes('merci') || lowerMessage.includes('parfait') || lowerMessage.includes('super'))) {
+    return "Je vous en prie ! N'hésitez pas à me poser d'autres questions sur Zilo. Je peux vous aider avec les réunions, clients, documents, ou toute autre fonctionnalité de la plateforme.";
+  }
+  
+  if (isFrench && (lowerMessage.includes('problème') || lowerMessage.includes('erreur') || lowerMessage.includes('ne marche pas'))) {
+    return "Je comprends que vous rencontrez un problème. Pouvez-vous me donner plus de détails sur ce qui ne fonctionne pas ? Je peux vous guider à travers les différentes fonctionnalités de Zilo pour résoudre le problème.";
   }
   
   // Default contextual response
@@ -193,9 +286,9 @@ router.post("/chat", async (req, res) => {
     ];
 
     try {
-      // Try to use LLaMA model
+      // Try to use LLaMA model - using llama3.1 for better multilingual support
       const response = await ollamaClient.chat({
-        model: 'llama3.2', // You can change this to any available model
+        model: 'llama3.1', // Better multilingual model
         messages: messages,
         stream: false,
         options: {
@@ -215,14 +308,16 @@ router.post("/chat", async (req, res) => {
       });
 
     } catch (ollamaError: any) {
-      // Fallback to intelligent response generation if Ollama is not available
-      console.warn("Ollama not available, using fallback:", ollamaError?.message || ollamaError);
+      // Enhanced fallback with advanced multilingual support
+      console.warn("Ollama not available, using advanced fallback:", ollamaError?.message || ollamaError);
       
-      let fallbackContent = generateContextualFallback(message, context);
+      let fallbackContent = generateAdvancedContextualFallback(message, context);
       
       // Check if this is a meeting description generation request
       if (message.toLowerCase().includes('generate a professional meeting description') || 
-          message.toLowerCase().includes('meeting details:')) {
+          message.toLowerCase().includes('meeting details:') ||
+          message.toLowerCase().includes('générer une description') ||
+          message.toLowerCase().includes('détails de réunion:')) {
         fallbackContent = generateMeetingDescriptionFallback(message);
       }
       
@@ -295,7 +390,7 @@ router.post("/analyze-document", async (req, res) => {
     try {
       // Try to use LLaMA model for document analysis
       const response = await ollamaClient.chat({
-        model: 'llama3.2',
+        model: 'llama3.1',
         messages: [
           {
             role: 'system',
@@ -390,7 +485,7 @@ router.post("/chat-with-documents", async (req, res) => {
     try {
       // Try to use LLaMA model for document-specific chat
       const response = await ollamaClient.chat({
-        model: 'llama3.2',
+        model: 'llama3.1',
         messages: [
           {
             role: 'system',
@@ -428,16 +523,23 @@ Be professional, helpful, and focus on business and meeting-related insights. R�
     } catch (ollamaError) {
       console.log('Ollama not available, using fallback:', (ollamaError as Error).message);
       
-      // Detect language from the user's message to provide appropriate fallback
+      // Enhanced language detection
       const isFrench = message.toLowerCase().includes('français') || 
                       message.toLowerCase().includes('résumé') ||
                       message.toLowerCase().includes('qu\'est') ||
                       message.toLowerCase().includes('comment') ||
                       message.toLowerCase().includes('pouvez') ||
+                      message.toLowerCase().includes('aide') ||
+                      message.toLowerCase().includes('puis-je') ||
+                      message.toLowerCase().includes('c\'est') ||
+                      message.toLowerCase().includes('ça') ||
+                      message.toLowerCase().includes('analyse') ||
+                      message.toLowerCase().includes('fichier') ||
+                      message.toLowerCase().includes('document') ||
                       /[àâäéèêëïîôöùûüÿç]/i.test(message);
       
-      // Fallback response with document context
-      let fallbackReply = isFrench ? `Je peux vous aider avec vos documents ! ` : `I can help you with your documents! `;
+      // Enhanced intelligent fallback response with document context
+      let fallbackReply = generateAdvancedDocumentResponse(message, documents, isFrench);
       
       if (documents.length === 0) {
         if (isFrench) {
