@@ -3,8 +3,12 @@ import { useRoute } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Calendar, Clock, MapPin, User, Building2, Mail, Phone, Video } from "lucide-react";
+import { Calendar, Clock, MapPin, User, Building2, Mail, Phone, Video, VideoOff, Lock, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import VideoCall from "@/components/video-call";
 import type { MeetingWithClient } from "@shared/schema";
 
 export default function SharedMeeting() {
@@ -12,6 +16,12 @@ export default function SharedMeeting() {
   const [meeting, setMeeting] = useState<MeetingWithClient | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showVideoCall, setShowVideoCall] = useState(false);
+  const [showPinDialog, setShowPinDialog] = useState(false);
+  const [enteredPin, setEnteredPin] = useState("");
+  const [showPin, setShowPin] = useState(false);
+  const [pinError, setPinError] = useState("");
+  const { toast } = useToast();
 
   useEffect(() => {
     if (match && params?.id) {
@@ -64,6 +74,58 @@ export default function SharedMeeting() {
     };
     return types[type as keyof typeof types] || type;
   };
+
+  const handleJoinVideoCall = () => {
+    if (meeting?.videoCallPin) {
+      setShowPinDialog(true);
+    } else {
+      // No PIN required, join directly
+      setShowVideoCall(true);
+    }
+  };
+
+  const handlePinSubmit = () => {
+    if (!meeting?.videoCallPin) return;
+
+    if (enteredPin === meeting.videoCallPin) {
+      setShowPinDialog(false);
+      setShowVideoCall(true);
+      setPinError("");
+      toast({
+        title: "Joining Video Call",
+        description: "PIN verified successfully",
+      });
+    } else {
+      setPinError("Invalid PIN code. Please try again.");
+      toast({
+        title: "Invalid PIN",
+        description: "Please check your PIN and try again",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleEndCall = () => {
+    setShowVideoCall(false);
+    setEnteredPin("");
+    setPinError("");
+    toast({
+      title: "Call Ended",
+      description: "You have left the video call",
+    });
+  };
+
+  if (showVideoCall && meeting?.videoCallRoomId) {
+    return (
+      <VideoCall
+        roomId={meeting.videoCallRoomId}
+        meetingId={meeting.id}
+        onEndCall={handleEndCall}
+        pinCode={meeting.videoCallPin || undefined}
+        isOrganizer={false}
+      />
+    );
+  }
 
   if (loading) {
     return (
@@ -186,14 +248,31 @@ export default function SharedMeeting() {
             {/* Video Call Info */}
             {meeting.isVideoCall === 1 && (
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <div className="flex items-center space-x-2 mb-2">
-                  <Video className="w-5 h-5 text-blue-600" />
-                  <h3 className="font-medium text-blue-800">Video Conference</h3>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center space-x-2">
+                    <Video className="w-5 h-5 text-blue-600" />
+                    <h3 className="font-medium text-blue-800">Video Conference</h3>
+                  </div>
+                  <Button 
+                    onClick={handleJoinVideoCall}
+                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                    data-testid="button-join-video-call"
+                  >
+                    <Video className="w-4 h-4 mr-2" />
+                    Join Video Call
+                  </Button>
                 </div>
                 <p className="text-blue-700 text-sm">
                   This meeting will be conducted via video call.
                   {meeting.videoCallPin && " A secure PIN will be required to join."}
                 </p>
+                {meeting.videoCallRoomId && (
+                  <div className="mt-2 p-2 bg-white rounded border">
+                    <p className="text-xs text-gray-600">
+                      Room ID: <span className="font-mono text-blue-600">{meeting.videoCallRoomId}</span>
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 
@@ -271,6 +350,69 @@ export default function SharedMeeting() {
         <div className="text-center mt-8 text-secondary-400 text-sm">
           <p>Powered by Zilo Meeting Management</p>
         </div>
+
+        {/* PIN Entry Dialog */}
+        <Dialog open={showPinDialog} onOpenChange={setShowPinDialog}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Lock className="w-5 h-5 text-blue-600" />
+                Enter PIN to Join Video Call
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <p className="text-sm text-secondary-600">
+                This video call is protected by a PIN code. Please enter the PIN provided by the meeting organizer.
+              </p>
+              <div className="space-y-2">
+                <div className="relative">
+                  <Input
+                    type={showPin ? "text" : "password"}
+                    placeholder="Enter PIN code"
+                    value={enteredPin}
+                    onChange={(e) => {
+                      setEnteredPin(e.target.value);
+                      setPinError("");
+                    }}
+                    className={pinError ? "border-red-500" : ""}
+                    maxLength={6}
+                    data-testid="input-video-call-pin"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPin(!showPin)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    data-testid="button-toggle-pin-visibility"
+                  >
+                    {showPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {pinError && (
+                  <p className="text-sm text-red-600">{pinError}</p>
+                )}
+              </div>
+              <div className="flex space-x-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowPinDialog(false)}
+                  className="flex-1"
+                  data-testid="button-cancel-pin"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handlePinSubmit}
+                  disabled={!enteredPin.trim()}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  data-testid="button-submit-pin"
+                >
+                  <Video className="w-4 h-4 mr-2" />
+                  Join Call
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

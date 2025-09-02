@@ -271,7 +271,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Return meeting data with client info for public sharing
-      // Remove sensitive data like internal notes
+      // Include video call info for joining, but keep other sensitive data private
       const publicMeeting = {
         id: meeting.id,
         title: meeting.title,
@@ -283,7 +283,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         type: meeting.type,
         status: meeting.status,
         isVideoCall: meeting.isVideoCall,
-        videoCallPin: meeting.videoCallPin ? '••••' : null, // Mask PIN but show if exists
+        videoCallRoomId: meeting.videoCallRoomId, // Include for joining video calls
+        videoCallPin: meeting.videoCallPin, // Include actual PIN for validation
         client: {
           name: meeting.client.name,
           email: meeting.client.email,
