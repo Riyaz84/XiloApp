@@ -542,6 +542,39 @@ export default function DocumentsPage() {
             <p className="text-sm text-secondary-400 mt-2">
               Ask questions about your selected documents
             </p>
+            
+            {/* Sample Queries */}
+            {selectedDocuments.length > 0 && (
+              <div className="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
+                <h4 className="text-sm font-medium text-purple-700 mb-2">💡 Try these sample questions:</h4>
+                <div className="flex flex-wrap gap-2">
+                  <button 
+                    onClick={() => setChatInput("Summarize the key points from these documents")}
+                    className="px-3 py-1 text-xs bg-white text-purple-600 border border-purple-200 rounded-full hover:bg-purple-100 transition-colors"
+                  >
+                    📝 Summarize key points
+                  </button>
+                  <button 
+                    onClick={() => setChatInput("What are the main action items I should focus on?")}
+                    className="px-3 py-1 text-xs bg-white text-purple-600 border border-purple-200 rounded-full hover:bg-purple-100 transition-colors"
+                  >
+                    ✅ Find action items
+                  </button>
+                  <button 
+                    onClick={() => setChatInput("How can I use these documents in my next client meeting?")}
+                    className="px-3 py-1 text-xs bg-white text-purple-600 border border-purple-200 rounded-full hover:bg-purple-100 transition-colors"
+                  >
+                    🤝 Meeting preparation
+                  </button>
+                  <button 
+                    onClick={() => setChatInput("Résumez les points clés de ces documents")}
+                    className="px-3 py-1 text-xs bg-white text-purple-600 border border-purple-200 rounded-full hover:bg-purple-100 transition-colors"
+                  >
+                    🇫🇷 Résumer (français)
+                  </button>
+                </div>
+              </div>
+            )}
           </CardHeader>
           
           {/* Chat Messages */}

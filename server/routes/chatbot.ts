@@ -3,6 +3,8 @@ import { Ollama } from "ollama";
 import { storage } from "../storage";
 import fs from "fs/promises";
 import path from "path";
+// Import PDF parsing dynamically to avoid startup issues
+let pdfParse: any;
 
 const router = express.Router();
 
@@ -77,6 +79,47 @@ function generateAdvancedDocumentResponse(message: string, documents: any[], isF
     `\n\n✨ **Continue the conversation**: Ask me specific questions like "Analyze the content of [document name]" or "How should I structure my presentation?"`;
     
   return response;
+}
+
+// Extract text content from uploaded documents
+async function extractDocumentContent(document: any): Promise<string> {
+  try {
+    const filePath = path.resolve(document.url);
+    
+    // Check if file exists
+    if (!await fs.access(filePath).then(() => true).catch(() => false)) {
+      return `Document "${document.name}" file not found on disk`;
+    }
+
+    if (document.type === 'pdf') {
+      // Extract text from PDF with dynamic import
+      try {
+        if (!pdfParse) {
+          pdfParse = (await import('pdf-parse')).default;
+        }
+        const dataBuffer = await fs.readFile(filePath);
+        const pdfData = await pdfParse(dataBuffer);
+        return pdfData.text || 'Could not extract text from PDF';
+      } catch (pdfError) {
+        console.error('PDF parsing error:', pdfError);
+        return `PDF document "${document.name}" - Unable to extract text content. Please review the document manually.`;
+      }
+    } else if (document.mimeType === 'text/plain') {
+      // Read text files directly
+      const content = await fs.readFile(filePath, 'utf-8');
+      return content;
+    } else if (document.type === 'document') {
+      // For other document types, return metadata for now
+      return `Document "${document.name}" (${document.type}) - ${Math.round(document.size / 1024)}KB`;
+    } else if (document.type === 'image') {
+      return `Image "${document.name}" - Visual content that may contain diagrams, charts, or important visual information for presentations`;
+    }
+    
+    return `Document "${document.name}" content cannot be extracted automatically`;
+  } catch (error) {
+    console.error('Error extracting document content:', error);
+    return `Error reading document "${document.name}": ${(error as Error).message}`;
+  }
 }
 
 // Enhanced multilingual contextual fallback generator
@@ -462,18 +505,21 @@ router.post("/chat-with-documents", async (req, res) => {
       return res.status(400).json({ error: "Message is required" });
     }
 
-    // Build context from selected documents
+    // Build context from selected documents with actual content
     let documentContext = "";
     if (documents.length > 0) {
-      documentContext = `\n\nContext: You are helping analyze the following documents:\n`;
-      documents.forEach((doc: any, index: number) => {
-        documentContext += `${index + 1}. "${doc.name}" (${doc.type.toUpperCase()})`;
+      documentContext = `\n\nContext: You are analyzing the following documents with their full content:\n`;
+      for (let i = 0; i < documents.length; i++) {
+        const doc = documents[i];
+        const content = await extractDocumentContent(doc);
+        documentContext += `\n${i + 1}. Document: "${doc.name}" (${doc.type.toUpperCase()})\n`;
+        documentContext += `Full Content: ${content.substring(0, 3000)}${content.length > 3000 ? '... [content truncated for processing]' : ''}\n`;
         if (doc.description) {
-          documentContext += ` - ${doc.description}`;
+          documentContext += `Description: ${doc.description}\n`;
         }
-        documentContext += `\n`;
-      });
-      documentContext += `\nPlease provide specific insights, summaries, or answers based on these documents. If you cannot access the full content, provide helpful analysis based on the document metadata available.\n`;
+        documentContext += `---\n`;
+      }
+      documentContext += `\nProvide intelligent analysis, summaries, key points, and insights based on the actual document content above. Answer user questions using specific information from the documents.\n`;
     }
 
     // Prepare the conversation history for LLaMA
