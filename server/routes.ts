@@ -213,9 +213,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get full meeting with client info for email notification
       const meetingWithClient = await storage.getMeeting(meeting.id);
       
-      // Email notifications disabled - meetings work without them
-      console.log(`✅ Meeting created successfully for client: ${meetingWithClient?.client?.name || 'Unknown'}`);
-      // To enable emails later: verify sender email in SendGrid first
+      // Send email notification to client if email is provided  
+      if (meetingWithClient?.client.email) {
+        try {
+          const emailContent = generateMeetingConfirmationEmail(
+            meetingWithClient.client.name,
+            meetingWithClient.title,
+            meetingWithClient.date,
+            meetingWithClient.time,
+            meetingWithClient.duration || 60,
+            meetingWithClient.location || 'TBD',
+            meetingWithClient.description || undefined,
+            'Zilo Team'
+          );
+
+          await sendEmail({
+            to: meetingWithClient.client.email,
+            from: 'techriyaz@gmail.com', // Must be verified in SendGrid
+            subject: emailContent.subject,
+            html: emailContent.html,
+            text: emailContent.text
+          });
+
+          console.log(`✅ Email sent successfully to ${meetingWithClient.client.email}`);
+        } catch (emailError) {
+          console.error('❌ Email failed but meeting saved:', emailError.message);
+          // Meeting still created successfully even if email fails
+        }
+      }
+      
+      console.log(`✅ Meeting created successfully for client: ${meetingWithClient?.client?.name || 'Unknown'}`)
       
       res.status(201).json(meeting);
     } catch (error) {
