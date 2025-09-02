@@ -11,15 +11,20 @@ import { useAuth } from "@/hooks/useAuth";
 export default function Sidebar() {
   const [location] = useLocation();
   const { t } = useLanguage();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, firebaseUser } = useAuth();
 
   const { data: subscription } = useQuery<{
     status: string;
     hasActive: boolean;
     plan: { id: string; name: string; price: number; features: string[] };
   }>({
-    queryKey: ["/api/subscription/status"],
-    enabled: isAuthenticated,
+    queryKey: ["/api/subscription/status", firebaseUser?.uid],
+    queryFn: async () => {
+      if (!firebaseUser?.uid) return null;
+      const response = await fetch(`/api/subscription/status?firebaseUid=${firebaseUser.uid}`);
+      return await response.json();
+    },
+    enabled: isAuthenticated && !!firebaseUser?.uid,
     retry: false,
   });
 
