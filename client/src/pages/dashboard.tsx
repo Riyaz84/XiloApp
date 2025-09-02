@@ -1109,43 +1109,70 @@ export default function Dashboard() {
             {/* Quick Actions */}
             <Card>
               <CardHeader className="border-b border-secondary-100">
-                <CardTitle className="text-lg font-semibold text-secondary-600">{t('dashboard.quickActions')}</CardTitle>
+                <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center gap-2">
+                  {t('dashboard.quickActions')}
+                  {!isPro && (
+                    <Badge variant="outline" className="text-xs bg-gradient-to-r from-yellow-400 to-yellow-600 text-white border-yellow-500">
+                      Pro
+                    </Badge>
+                  )}
+                </CardTitle>
               </CardHeader>
               <CardContent className="p-6">
-                <div className="grid grid-cols-2 gap-3">
-                  <button 
-                    onClick={() => setIsDialogOpen(true)}
-                    className="p-4 text-center border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors group" 
-                    data-testid="button-schedule"
-                  >
-                    <Calendar className="text-primary-500 w-6 h-6 mb-2 mx-auto group-hover:text-primary-600" />
-                    <p className="text-sm font-medium text-secondary-600">{t('dashboard.schedule')}</p>
-                  </button>
-                  <button 
-                    onClick={() => window.location.href = '/clients'}
-                    className="p-4 text-center border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors group" 
-                    data-testid="button-add-client"
-                  >
-                    <Users className="text-accent-500 w-6 h-6 mb-2 mx-auto group-hover:text-accent-600" />
-                    <p className="text-sm font-medium text-secondary-600">{t('dashboard.addClient')}</p>
-                  </button>
-                  <button 
-                    onClick={() => window.location.href = '/documents'}
-                    className="p-4 text-center border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors group" 
-                    data-testid="button-notes"
-                  >
-                    <Clock className="text-green-500 w-6 h-6 mb-2 mx-auto group-hover:text-green-600" />
-                    <p className="text-sm font-medium text-secondary-600">{t('dashboard.notes')}</p>
-                  </button>
-                  <button 
-                    onClick={() => window.location.href = '/ai-insights'}
-                    className="p-4 text-center border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors group" 
-                    data-testid="button-send-email"
-                  >
-                    <TrendingUp className="text-yellow-500 w-6 h-6 mb-2 mx-auto group-hover:text-yellow-600" />
-                    <p className="text-sm font-medium text-secondary-600">{t('dashboard.analytics')}</p>
-                  </button>
-                </div>
+                {!isPro ? (
+                  <div className="text-center py-8">
+                    <div className="w-16 h-16 bg-yellow-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Zap className="w-8 h-8 text-yellow-600" />
+                    </div>
+                    <h3 className="text-base font-semibold text-secondary-600 mb-2">Pro Feature</h3>
+                    <p className="text-secondary-500 mb-4 text-sm max-w-xs mx-auto">
+                      Access quick actions for scheduling, client management, and productivity tools.
+                    </p>
+                    <Button 
+                      onClick={() => window.location.href = '/pricing'}
+                      className="bg-gradient-to-r from-yellow-400 to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-gray-900 text-sm"
+                      size="sm"
+                    >
+                      <CreditCard className="w-4 h-4 mr-2" />
+                      Upgrade to Pro
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3">
+                    <button 
+                      onClick={() => setIsDialogOpen(true)}
+                      className="p-4 text-center border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors group" 
+                      data-testid="button-schedule"
+                    >
+                      <Calendar className="text-primary-500 w-6 h-6 mb-2 mx-auto group-hover:text-primary-600" />
+                      <p className="text-sm font-medium text-secondary-600">{t('dashboard.schedule')}</p>
+                    </button>
+                    <button 
+                      onClick={() => window.location.href = '/clients'}
+                      className="p-4 text-center border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors group" 
+                      data-testid="button-add-client"
+                    >
+                      <Users className="text-accent-500 w-6 h-6 mb-2 mx-auto group-hover:text-accent-600" />
+                      <p className="text-sm font-medium text-secondary-600">{t('dashboard.addClient')}</p>
+                    </button>
+                    <button 
+                      onClick={() => window.location.href = '/documents'}
+                      className="p-4 text-center border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors group" 
+                      data-testid="button-notes"
+                    >
+                      <Clock className="text-green-500 w-6 h-6 mb-2 mx-auto group-hover:text-green-600" />
+                      <p className="text-sm font-medium text-secondary-600">{t('dashboard.notes')}</p>
+                    </button>
+                    <button 
+                      onClick={() => window.location.href = '/ai-insights'}
+                      className="p-4 text-center border border-secondary-200 rounded-lg hover:bg-secondary-50 transition-colors group" 
+                      data-testid="button-send-email"
+                    >
+                      <TrendingUp className="text-yellow-500 w-6 h-6 mb-2 mx-auto group-hover:text-yellow-600" />
+                      <p className="text-sm font-medium text-secondary-600">{t('dashboard.analytics')}</p>
+                    </button>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
