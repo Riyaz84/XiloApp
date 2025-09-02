@@ -63,6 +63,11 @@ export function useAuth() {
           
           const data = await response.json();
           setUser(data.user);
+          
+          // Redirect to dashboard after successful authentication if we're on the homepage
+          if (window.location.pathname === '/') {
+            window.location.href = '/dashboard';
+          }
         } catch (error) {
           console.error("Failed to sync user:", error);
           setUser(null);

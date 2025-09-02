@@ -6,6 +6,10 @@ const router = express.Router();
 // Sync Firebase user with database
 router.post("/sync", async (req, res) => {
   try {
+    console.log('Auth sync - Session exists:', !!req.session);
+    console.log('Auth sync - Session ID:', req.sessionID);
+    console.log('Auth sync - Current session data:', req.session);
+    
     const { 
       firebaseUid, 
       email, 
@@ -106,15 +110,19 @@ router.post("/sync", async (req, res) => {
     }
 
     // Store user in session for other API routes to access
-    (req as any).session.user = user;
-    
-    // Explicitly save the session to ensure persistence
-    (req as any).session.save((err: any) => {
-      if (err) {
-        console.error('Session save error:', err);
-      }
+    if (req.session) {
+      req.session.user = user;
+      // Explicitly save the session to ensure persistence
+      req.session.save((err: any) => {
+        if (err) {
+          console.error('Session save error:', err);
+        }
+        res.json({ user });
+      });
+    } else {
+      console.error('Session not available in auth sync');
       res.json({ user });
-    });
+    }
   } catch (error) {
     console.error("Auth sync error:", error);
     res.status(500).json({ error: "Failed to sync user" });

@@ -31,11 +31,19 @@ export function getSession() {
     ttl: sessionTtl,
     tableName: "sessions",
   });
+  
+  console.log('Session middleware configured with:', {
+    hasSecret: !!process.env.SESSION_SECRET,
+    hasDbUrl: !!process.env.DATABASE_URL,
+    nodeEnv: process.env.NODE_ENV,
+    sessionTtl
+  });
+  
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
     resave: false,
-    saveUninitialized: false,
+    saveUninitialized: true, // Changed to true to ensure sessions are created
     cookie: {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
