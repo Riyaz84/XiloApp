@@ -249,7 +249,11 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-6 py-8">
           <div className="text-center text-slate-400">
             <div className="mb-4">
-              <Link href="/contact" className="text-purple-400 hover:text-purple-300 transition-colors">
+              <Link 
+                href="/contact" 
+                className="text-purple-400 hover:text-purple-300 transition-colors cursor-pointer underline hover:underline"
+                data-testid="link-contact-footer"
+              >
                 Contact Us
               </Link>
             </div>

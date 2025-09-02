@@ -58,7 +58,11 @@ export default function NotFound() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center">
             <div className="mb-4">
-              <Link href="/contact" className="text-purple-400 hover:text-purple-300 transition-colors">
+              <Link 
+                href="/contact" 
+                className="text-purple-400 hover:text-purple-300 transition-colors cursor-pointer underline hover:underline"
+                data-testid="link-contact-footer"
+              >
                 Contact Us
               </Link>
             </div>
