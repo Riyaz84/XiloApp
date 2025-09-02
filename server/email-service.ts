@@ -1,13 +1,26 @@
-import { MailService } from '@sendgrid/mail';
+import * as admin from 'firebase-admin';
 
-// Initialize SendGrid for email notifications
-let mailService: MailService | null = null;
-if (process.env.SENDGRID_API_KEY) {
-  mailService = new MailService();
-  mailService.setApiKey(process.env.SENDGRID_API_KEY);
-  console.log('✅ SendGrid email service initialized');
-} else {
-  console.warn('⚠️ SENDGRID_API_KEY not found - emails will be logged only');
+// Initialize Firebase Admin SDK for email notifications
+let isFirebaseInitialized = false;
+try {
+  if (!admin.apps || admin.apps.length === 0) {
+    admin.initializeApp({
+      credential: admin.credential.cert({
+        projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      }),
+      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+    });
+    console.log('✅ Firebase Admin SDK initialized successfully');
+    isFirebaseInitialized = true;
+  } else {
+    isFirebaseInitialized = true;
+  }
+} catch (error) {
+  console.warn('⚠️ Firebase Admin SDK initialization failed:', error);
+  console.warn('Email notifications will use fallback method');
+  isFirebaseInitialized = false;
 }
 
 export interface EmailParams {
@@ -20,21 +33,13 @@ export interface EmailParams {
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {
   try {
-    // Use SendGrid for actual email delivery
-    if (mailService && process.env.SENDGRID_API_KEY) {
-      await mailService.send({
-        to: params.to,
-        from: params.from,
-        subject: params.subject,
-        text: params.text,
-        html: params.html,
-      });
-      console.log(`✅ Email sent successfully to ${params.to}`);
-      return true;
+    // Use Firebase Admin SDK for email notifications
+    if (isFirebaseInitialized && admin.apps && admin.apps.length > 0) {
+      return await sendEmailViaFirebase(params);
     }
     
     // Fallback: log the email content (for development/testing)
-    console.log('📧 Email notification (SendGrid not configured):');
+    console.log('📧 Email notification (Firebase not configured):');
     console.log(`To: ${params.to}`);
     console.log(`From: ${params.from}`);
     console.log(`Subject: ${params.subject}`);
