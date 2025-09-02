@@ -29,6 +29,8 @@ interface VideoCallProps {
   meetingId?: string;
   onEndCall: () => void;
   audioOnly?: boolean;
+  pinCode?: string;
+  isOrganizer?: boolean;
 }
 
 interface Participant {
@@ -36,7 +38,7 @@ interface Participant {
   stream?: MediaStream;
 }
 
-export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = false }: VideoCallProps) {
+export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = false, pinCode, isOrganizer = false }: VideoCallProps) {
   const { user } = useAuth();
   const [isConnected, setIsConnected] = useState(false);
   const [isVideoEnabled, setIsVideoEnabled] = useState(!audioOnly);
@@ -57,6 +59,14 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const [sharedContentUrl, setSharedContentUrl] = useState<string>('');
   const [showContentInput, setShowContentInput] = useState(false);
   const [contentShareMode, setContentShareMode] = useState<'screen' | 'interactive'>('screen');
+  
+  // Pin code security states
+  const [showPinEntry, setShowPinEntry] = useState(false);
+  const [enteredPin, setEnteredPin] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [isValidatingPin, setIsValidatingPin] = useState(false);
+  const [roomPin, setRoomPin] = useState<string | null>(pinCode || null);
+  const [isOrganizerState, setIsOrganizerState] = useState(isOrganizer);
   
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const pipVideoRef = useRef<HTMLVideoElement>(null);
@@ -482,13 +492,12 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
       wsRef.current = ws;
       
       ws.onopen = () => {
-        setIsConnected(true);
-        ws.send(JSON.stringify({
-          type: 'join-room',
-          roomId,
-          userId: user?.id,
-          meetingId
-        }));
+        // Check if room requires pin - organizers don't need pin
+        if (roomPin && !isOrganizerState) {
+          setShowPinEntry(true);
+        } else {
+          joinRoom(ws, '');
+        }
       };
       
       ws.onmessage = async (event) => {
@@ -531,6 +540,20 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
         
       case 'webrtc-ice-candidate':
         await handleIceCandidate(message);
+        break;
+        
+      case 'join-error':
+        if (message.code === 'INVALID_PIN') {
+          setPinError('Invalid pin code. Please try again.');
+          setIsValidatingPin(false);
+        }
+        break;
+        
+      case 'join-success':
+        setIsConnected(true);
+        setShowPinEntry(false);
+        setPinError('');
+        setIsValidatingPin(false);
         break;
     }
   };
@@ -909,6 +932,29 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
     }
   };
 
+  // Pin code functions
+  const joinRoom = (ws: WebSocket, pin: string) => {
+    setIsValidatingPin(true);
+    ws.send(JSON.stringify({
+      type: 'join-room',
+      roomId,
+      userId: user?.id,
+      meetingId,
+      pinCode: pin,
+      roomPin: roomPin,
+      isOrganizer: isOrganizerState
+    }));
+  };
+
+  const handlePinSubmit = () => {
+    if (enteredPin.trim() && wsRef.current) {
+      setPinError('');
+      joinRoom(wsRef.current, enteredPin.trim());
+    } else {
+      setPinError('Please enter a pin code');
+    }
+  };
+
   return (
     <div className="fixed inset-0 bg-black z-50 flex flex-col" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}>
       {/* Header */}
@@ -943,6 +989,16 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
               </span>
             </div>
           )}
+          {roomPin && (
+            <div className="flex items-center space-x-2 bg-green-600 px-3 py-1 rounded-full">
+              <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span className="text-white text-xs font-medium">
+                Secure Meeting
+              </span>
+            </div>
+          )}
         </div>
         
         <Button
@@ -955,6 +1011,89 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
         </Button>
       </div>
       
+      {/* Pin Code Entry Dialog */}
+      {showPinEntry && (
+        <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-8 shadow-xl max-w-md w-full mx-4">
+            <div className="text-center mb-6">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Secure Meeting Access</h2>
+              <p className="text-gray-600">This meeting is protected. Please enter the pin code shared by the organizer.</p>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Pin Code</label>
+                <input
+                  type="text"
+                  value={enteredPin}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/[^0-9]/g, '');
+                    setEnteredPin(value);
+                    setPinError('');
+                  }}
+                  maxLength={6}
+                  placeholder="Enter 4-6 digit pin"
+                  className={`w-full px-4 py-3 text-lg text-center border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    pinError ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                  }`}
+                  data-testid="input-pin-code"
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      handlePinSubmit();
+                    }
+                  }}
+                />
+                {pinError && (
+                  <p className="text-red-600 text-sm mt-2 flex items-center">
+                    <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    {pinError}
+                  </p>
+                )}
+              </div>
+              
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={onEndCall}
+                  data-testid="button-cancel-join"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  className="flex-1"
+                  onClick={handlePinSubmit}
+                  disabled={isValidatingPin || !enteredPin.trim()}
+                  data-testid="button-join-meeting"
+                >
+                  {isValidatingPin ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                      Joining...
+                    </>
+                  ) : (
+                    'Join Meeting'
+                  )}
+                </Button>
+              </div>
+            </div>
+            
+            <div className="mt-6 p-3 bg-gray-50 rounded-lg">
+              <p className="text-xs text-gray-500 text-center">
+                <span className="font-medium">💡 Tip:</span> The organizer should have shared the pin code with you via email, message, or calendar invite.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Video/Audio Grid with Interactive Content Sharing */}
       <div className={`flex-1 p-4 ${audioOnly ? 'flex flex-col justify-center items-center' : `${isContentSharing ? 'flex gap-4' : 'grid gap-4'}`}`} style={audioOnly ? {} : isContentSharing ? {} : {
         gridTemplateColumns: participants.size === 0 ? '1fr' : 

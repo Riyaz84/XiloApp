@@ -20,7 +20,7 @@ import type { MeetingWithClient } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
 
 export default function Meetings() {
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
   const queryClient = useQueryClient();
@@ -32,6 +32,8 @@ export default function Meetings() {
     roomId: string;
     meetingId: string;
     audioOnly?: boolean;
+    pinCode?: string;
+    isOrganizer: boolean;
   } | null>(null);
   const [selectedMeeting, setSelectedMeeting] = useState<MeetingWithClient | null>(null);
 
@@ -116,7 +118,9 @@ export default function Meetings() {
       setActiveVideoCall({
         roomId: meeting.videoCallRoomId,
         meetingId: meeting.id,
-        audioOnly: false
+        audioOnly: false,
+        pinCode: meeting.videoCallPin || undefined,
+        isOrganizer: meeting.userId === user?.id
       });
     }
   };
@@ -126,7 +130,9 @@ export default function Meetings() {
       setActiveVideoCall({
         roomId: meeting.videoCallRoomId,
         meetingId: meeting.id,
-        audioOnly: true
+        audioOnly: true,
+        pinCode: meeting.videoCallPin || undefined,
+        isOrganizer: meeting.userId === user?.id
       });
     }
   };
@@ -332,6 +338,14 @@ export default function Meetings() {
                     <div className="flex items-center space-x-2">
                       {meeting.isVideoCall === 1 && (
                         <>
+                          {meeting.videoCallPin && (
+                            <div className="flex items-center bg-green-50 px-2 py-1 rounded-full border border-green-200">
+                              <svg className="w-3 h-3 text-green-600 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                              </svg>
+                              <span className="text-green-700 text-xs font-medium">Secure</span>
+                            </div>
+                          )}
                           <Button
                             variant="ghost"
                             size="sm"
@@ -394,6 +408,8 @@ export default function Meetings() {
           meetingId={activeVideoCall.meetingId}
           onEndCall={endVideoCall}
           audioOnly={activeVideoCall.audioOnly}
+          pinCode={activeVideoCall.pinCode}
+          isOrganizer={activeVideoCall.isOrganizer}
         />
       )}
       

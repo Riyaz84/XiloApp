@@ -46,6 +46,7 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
       clientId: meeting?.clientId || "",
       isVideoCall: meeting?.isVideoCall || 0,
       videoCallRoomId: meeting?.videoCallRoomId || "",
+      videoCallPin: meeting?.videoCallPin || "",
     },
   });
 
@@ -329,34 +330,80 @@ Please create a concise, professional meeting description that includes the meet
         </div>
 
         {/* Video Call Option */}
-        <div className="flex items-center space-x-4 p-4 border border-secondary-200 rounded-lg bg-accent-50">
-          <div className="flex items-center space-x-2">
-            <Video className="w-5 h-5 text-accent-600" />
-            <span className="text-sm font-medium text-secondary-600">Video Call</span>
+        <div className="space-y-4 p-4 border border-secondary-200 rounded-lg bg-accent-50">
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <Video className="w-5 h-5 text-accent-600" />
+              <span className="text-sm font-medium text-secondary-600">Video Call</span>
+            </div>
+            <FormField
+              control={form.control}
+              name="isVideoCall"
+              render={({ field }) => (
+                <FormItem className="flex items-center space-x-2">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value === 1}
+                      onCheckedChange={(checked) => {
+                        field.onChange(checked ? 1 : 0);
+                        if (checked && !form.getValues("videoCallRoomId")) {
+                          form.setValue("videoCallRoomId", `room-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
+                        }
+                        if (!checked) {
+                          form.setValue("videoCallPin", "");
+                        }
+                      }}
+                      data-testid="checkbox-video-call"
+                    />
+                  </FormControl>
+                  <FormLabel className="text-sm text-secondary-600 cursor-pointer">
+                    Enable video conferencing for this meeting
+                  </FormLabel>
+                </FormItem>
+              )}
+            />
           </div>
-          <FormField
-            control={form.control}
-            name="isVideoCall"
-            render={({ field }) => (
-              <FormItem className="flex items-center space-x-2">
-                <FormControl>
-                  <Checkbox
-                    checked={field.value === 1}
-                    onCheckedChange={(checked) => {
-                      field.onChange(checked ? 1 : 0);
-                      if (checked && !form.getValues("videoCallRoomId")) {
-                        form.setValue("videoCallRoomId", `room-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
-                      }
-                    }}
-                    data-testid="checkbox-video-call"
-                  />
-                </FormControl>
-                <FormLabel className="text-sm text-secondary-600 cursor-pointer">
-                  Enable video conferencing for this meeting
-                </FormLabel>
-              </FormItem>
-            )}
-          />
+          
+          {/* Pin Code Option - Only shown when video call is enabled */}
+          {form.watch("isVideoCall") === 1 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-secondary-200">
+              <FormField
+                control={form.control}
+                name="videoCallPin"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-sm">Security Pin Code (Optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="e.g. 1234"
+                        maxLength={6}
+                        {...field}
+                        value={field.value || ""}
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/[^0-9]/g, '');
+                          field.onChange(value);
+                        }}
+                        data-testid="input-video-call-pin"
+                      />
+                    </FormControl>
+                    <p className="text-xs text-secondary-500">
+                      4-6 digit pin code for secure video call access
+                    </p>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <div className="flex items-start pt-6">
+                <div className="p-2 bg-blue-50 rounded-lg">
+                  <p className="text-xs text-blue-700 font-medium">🔒 Secure Meeting</p>
+                  <p className="text-xs text-blue-600">
+                    Participants will need this pin to join the video call
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
         
         <FormField

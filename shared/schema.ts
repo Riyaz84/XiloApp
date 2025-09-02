@@ -69,6 +69,7 @@ export const meetings = pgTable("meetings", {
   followUpNotes: text("follow_up_notes"),
   isVideoCall: integer("is_video_call").default(0), // 0 = false, 1 = true
   videoCallRoomId: varchar("video_call_room_id"),
+  videoCallPin: varchar("video_call_pin"), // 4-6 digit pin code for secure access
   // AI Features
   transcript: text("transcript"), // Full meeting transcript
   aiSummary: text("ai_summary"), // AI-generated summary

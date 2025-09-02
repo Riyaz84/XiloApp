@@ -309,6 +309,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     id: string;
     participants: Map<string, WebSocket>;
     meetingId?: string;
+    pinCode?: string;
+    organizer?: string;
   }
   
   const callRooms = new Map<string, CallRoom>();
@@ -325,6 +327,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           case 'join-room':
             userId = message.userId;
             currentRoom = message.roomId;
+            const providedPin = message.pinCode;
+            const isOrganizer = message.isOrganizer;
             
             if (!userId || !currentRoom) break;
             
@@ -332,11 +336,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
               callRooms.set(currentRoom, {
                 id: currentRoom,
                 participants: new Map(),
-                meetingId: message.meetingId
+                meetingId: message.meetingId,
+                pinCode: message.roomPin,
+                organizer: isOrganizer ? userId : undefined
               });
             }
             
             const room = callRooms.get(currentRoom)!;
+            
+            // Validate pin code if room has one and user is not the organizer
+            if (room.pinCode && !isOrganizer && providedPin !== room.pinCode) {
+              ws.send(JSON.stringify({
+                type: 'join-error',
+                error: 'Invalid pin code',
+                code: 'INVALID_PIN'
+              }));
+              break;
+            }
+            
             room.participants.set(userId, ws);
             
             // Notify other participants
