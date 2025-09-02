@@ -52,6 +52,12 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
   const [selectedAvatar, setSelectedAvatar] = useState<string>('none');
   const [lipSyncData, setLipSyncData] = useState<number>(0);
   
+  // Interactive content sharing states
+  const [isContentSharing, setIsContentSharing] = useState(false);
+  const [sharedContentUrl, setSharedContentUrl] = useState<string>('');
+  const [showContentInput, setShowContentInput] = useState(false);
+  const [contentShareMode, setContentShareMode] = useState<'screen' | 'interactive'>('screen');
+  
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const pipVideoRef = useRef<HTMLVideoElement>(null);
   const wsRef = useRef<WebSocket | null>(null);
@@ -871,6 +877,38 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
     setIsConnected(false);
   };
 
+  // Interactive content sharing functions
+  const startInteractiveContentShare = (url: string) => {
+    setSharedContentUrl(url);
+    setIsContentSharing(true);
+    setContentShareMode('interactive');
+    setShowContentInput(false);
+  };
+
+  const stopInteractiveContentShare = () => {
+    setIsContentSharing(false);
+    setSharedContentUrl('');
+    setContentShareMode('screen');
+  };
+
+  const handleContentUrlSubmit = () => {
+    if (sharedContentUrl.trim()) {
+      startInteractiveContentShare(sharedContentUrl.trim());
+    }
+  };
+
+  // Enhanced screen sharing function that supports both modes
+  const handleScreenShare = () => {
+    if (isScreenSharing) {
+      stopScreenShare();
+    } else if (isContentSharing) {
+      stopInteractiveContentShare();
+    } else {
+      // Show options for screen sharing mode
+      setShowContentInput(true);
+    }
+  };
+
   return (
     <div className="fixed inset-0 bg-black z-50 flex flex-col" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}>
       {/* Header */}
@@ -917,13 +955,59 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
         </Button>
       </div>
       
-      {/* Video/Audio Grid */}
-      <div className={`flex-1 p-4 ${audioOnly ? 'flex flex-col justify-center items-center' : 'grid gap-4'}`} style={audioOnly ? {} : {
+      {/* Video/Audio Grid with Interactive Content Sharing */}
+      <div className={`flex-1 p-4 ${audioOnly ? 'flex flex-col justify-center items-center' : `${isContentSharing ? 'flex gap-4' : 'grid gap-4'}`}`} style={audioOnly ? {} : isContentSharing ? {} : {
         gridTemplateColumns: participants.size === 0 ? '1fr' : 
                            participants.size === 1 ? '1fr 1fr' :
                            participants.size <= 3 ? 'repeat(2, 1fr)' :
                            'repeat(3, 1fr)'
       }}>
+        
+        {/* Interactive Content Sharing Panel */}
+        {isContentSharing && !audioOnly && (
+          <div className="w-1/2 bg-white rounded-lg shadow-lg overflow-hidden flex flex-col">
+            <div className="bg-gray-100 px-4 py-2 border-b flex items-center justify-between">
+              <span className="text-sm font-medium text-gray-700">Shared Content</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setIsContentSharing(false);
+                  setSharedContentUrl('');
+                }}
+                className="h-6 w-6 p-0 text-gray-500 hover:text-gray-700"
+                data-testid="button-close-content-share"
+              >
+                ×
+              </Button>
+            </div>
+            <div className="flex-1">
+              {sharedContentUrl ? (
+                <iframe
+                  src={sharedContentUrl}
+                  className="w-full h-full border-0"
+                  sandbox="allow-same-origin allow-scripts allow-forms allow-top-navigation"
+                  data-testid="shared-content-iframe"
+                />
+              ) : (
+                <div className="h-full flex items-center justify-center text-gray-500">
+                  <div className="text-center">
+                    <Monitor className="w-8 h-8 mx-auto mb-2" />
+                    <p className="text-sm">Content will appear here</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+        
+        {/* Video Area */}
+        <div className={`${isContentSharing && !audioOnly ? 'w-1/2' : 'w-full'} ${audioOnly ? 'flex flex-col justify-center items-center' : 'grid gap-4'}`} style={audioOnly ? {} : isContentSharing ? {} : {
+          gridTemplateColumns: participants.size === 0 ? '1fr' : 
+                             participants.size === 1 ? '1fr 1fr' :
+                             participants.size <= 3 ? 'repeat(2, 1fr)' :
+                             'repeat(3, 1fr)'
+        }}>
 {audioOnly ? (
           /* Audio-Only View */
           <div className="text-center">
@@ -1031,8 +1115,8 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
           </Card>
         )}
         
-        {/* Remote Participants */}
-        {Array.from(participants.entries()).map(([userId, participant]) =>
+          {/* Remote Participants */}
+          {Array.from(participants.entries()).map(([userId, participant]) =>
           audioOnly ? (
             <div key={userId} className="text-center mt-4">
               <div className="bg-gray-700 rounded-full p-6 w-24 h-24 mx-auto mb-2 flex items-center justify-center">
@@ -1061,7 +1145,8 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
               </CardContent>
             </Card>
           )
-        )}
+          )}
+        </div>
       </div>
       
       {/* Controls - Fixed Bottom */}
@@ -1091,11 +1176,12 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
           
 {!audioOnly && (
             <Button
-              variant={isScreenSharing ? "default" : "secondary"}
+              variant={isScreenSharing || isContentSharing ? "default" : "secondary"}
               size="lg"
-              onClick={shareScreen}
+              onClick={handleScreenShare}
               className="rounded-full w-12 h-12"
               data-testid="button-screen-share"
+              title={isContentSharing ? 'Stop content sharing' : 'Share content or screen'}
             >
               <Monitor className="w-5 h-5" />
             </Button>
@@ -1151,6 +1237,98 @@ export default function VideoCall({ roomId, meetingId, onEndCall, audioOnly = fa
           </Button>
         </div>
       </div>
+      
+      {/* Content Sharing Input Dialog */}
+      {showContentInput && (
+        <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 bg-white rounded-lg p-4 shadow-lg border border-gray-300 z-20 min-w-96">
+          <div className="space-y-4">
+            <h3 className="text-gray-800 font-medium text-center mb-4">Share Content</h3>
+            
+            <div className="space-y-3">
+              <div className="flex gap-2 mb-3">
+                <Button
+                  variant={contentShareMode === 'interactive' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setContentShareMode('interactive')}
+                  className="flex-1"
+                  data-testid="button-interactive-mode"
+                >
+                  Interactive Web Page
+                </Button>
+                <Button
+                  variant={contentShareMode === 'screen' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setContentShareMode('screen')}
+                  className="flex-1"
+                  data-testid="button-screen-mode"
+                >
+                  Screen Share
+                </Button>
+              </div>
+              
+              {contentShareMode === 'interactive' ? (
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Website URL
+                    </label>
+                    <input
+                      type="url"
+                      value={sharedContentUrl}
+                      onChange={(e) => setSharedContentUrl(e.target.value)}
+                      placeholder="https://example.com"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      data-testid="input-content-url"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={handleContentUrlSubmit}
+                      disabled={!sharedContentUrl.trim()}
+                      className="flex-1"
+                      data-testid="button-start-content-share"
+                    >
+                      Share Interactive Content
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowContentInput(false)}
+                      data-testid="button-cancel-content-share"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-sm text-gray-600 text-center">
+                    Share your entire screen or a specific application window
+                  </p>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => {
+                        setShowContentInput(false);
+                        shareScreen();
+                      }}
+                      className="flex-1"
+                      data-testid="button-start-screen-share"
+                    >
+                      Start Screen Share
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowContentInput(false)}
+                      data-testid="button-cancel-screen-share"
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       
       {/* Settings Panel */}
       {showSettings && (
