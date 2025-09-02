@@ -388,7 +388,7 @@ router.post("/chat", async (req, res) => {
     // Generate contextual system prompt based on current page/section
     const systemPrompt = getContextualPrompt(context);
     
-    // Prepare messages for LLaMA
+    // Prepare messages for OpenAI
     const messages = [
       {
         role: 'system',
@@ -515,9 +515,17 @@ router.post("/analyze-document", async (req, res) => {
     }
 
     try {
-      // Try to use LLaMA model for document analysis
-      const response = await ollamaClient.chat({
-        model: 'llama3.1',
+      // Use OpenAI for document analysis
+      const openaiClient = new OpenAI({
+        apiKey: process.env.OPENAI_API_KEY || ''
+      });
+      
+      if (!process.env.OPENAI_API_KEY) {
+        throw new Error("No OpenAI API key available");
+      }
+
+      const response = await openaiClient.chat.completions.create({
+        model: 'gpt-3.5-turbo',
         messages: [
           {
             role: 'system',
@@ -525,12 +533,11 @@ router.post("/analyze-document", async (req, res) => {
           },
           { role: 'user', content: analysisPrompt }
         ],
-        stream: false,
-        options: {
-          temperature: 0.5, // Lower temperature for more focused analysis
-          top_p: 0.9,
-        }
+        temperature: 0.5,
+        max_tokens: 600,
       });
+
+      const analysis = response.choices[0]?.message?.content || "Unable to analyze document.";
 
       res.json({
         document: {
@@ -538,13 +545,13 @@ router.post("/analyze-document", async (req, res) => {
           name: document.name,
           type: document.type
         },
-        analysis: response.message.content,
+        analysis: analysis,
         action: action
       });
 
-    } catch (ollamaError: any) {
-      // Fallback analysis when Ollama is not available
-      console.warn("Ollama not available for document analysis, using fallback:", ollamaError?.message || ollamaError);
+    } catch (openaiError: any) {
+      // Error handling for OpenAI
+      console.warn("OpenAI not available for document analysis, using fallback:", openaiError?.message || openaiError);
       
       let fallbackAnalysis = '';
       
@@ -730,7 +737,7 @@ Be professional, helpful, and focus on business and meeting-related insights. R�
             fallbackReply += `• Utilisez ces documents pour préparer des points de discussion pour les réunions\n• Considérez comment chaque document soutient vos objectifs commerciaux\n• Organisez-les dans un flux de présentation logique`;
           }
           
-          fallbackReply += `\n\n💡 Pour une analyse détaillée, veuillez vous assurer que l'assistant IA est correctement configuré avec LLaMA.`;
+          fallbackReply += `\n\n💡 Pour une analyse détaillée, veuillez ajouter votre clé API OpenAI dans Paramètres → Paramètres IA.`;
         } else {
           fallbackReply += `I see you've selected ${documents.length} document${documents.length > 1 ? 's' : ''}:\n\n`;
           documents.forEach((doc: any, index: number) => {
@@ -747,7 +754,7 @@ Be professional, helpful, and focus on business and meeting-related insights. R�
             fallbackReply += `• Use these documents to prepare talking points for meetings\n• Consider how each document supports your business objectives\n• Organize them into a logical presentation flow`;
           }
           
-          fallbackReply += `\n\n💡 For detailed analysis, please ensure the AI assistant is properly configured with LLaMA.`;
+          fallbackReply += `\n\n💡 For detailed analysis, please add your OpenAI API key in Settings → AI Settings.`;
         }
       }
 
