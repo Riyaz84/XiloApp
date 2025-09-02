@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain, Package, Download, Zap, CheckSquare, List, Timer as TimerIcon, FileText, Lock, LogOut } from "lucide-react";
+import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain, Package, Download, Zap, CheckSquare, List, Timer as TimerIcon, FileText, Lock, LogOut, MessageCircle, Bell, Heart, TrendingUp } from "lucide-react";
 import SubscriptionBadge from "@/components/subscription-badge";
 import { SidebarTimer } from "@/components/sidebar-timer";
 import { useLanguage } from "@/lib/i18n";
@@ -48,6 +48,10 @@ export default function Sidebar() {
     { name: t('meetings.title'), href: "/meetings", icon: Clock, isFree: false },
     { name: "Tasks", href: "/tasks", icon: CheckSquare, isFree: false },
     { name: "Personal Tasks", href: "/todo", icon: List, isFree: false },
+    { name: "Recent Communications", href: "/communications", icon: MessageCircle, isFree: false },
+    { name: "Follow-up Reminders", href: "/reminders", icon: Bell, isFree: false },
+    { name: "Client Health Scores", href: "/health-scores", icon: Heart, isFree: false },
+    { name: "Active Deals", href: "/deals", icon: TrendingUp, isFree: false },
     { name: "AI Insights", href: "/ai-insights", icon: Brain, isFree: false },
     { name: t('automation.workflows'), href: "/automation", icon: Zap, isFree: false },
   ];
