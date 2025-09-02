@@ -339,4 +339,121 @@ router.post("/analyze-document", async (req, res) => {
   }
 });
 
+// Document-specific chat endpoint
+router.post("/chat-with-documents", async (req, res) => {
+  try {
+    const { message, history = [], documents = [] } = req.body;
+
+    if (!message) {
+      return res.status(400).json({ error: "Message is required" });
+    }
+
+    // Build context from selected documents
+    let documentContext = "";
+    if (documents.length > 0) {
+      documentContext = `\n\nContext: You are helping analyze the following documents:\n`;
+      documents.forEach((doc: any, index: number) => {
+        documentContext += `${index + 1}. "${doc.name}" (${doc.type.toUpperCase()})`;
+        if (doc.description) {
+          documentContext += ` - ${doc.description}`;
+        }
+        documentContext += `\n`;
+      });
+      documentContext += `\nPlease provide specific insights, summaries, or answers based on these documents. If you cannot access the full content, provide helpful analysis based on the document metadata available.\n`;
+    }
+
+    // Prepare the conversation history for LLaMA
+    const conversationHistory = history.map((msg: any) => ({
+      role: msg.role,
+      content: msg.content
+    }));
+
+    try {
+      // Try to use LLaMA model for document-specific chat
+      const response = await ollamaClient.chat({
+        model: 'llama3.2',
+        messages: [
+          {
+            role: 'system',
+            content: `You are a document analysis assistant for Zilo, a meeting management platform. Your role is to help users understand, summarize, and extract insights from their business documents. You can chat about documents, answer questions, provide summaries, extract key points, and help with meeting preparation based on document content.${documentContext}
+
+Key capabilities:
+- Analyze document metadata and provide contextual insights
+- Summarize document purposes and potential uses
+- Extract key information for business meetings
+- Suggest how documents can be used in client presentations
+- Answer questions about document organization and management
+
+Be professional, helpful, and focus on business and meeting-related insights.`
+          },
+          ...conversationHistory,
+          { role: 'user', content: message }
+        ],
+        stream: false,
+        options: {
+          temperature: 0.7,
+          top_p: 0.9,
+        }
+      });
+
+      const reply = response.message?.content || "I'm sorry, I couldn't process your request.";
+      
+      res.json({
+        reply,
+        history: [...conversationHistory, 
+          { role: 'user', content: message },
+          { role: 'assistant', content: reply }
+        ]
+      });
+
+    } catch (ollamaError) {
+      console.log('Ollama not available, using fallback:', (ollamaError as Error).message);
+      
+      // Fallback response with document context
+      let fallbackReply = `I can help you with your documents! `;
+      
+      if (documents.length === 0) {
+        fallbackReply += `Please select some documents first, then ask me questions like:
+• "What are these documents about?"
+• "Summarize the key points"
+• "How can I use these in my next client meeting?"
+• "Extract action items from these documents"`;
+      } else {
+        fallbackReply += `I see you've selected ${documents.length} document${documents.length > 1 ? 's' : ''}:\n\n`;
+        documents.forEach((doc: any, index: number) => {
+          fallbackReply += `${index + 1}. ${doc.name} (${doc.type.toUpperCase()})\n`;
+        });
+        
+        fallbackReply += `\nBased on your question "${message}", here's what I can help with:\n`;
+        
+        if (message.toLowerCase().includes('summarize') || message.toLowerCase().includes('summary')) {
+          fallbackReply += `• These documents appear to contain ${documents.length > 1 ? 'various business materials' : 'business content'} that could be valuable for client meetings\n• Consider organizing them by topic or meeting agenda\n• Review each document before your next client presentation`;
+        } else if (message.toLowerCase().includes('key points') || message.toLowerCase().includes('important')) {
+          fallbackReply += `• Focus on extracting actionable items from each document\n• Look for dates, deadlines, and contact information\n• Identify decision points that need client input`;
+        } else {
+          fallbackReply += `• Use these documents to prepare talking points for meetings\n• Consider how each document supports your business objectives\n• Organize them into a logical presentation flow`;
+        }
+        
+        fallbackReply += `\n\n💡 For detailed analysis, please ensure the AI assistant is properly configured with LLaMA.`;
+      }
+
+      res.json({
+        reply: fallbackReply,
+        history: [...conversationHistory, 
+          { role: 'user', content: message },
+          { role: 'assistant', content: fallbackReply }
+        ],
+        fallback: true
+      });
+    }
+
+  } catch (error) {
+    console.error('Document chat error:', error);
+    res.status(500).json({ 
+      error: "Failed to process document chat request",
+      details: error instanceof Error ? error.message : String(error)
+    });
+  }
+});
+
 export default router;

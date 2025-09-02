@@ -1,14 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Upload, FileText, Image, File, Download, Trash2, Eye, X, Plus, Brain, MessageSquare, FileSearch, Presentation, Loader2 } from "lucide-react";
+import { Upload, FileText, Image, File, Download, Trash2, Eye, X, Plus, Brain, MessageSquare, FileSearch, Presentation, Loader2, Bot, User, Send } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { apiRequest } from "@/lib/queryClient";
 import type { Document } from "@shared/schema";
+
+interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
 
 export default function DocumentsPage() {
   const { toast } = useToast();
@@ -17,11 +24,90 @@ export default function DocumentsPage() {
   const [previewImage, setPreviewImage] = useState<{ url: string; name: string } | null>(null);
   const [analysisResult, setAnalysisResult] = useState<{ document: any; analysis: string; action: string; fallback?: boolean } | null>(null);
   const [analyzingDoc, setAnalyzingDoc] = useState<string | null>(null);
+  
+  // Document Chat States
+  const [selectedDocuments, setSelectedDocuments] = useState<Document[]>([]);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [isChatLoading, setIsChatLoading] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { data: documents = [], isLoading: documentsLoading } = useQuery<Document[]>({
     queryKey: ["/api/documents"],
     retry: false,
   });
+
+  // Scroll to bottom of chat when messages change
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [chatMessages]);
+
+  // Handle document selection for chat
+  const toggleDocumentSelection = (document: Document) => {
+    setSelectedDocuments(prev => {
+      const isSelected = prev.some(doc => doc.id === document.id);
+      if (isSelected) {
+        return prev.filter(doc => doc.id !== document.id);
+      } else {
+        return [...prev, document];
+      }
+    });
+  };
+
+  // Send chat message with document context
+  const sendChatMessage = async () => {
+    if (!chatInput.trim() || isChatLoading) return;
+    
+    const userMessage = chatInput;
+    setChatInput('');
+    
+    const newMessages = [...chatMessages, { role: 'user' as const, content: userMessage }];
+    setChatMessages(newMessages);
+    setIsChatLoading(true);
+
+    try {
+      const response = await apiRequest("POST", "/api/chatbot/chat-with-documents", {
+        message: userMessage,
+        history: chatMessages,
+        documents: selectedDocuments.map(doc => ({
+          id: doc.id,
+          name: doc.name,
+          type: doc.type,
+          mimeType: doc.mimeType,
+          description: doc.description
+        }))
+      });
+
+      const data = await response.json();
+      
+      if (response.ok) {
+        setChatMessages([...newMessages, { role: 'assistant', content: data.reply }]);
+      } else {
+        throw new Error(data.error || "Failed to get response");
+      }
+    } catch (error: any) {
+      console.error("Document chat error:", error);
+      toast({
+        title: "Chat Error",
+        description: "Failed to get AI response. Please try again.",
+        variant: "destructive",
+      });
+      
+      setChatMessages([...newMessages, {
+        role: 'assistant',
+        content: "I'm sorry, I'm having trouble connecting right now. Please try again in a moment."
+      }]);
+    } finally {
+      setIsChatLoading(false);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendChatMessage();
+    }
+  };
 
   const handleFileUpload = async (files: FileList) => {
     if (!files.length) return;
@@ -371,6 +457,174 @@ export default function DocumentsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Embedded Document AI Chat */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        {/* Document Selection Panel */}
+        <Card>
+          <CardHeader className="border-b border-secondary-100">
+            <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center">
+              <MessageSquare className="w-5 h-5 mr-2 text-purple-500" />
+              Chat with Documents
+            </CardTitle>
+            <p className="text-sm text-secondary-400 mt-2">
+              Select documents below and ask questions about them
+            </p>
+          </CardHeader>
+          <CardContent className="p-4">
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {documents.length === 0 ? (
+                <div className="text-center py-8 text-secondary-400">
+                  <FileText className="w-8 h-8 mx-auto mb-2" />
+                  <p>No documents uploaded yet</p>
+                  <p className="text-sm">Upload documents above to chat with them</p>
+                </div>
+              ) : (
+                documents.map((document) => (
+                  <div 
+                    key={document.id}
+                    className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                      selectedDocuments.some(doc => doc.id === document.id)
+                        ? 'border-purple-300 bg-purple-50'
+                        : 'border-secondary-200 hover:border-purple-200 hover:bg-purple-25'
+                    }`}
+                    onClick={() => toggleDocumentSelection(document)}
+                  >
+                    <div className="flex-shrink-0">
+                      {getFileIcon(document.type, document.mimeType)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-secondary-700 truncate">
+                        {document.name}
+                      </p>
+                      <p className="text-xs text-secondary-400">
+                        {getDocumentTypeBadge(document.type, document.mimeType)} • {formatFileSize(document.size)}
+                      </p>
+                    </div>
+                    <div className="flex-shrink-0">
+                      {selectedDocuments.some(doc => doc.id === document.id) && (
+                        <div className="w-5 h-5 bg-purple-500 rounded-full flex items-center justify-center">
+                          <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+            {selectedDocuments.length > 0 && (
+              <div className="mt-4 pt-4 border-t border-secondary-200">
+                <p className="text-sm text-purple-600 font-medium">
+                  {selectedDocuments.length} document{selectedDocuments.length > 1 ? 's' : ''} selected
+                </p>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="mt-2"
+                  onClick={() => setSelectedDocuments([])}
+                >
+                  Clear Selection
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Chat Interface Panel */}
+        <Card className="flex flex-col">
+          <CardHeader className="border-b border-secondary-100">
+            <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center">
+              <Bot className="w-5 h-5 mr-2 text-purple-500" />
+              AI Assistant
+            </CardTitle>
+            <p className="text-sm text-secondary-400 mt-2">
+              Ask questions about your selected documents
+            </p>
+          </CardHeader>
+          
+          {/* Chat Messages */}
+          <div className="flex-1 p-4 overflow-hidden">
+            <div className="h-80 overflow-y-auto space-y-4">
+              {chatMessages.length === 0 ? (
+                <div className="text-center py-8 text-secondary-400">
+                  <Bot className="w-8 h-8 mx-auto mb-2" />
+                  <p>Start a conversation</p>
+                  <p className="text-sm">Select documents and ask questions about them</p>
+                </div>
+              ) : (
+                chatMessages.map((message, index) => (
+                  <div
+                    key={index}
+                    className={`flex items-start gap-3 ${
+                      message.role === 'user' ? 'justify-end' : 'justify-start'
+                    }`}
+                  >
+                    {message.role === 'assistant' && (
+                      <div className="bg-purple-600 rounded-full p-2 mt-1">
+                        <Bot className="h-4 w-4 text-white" />
+                      </div>
+                    )}
+                    <div
+                      className={`max-w-[80%] rounded-lg p-3 text-sm ${
+                        message.role === 'user'
+                          ? 'bg-purple-600 text-white'
+                          : 'bg-gray-100 text-gray-800'
+                      }`}
+                    >
+                      {message.content}
+                    </div>
+                    {message.role === 'user' && (
+                      <div className="bg-blue-600 rounded-full p-2 mt-1">
+                        <User className="h-4 w-4 text-white" />
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+              {isChatLoading && (
+                <div className="flex items-start gap-3">
+                  <div className="bg-purple-600 rounded-full p-2 mt-1">
+                    <Bot className="h-4 w-4 text-white" />
+                  </div>
+                  <div className="bg-gray-100 text-gray-800 rounded-lg p-3 text-sm">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  </div>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+          </div>
+
+          {/* Chat Input */}
+          <div className="p-4 border-t border-secondary-200">
+            {selectedDocuments.length === 0 ? (
+              <div className="text-center py-4 text-secondary-400 text-sm">
+                Select documents above to start chatting
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <Input
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  placeholder="Ask questions about your selected documents..."
+                  disabled={isChatLoading}
+                  className="flex-1"
+                />
+                <Button 
+                  onClick={sendChatMessage} 
+                  disabled={isChatLoading || !chatInput.trim()}
+                  size="sm"
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+          </div>
+        </Card>
+      </div>
 
       {/* Image Preview Modal */}
       {previewImage && (
