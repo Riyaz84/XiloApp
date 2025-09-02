@@ -15,18 +15,35 @@ const ollamaClient = new Ollama({
 function generateContextualFallback(message: string, context?: { section?: string; documentId?: string; data?: any }): string {
   const lowerMessage = message.toLowerCase();
   
+  // Detect if user is speaking French
+  const isFrench = message.toLowerCase().includes('français') || 
+                  message.toLowerCase().includes('aide') ||
+                  message.toLowerCase().includes('comment') ||
+                  message.toLowerCase().includes('pouvez') ||
+                  /[àâäéèêëïîôöùûüÿç]/i.test(message);
+  
   // Common questions and responses
-  if (lowerMessage.includes('help') || lowerMessage.includes('how')) {
+  if (lowerMessage.includes('help') || lowerMessage.includes('how') || lowerMessage.includes('aide') || lowerMessage.includes('comment')) {
     if (context?.section === 'meetings') {
-      return "I can help you with meetings! You can schedule new meetings, manage existing ones, set up recurring meetings, and track meeting outcomes. Try creating a meeting by clicking the 'New Meeting' button, or ask me about specific meeting management features.";
+      return isFrench 
+        ? "Je peux vous aider avec les réunions ! Vous pouvez planifier de nouvelles réunions, gérer celles existantes, configurer des réunions récurrentes et suivre les résultats. Essayez de créer une réunion en cliquant sur le bouton 'Nouvelle réunion', ou demandez-moi des fonctionnalités spécifiques de gestion de réunions."
+        : "I can help you with meetings! You can schedule new meetings, manage existing ones, set up recurring meetings, and track meeting outcomes. Try creating a meeting by clicking the 'New Meeting' button, or ask me about specific meeting management features.";
     } else if (context?.section === 'clients') {
-      return "I can help you manage your clients! You can add new clients, update contact information, track client interactions, and view client history. Try adding a new client or ask me about organizing your client relationships.";
+      return isFrench
+        ? "Je peux vous aider à gérer vos clients ! Vous pouvez ajouter de nouveaux clients, mettre à jour les informations de contact, suivre les interactions client et voir l'historique client. Essayez d'ajouter un nouveau client ou demandez-moi comment organiser vos relations client."
+        : "I can help you manage your clients! You can add new clients, update contact information, track client interactions, and view client history. Try adding a new client or ask me about organizing your client relationships.";
     } else if (context?.section === 'calendar') {
-      return "I can help you with calendar management! You can view your schedule, check for conflicts, plan your time, and integrate with external calendars. Ask me about scheduling strategies or time management tips.";
+      return isFrench
+        ? "Je peux vous aider avec la gestion du calendrier ! Vous pouvez voir votre horaire, vérifier les conflits, planifier votre temps et intégrer avec des calendriers externes. Demandez-moi des stratégies de planification ou des conseils de gestion du temps."
+        : "I can help you with calendar management! You can view your schedule, check for conflicts, plan your time, and integrate with external calendars. Ask me about scheduling strategies or time management tips.";
     } else if (context?.section === 'timer') {
-      return "I can help you with time tracking! The timer lets you track work sessions, categorize your time, and associate sessions with specific meetings or tasks. Try starting a timer and I can guide you through the features.";
+      return isFrench
+        ? "Je peux vous aider avec le suivi du temps ! Le timer vous permet de suivre les sessions de travail, catégoriser votre temps et associer des sessions avec des réunions ou tâches spécifiques. Essayez de démarrer un timer et je peux vous guider à travers les fonctionnalités."
+        : "I can help you with time tracking! The timer lets you track work sessions, categorize your time, and associate sessions with specific meetings or tasks. Try starting a timer and I can guide you through the features.";
     } else if (context?.section === 'documents') {
-      return "I can help you with document management! You can upload documents, organize files, and even use AI analysis to summarize and extract key points from your documents. Try uploading a document and using the analysis features.";
+      return isFrench
+        ? "Je peux vous aider avec la gestion de documents ! Vous pouvez télécharger des documents, organiser des fichiers, et même utiliser l'analyse IA pour résumer et extraire des points clés de vos documents. Essayez de télécharger un document et d'utiliser les fonctionnalités d'analyse."
+        : "I can help you with document management! You can upload documents, organize files, and even use AI analysis to summarize and extract key points from your documents. Try uploading a document and using the analysis features.";
     }
   }
   
@@ -60,15 +77,17 @@ function generateContextualFallback(message: string, context?: { section?: strin
   
   const contextResponse = context?.section ? sectionHelp[context.section as keyof typeof sectionHelp] : null;
   
-  return contextResponse || "I'm here to help you with Zilo! I can assist with meetings, clients, time tracking, documents, and more. What specific area would you like help with?";
+  return contextResponse || (isFrench 
+    ? "Je suis là pour vous aider avec Zilo ! Je peux vous assister avec les réunions, clients, suivi du temps, documents, et plus. Dans quel domaine spécifique souhaitez-vous de l'aide ?"
+    : "I'm here to help you with Zilo! I can assist with meetings, clients, time tracking, documents, and more. What specific area would you like help with?");
 }
 
 // Generate contextual system prompts based on current page/section
 function getContextualPrompt(context?: { section?: string; documentId?: string; data?: any }): string {
-  const basePrompt = 'You are a helpful assistant for Zilo, an enterprise client meeting management application.';
+  const basePrompt = 'You are a helpful assistant for Zilo, an enterprise client meeting management application. You can communicate in multiple languages including English, French, Spanish, and other languages based on user preference. Always respond in the same language the user is using.';
   
   if (!context?.section) {
-    return `${basePrompt} Help users with questions about scheduling meetings, managing clients, and using the application features. Be professional, concise, and helpful.`;
+    return `${basePrompt} Help users with questions about scheduling meetings, managing clients, and using the application features. Be professional, concise, and helpful. Répondez en français si l'utilisateur vous parle en français.`;
   }
   
   switch (context.section) {
@@ -88,7 +107,7 @@ function getContextualPrompt(context?: { section?: string; documentId?: string; 
       return `${basePrompt} You are currently helping the user with the Timer section. Assist with time tracking for meetings, productivity measurement, session management, and time optimization strategies. Help them understand time analytics and improve meeting efficiency.`;
       
     case 'documents':
-      return `${basePrompt} You are currently helping the user in the Documents section. Assist with document management, organization, sharing strategies, and file optimization. Help them understand document workflows, version control, and collaborative editing. If they ask about specific document content, offer to analyze and summarize documents for them.`;
+      return `${basePrompt} You are currently helping the user in the Documents section. Assist with document management, organization, sharing strategies, and file optimization. Help them understand document workflows, version control, and collaborative editing. If they ask about specific document content, offer to analyze and summarize documents for them. Répondez en français si l'utilisateur vous parle en français.`;
       
     case 'automation':
       return `${basePrompt} You are currently helping the user with Automation features. Assist with workflow automation, process optimization, task scheduling, and efficiency improvements. Help them set up automated processes for meetings, client follow-ups, and administrative tasks.`;
@@ -375,7 +394,7 @@ router.post("/chat-with-documents", async (req, res) => {
         messages: [
           {
             role: 'system',
-            content: `You are a document analysis assistant for Zilo, a meeting management platform. Your role is to help users understand, summarize, and extract insights from their business documents. You can chat about documents, answer questions, provide summaries, extract key points, and help with meeting preparation based on document content.${documentContext}
+            content: `You are a document analysis assistant for Zilo, a meeting management platform. Your role is to help users understand, summarize, and extract insights from their business documents. You can communicate in multiple languages including English, French, Spanish, and other languages. Always respond in the same language the user is using.${documentContext}
 
 Key capabilities:
 - Analyze document metadata and provide contextual insights
@@ -384,7 +403,7 @@ Key capabilities:
 - Suggest how documents can be used in client presentations
 - Answer questions about document organization and management
 
-Be professional, helpful, and focus on business and meeting-related insights.`
+Be professional, helpful, and focus on business and meeting-related insights. Répondez en français si l'utilisateur vous parle en français.`
           },
           ...conversationHistory,
           { role: 'user', content: message }
@@ -409,32 +428,67 @@ Be professional, helpful, and focus on business and meeting-related insights.`
     } catch (ollamaError) {
       console.log('Ollama not available, using fallback:', (ollamaError as Error).message);
       
+      // Detect language from the user's message to provide appropriate fallback
+      const isFrench = message.toLowerCase().includes('français') || 
+                      message.toLowerCase().includes('résumé') ||
+                      message.toLowerCase().includes('qu\'est') ||
+                      message.toLowerCase().includes('comment') ||
+                      message.toLowerCase().includes('pouvez') ||
+                      /[àâäéèêëïîôöùûüÿç]/i.test(message);
+      
       // Fallback response with document context
-      let fallbackReply = `I can help you with your documents! `;
+      let fallbackReply = isFrench ? `Je peux vous aider avec vos documents ! ` : `I can help you with your documents! `;
       
       if (documents.length === 0) {
-        fallbackReply += `Please select some documents first, then ask me questions like:
+        if (isFrench) {
+          fallbackReply += `Veuillez d'abord sélectionner des documents, puis posez-moi des questions comme :
+• "De quoi parlent ces documents ?"
+• "Résumez les points clés"
+• "Comment puis-je utiliser cela dans ma prochaine réunion client ?"
+• "Extrayez les éléments d'action de ces documents"`;
+        } else {
+          fallbackReply += `Please select some documents first, then ask me questions like:
 • "What are these documents about?"
 • "Summarize the key points"
 • "How can I use these in my next client meeting?"
 • "Extract action items from these documents"`;
-      } else {
-        fallbackReply += `I see you've selected ${documents.length} document${documents.length > 1 ? 's' : ''}:\n\n`;
-        documents.forEach((doc: any, index: number) => {
-          fallbackReply += `${index + 1}. ${doc.name} (${doc.type.toUpperCase()})\n`;
-        });
-        
-        fallbackReply += `\nBased on your question "${message}", here's what I can help with:\n`;
-        
-        if (message.toLowerCase().includes('summarize') || message.toLowerCase().includes('summary')) {
-          fallbackReply += `• These documents appear to contain ${documents.length > 1 ? 'various business materials' : 'business content'} that could be valuable for client meetings\n• Consider organizing them by topic or meeting agenda\n• Review each document before your next client presentation`;
-        } else if (message.toLowerCase().includes('key points') || message.toLowerCase().includes('important')) {
-          fallbackReply += `• Focus on extracting actionable items from each document\n• Look for dates, deadlines, and contact information\n• Identify decision points that need client input`;
-        } else {
-          fallbackReply += `• Use these documents to prepare talking points for meetings\n• Consider how each document supports your business objectives\n• Organize them into a logical presentation flow`;
         }
-        
-        fallbackReply += `\n\n💡 For detailed analysis, please ensure the AI assistant is properly configured with LLaMA.`;
+      } else {
+        if (isFrench) {
+          fallbackReply += `Je vois que vous avez sélectionné ${documents.length} document${documents.length > 1 ? 's' : ''}:\n\n`;
+          documents.forEach((doc: any, index: number) => {
+            fallbackReply += `${index + 1}. ${doc.name} (${doc.type.toUpperCase()})\n`;
+          });
+          
+          fallbackReply += `\nBasé sur votre question "${message}", voici ce que je peux faire :\n`;
+          
+          if (message.toLowerCase().includes('résumé') || message.toLowerCase().includes('résumer')) {
+            fallbackReply += `• Ces documents semblent contenir ${documents.length > 1 ? 'divers matériaux commerciaux' : 'du contenu commercial'} qui pourrait être précieux pour les réunions clients\n• Considérez les organiser par sujet ou ordre du jour de réunion\n• Révisez chaque document avant votre prochaine présentation client`;
+          } else if (message.toLowerCase().includes('points clés') || message.toLowerCase().includes('important')) {
+            fallbackReply += `• Concentrez-vous sur l'extraction d'éléments actionnables de chaque document\n• Recherchez les dates, échéances et informations de contact\n• Identifiez les points de décision qui nécessitent l'input du client`;
+          } else {
+            fallbackReply += `• Utilisez ces documents pour préparer des points de discussion pour les réunions\n• Considérez comment chaque document soutient vos objectifs commerciaux\n• Organisez-les dans un flux de présentation logique`;
+          }
+          
+          fallbackReply += `\n\n💡 Pour une analyse détaillée, veuillez vous assurer que l'assistant IA est correctement configuré avec LLaMA.`;
+        } else {
+          fallbackReply += `I see you've selected ${documents.length} document${documents.length > 1 ? 's' : ''}:\n\n`;
+          documents.forEach((doc: any, index: number) => {
+            fallbackReply += `${index + 1}. ${doc.name} (${doc.type.toUpperCase()})\n`;
+          });
+          
+          fallbackReply += `\nBased on your question "${message}", here's what I can help with:\n`;
+          
+          if (message.toLowerCase().includes('summarize') || message.toLowerCase().includes('summary')) {
+            fallbackReply += `• These documents appear to contain ${documents.length > 1 ? 'various business materials' : 'business content'} that could be valuable for client meetings\n• Consider organizing them by topic or meeting agenda\n• Review each document before your next client presentation`;
+          } else if (message.toLowerCase().includes('key points') || message.toLowerCase().includes('important')) {
+            fallbackReply += `• Focus on extracting actionable items from each document\n• Look for dates, deadlines, and contact information\n• Identify decision points that need client input`;
+          } else {
+            fallbackReply += `• Use these documents to prepare talking points for meetings\n• Consider how each document supports your business objectives\n• Organize them into a logical presentation flow`;
+          }
+          
+          fallbackReply += `\n\n💡 For detailed analysis, please ensure the AI assistant is properly configured with LLaMA.`;
+        }
       }
 
       res.json({
