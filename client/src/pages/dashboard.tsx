@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal } from "lucide-react";
+import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, PhoneCall } from "lucide-react";
+import Dialer from "@/components/dialer";
 import { signOut } from "@/lib/auth";
 import MeetingForm from "@/components/meeting-form";
 import { SearchCopilot } from "@/components/search-copilot";
@@ -508,6 +509,19 @@ export default function Dashboard() {
         <div className="mb-8">
           <SearchCopilot />
         </div>
+
+        {/* Business Phone System */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <PhoneCall className="w-5 h-5 text-blue-600" />
+              Business Phone System
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Dialer />
+          </CardContent>
+        </Card>
 
         {/* CRM Features Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">

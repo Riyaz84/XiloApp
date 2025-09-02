@@ -380,6 +380,112 @@ export type MeetingChecklist = typeof meetingChecklists.$inferSelect;
 export type InsertDocument = z.infer<typeof insertDocumentSchema>;
 export type Document = typeof documents.$inferSelect;
 
+// DID Numbers table for phone number management
+export const didNumbers = pgTable("did_numbers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  phoneNumber: varchar("phone_number").notNull().unique(),
+  countryCode: varchar("country_code").notNull(),
+  areaCode: varchar("area_code"),
+  provider: varchar("provider").notNull().default("didx"),
+  didxId: varchar("didx_id"), // DIDx.net ID for the number
+  sipDestination: varchar("sip_destination"), // Asterisk SIP configuration
+  monthlyPrice: integer("monthly_price").notNull().default(0), // in cents
+  setupFee: integer("setup_fee").notNull().default(0), // in cents
+  isActive: integer("is_active").notNull().default(1),
+  purchaseDate: timestamp("purchase_date").defaultNow(),
+  expiryDate: timestamp("expiry_date"),
+  features: jsonb("features"), // SMS, Voice, Fax capabilities array
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Call Logs table for tracking all calls
+export const callLogs = pgTable("call_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  didNumberId: varchar("did_number_id").references(() => didNumbers.id, { onDelete: "cascade" }),
+  direction: varchar("direction").notNull(), // "inbound", "outbound"
+  fromNumber: varchar("from_number").notNull(),
+  toNumber: varchar("to_number").notNull(),
+  duration: integer("duration").notNull().default(0), // in seconds
+  status: varchar("status").notNull().default("completed"), // "completed", "failed", "busy", "no-answer"
+  cost: integer("cost").notNull().default(0), // in cents
+  recordingUrl: varchar("recording_url"),
+  callId: varchar("call_id"), // Asterisk call ID
+  startTime: timestamp("start_time").defaultNow(),
+  endTime: timestamp("end_time"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// SMS Messages table for text messaging
+export const smsMessages = pgTable("sms_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  didNumberId: varchar("did_number_id").references(() => didNumbers.id, { onDelete: "cascade" }),
+  direction: varchar("direction").notNull(), // "inbound", "outbound"
+  fromNumber: varchar("from_number").notNull(),
+  toNumber: varchar("to_number").notNull(),
+  message: text("message").notNull(),
+  status: varchar("status").notNull().default("sent"), // "sent", "delivered", "failed", "pending"
+  cost: integer("cost").notNull().default(0), // in cents
+  messageId: varchar("message_id"), // Provider message ID
+  sentAt: timestamp("sent_at").defaultNow(),
+  deliveredAt: timestamp("delivered_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Asterisk Configuration table
+export const asteriskConfigs = pgTable("asterisk_configs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  serverHost: varchar("server_host").notNull(),
+  serverPort: integer("server_port").notNull().default(5060),
+  username: varchar("username").notNull(),
+  password: varchar("password").notNull(),
+  context: varchar("context").notNull().default("default"),
+  isActive: integer("is_active").notNull().default(1),
+  lastConnected: timestamp("last_connected"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Insert schemas for new tables
+export const insertDidNumberSchema = createInsertSchema(didNumbers).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCallLogSchema = createInsertSchema(callLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSmsMessageSchema = createInsertSchema(smsMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAsteriskConfigSchema = createInsertSchema(asteriskConfigs).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Types for new tables
+export type InsertDidNumber = z.infer<typeof insertDidNumberSchema>;
+export type SelectDidNumber = typeof didNumbers.$inferSelect;
+
+export type InsertCallLog = z.infer<typeof insertCallLogSchema>;
+export type SelectCallLog = typeof callLogs.$inferSelect;
+
+export type InsertSmsMessage = z.infer<typeof insertSmsMessageSchema>;
+export type SelectSmsMessage = typeof smsMessages.$inferSelect;
+
+export type InsertAsteriskConfig = z.infer<typeof insertAsteriskConfigSchema>;
+export type SelectAsteriskConfig = typeof asteriskConfigs.$inferSelect;
+
 // Meeting with client data
 export type MeetingWithClient = Meeting & {
   client: Client;

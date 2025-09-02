@@ -45,6 +45,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Document routes
   app.use("/api/documents", documentsRoutes);
+  
+  // Dialer routes
+  const dialerRoutes = await import("./routes/dialer");
+  app.use("/api/dialer", dialerRoutes.default);
 
   // User AI Settings routes
   app.get("/api/user/ai-settings", async (req: any, res) => {
