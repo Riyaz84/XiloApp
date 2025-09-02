@@ -93,22 +93,22 @@ export default function Contact() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 p-6 flex items-center justify-center">
-      <Card className="w-full max-w-2xl bg-white/95 backdrop-blur-sm shadow-2xl border-0">
-        <CardHeader className="text-center pb-8">
-          <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 p-4 sm:p-6 flex items-center justify-center">
+      <Card className="w-full max-w-2xl bg-white/95 backdrop-blur-sm shadow-2xl border-0 mx-4 sm:mx-0">
+        <CardHeader className="text-center pb-6 sm:pb-8 px-4 sm:px-6">
+          <CardTitle className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
             Contact Xilo Support
           </CardTitle>
-          <CardDescription className="text-lg text-gray-600">
+          <CardDescription className="text-base sm:text-lg text-gray-600">
             Need assistance? We're here to help! Fill out the form below and we'll get back to you promptly.
           </CardDescription>
         </CardHeader>
         
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4 sm:space-y-6 px-4 sm:px-6">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               {/* Contact Information Section */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <FormField
                   control={form.control}
                   name="name"
@@ -153,7 +153,7 @@ export default function Contact() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <FormField
                   control={form.control}
                   name="phone"
@@ -201,7 +201,7 @@ export default function Contact() {
               </div>
 
               {/* Request Details Section */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <FormField
                   control={form.control}
                   name="assistanceType"

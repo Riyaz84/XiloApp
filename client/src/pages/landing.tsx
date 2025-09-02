@@ -36,21 +36,22 @@ export default function Landing() {
       <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-purple-500/20 rounded-full filter blur-3xl"></div>
       <div className="absolute bottom-0 left-0 w-1/4 h-1/4 bg-blue-500/20 rounded-full filter blur-3xl"></div>
       
-      <div className="relative z-10 max-w-7xl mx-auto px-6 py-12">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
         {/* Navigation */}
-        <nav className="flex justify-between items-center mb-16">
+        <nav className="flex flex-col sm:flex-row justify-between items-center mb-8 sm:mb-16 space-y-4 sm:space-y-0">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
-              <Calendar className="w-6 h-6 text-white" />
+            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
+              <Calendar className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </div>
-            <span className="text-2xl font-bold">Xilo</span>
+            <span className="text-xl sm:text-2xl font-bold">Xilo</span>
           </div>
-          <div className="flex space-x-6 items-center">
+          <div className="flex flex-wrap justify-center sm:justify-start space-x-2 sm:space-x-6 items-center">
             <LanguageSwitcher />
             <Button 
               onClick={() => window.location.href = '/product'}
               variant="ghost"
-              className="text-white hover:text-purple-200 transition-colors"
+              size="sm"
+              className="text-white hover:text-purple-200 transition-colors text-sm sm:text-base"
               data-testid="nav-product"
             >
               {t('nav.product')}
@@ -58,7 +59,8 @@ export default function Landing() {
             <Button 
               onClick={() => window.location.href = '/use-cases'}
               variant="ghost"
-              className="text-white hover:text-purple-200 transition-colors"
+              size="sm"
+              className="text-white hover:text-purple-200 transition-colors text-sm sm:text-base"
               data-testid="nav-usecases"
             >
               {t('nav.usecases')}
@@ -66,7 +68,8 @@ export default function Landing() {
             <Button 
               onClick={() => window.location.href = '/pricing'}
               variant="ghost"
-              className="text-white hover:text-purple-200 transition-colors"
+              size="sm"
+              className="text-white hover:text-purple-200 transition-colors text-sm sm:text-base"
               data-testid="nav-pricing"
             >
               {t('nav.pricing')}
@@ -74,19 +77,21 @@ export default function Landing() {
             <Button 
               onClick={() => window.location.href = '/contact'}
               variant="ghost"
-              className="text-white hover:text-purple-200 transition-colors"
+              size="sm"
+              className="text-white hover:text-purple-200 transition-colors text-sm sm:text-base"
               data-testid="nav-contact"
             >
               Contact
             </Button>
             {isAuthenticated ? (
               <>
-                <span className="text-white">
+                <span className="text-white text-sm sm:text-base hidden sm:block">
                   {t('nav.welcome')}, {user?.firstName || user?.email}!
                 </span>
                 <Button 
                   onClick={() => window.location.href = '/dashboard'}
-                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
+                  size="sm"
+                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-4 sm:px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg text-sm sm:text-base"
                   data-testid="nav-dashboard"
                 >
                   {t('nav.dashboard')}
@@ -103,7 +108,8 @@ export default function Landing() {
             ) : (
               <Button 
                 onClick={() => window.location.href = '/login'}
-                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg"
+                size="sm"
+                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-4 sm:px-6 py-2 rounded-lg font-medium transition-all duration-200 shadow-lg text-sm sm:text-base"
                 data-testid="nav-login"
               >
                 {t('nav.signin')}
@@ -113,36 +119,36 @@ export default function Landing() {
         </nav>
 
         {/* Hero Section */}
-        <div className="text-center mb-20">
-          <div className="inline-flex items-center space-x-2 bg-purple-500/20 backdrop-blur-sm border border-purple-500/30 rounded-full px-6 py-3 mb-8">
+        <div className="text-center mb-12 sm:mb-20 px-4">
+          <div className="inline-flex items-center space-x-2 bg-purple-500/20 backdrop-blur-sm border border-purple-500/30 rounded-full px-4 sm:px-6 py-2 sm:py-3 mb-6 sm:mb-8">
             <Star className="w-4 h-4 text-yellow-400" />
-            <span className="text-sm font-medium">{t('landing.enterpriseEdition')}</span>
+            <span className="text-xs sm:text-sm font-medium">{t('landing.enterpriseEdition')}</span>
           </div>
-          <h1 className="text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-blue-200 bg-clip-text text-transparent">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white via-purple-200 to-blue-200 bg-clip-text text-transparent leading-tight">
             {t('landing.title')}
           </h1>
-          <p className="text-xl lg:text-2xl text-slate-300 mb-4 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-lg sm:text-xl lg:text-2xl text-slate-300 mb-3 sm:mb-4 max-w-3xl mx-auto leading-relaxed px-2">
             {t('landing.subtitle')}
           </p>
-          <p className="text-lg text-slate-400 mb-12 max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg text-slate-400 mb-8 sm:mb-12 max-w-2xl mx-auto px-2">
             {t('landing.description')}
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center">
             <Button 
               onClick={() => window.location.href = isAuthenticated ? '/dashboard' : '/login'}
               size="lg"
-              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-12 py-4 rounded-xl font-semibold text-lg transition-all duration-300 shadow-2xl hover:shadow-purple-500/25 transform hover:scale-105"
+              className="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 sm:px-12 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg transition-all duration-300 shadow-2xl hover:shadow-purple-500/25 transform hover:scale-105"
               data-testid="button-get-started"
             >
               {isAuthenticated ? t('landing.goToDashboard') : t('landing.getStarted')}
-              <ArrowRight className="w-5 h-5 ml-2" />
+              <ArrowRight className="w-4 sm:w-5 h-4 sm:h-5 ml-2" />
             </Button>
             <Button 
               onClick={() => window.location.href = '/pricing'}
               variant="outline"
               size="lg"
-              className="border-2 border-purple-400/50 text-purple-200 hover:bg-purple-500/20 px-12 py-4 rounded-xl font-semibold text-lg transition-all duration-300"
+              className="w-full sm:w-auto border-2 border-purple-400/50 text-purple-200 hover:bg-purple-500/20 px-8 sm:px-12 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg transition-all duration-300"
               data-testid="button-view-pricing"
             >
               {t('landing.viewPricing')}
@@ -151,93 +157,93 @@ export default function Landing() {
         </div>
 
         {/* Features Grid */}
-        <div className="grid md:grid-cols-3 gap-8 mb-20">
-          <div className="group bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 p-8 rounded-2xl hover:bg-slate-800/70 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10">
-            <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
-              <Calendar className="w-8 h-8 text-white" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-12 sm:mb-20 px-4 sm:px-0">
+          <div className="group bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 p-6 sm:p-8 rounded-2xl hover:bg-slate-800/70 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-300">
+              <Calendar className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-4 text-center">{t('features.smartScheduling')}</h3>
-            <p className="text-slate-300 text-center leading-relaxed">
+            <h3 className="text-lg sm:text-xl font-bold text-white mb-3 sm:mb-4 text-center">{t('features.smartScheduling')}</h3>
+            <p className="text-slate-300 text-center leading-relaxed text-sm sm:text-base">
               {t('features.smartSchedulingDesc')}
             </p>
           </div>
 
-          <div className="group bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 p-8 rounded-2xl hover:bg-slate-800/70 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10">
-            <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
-              <Users className="w-8 h-8 text-white" />
+          <div className="group bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 p-6 sm:p-8 rounded-2xl hover:bg-slate-800/70 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-300">
+              <Users className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-4 text-center">{t('features.clientIntelligence')}</h3>
-            <p className="text-slate-300 text-center leading-relaxed">
+            <h3 className="text-lg sm:text-xl font-bold text-white mb-3 sm:mb-4 text-center">{t('features.clientIntelligence')}</h3>
+            <p className="text-slate-300 text-center leading-relaxed text-sm sm:text-base">
               {t('features.clientIntelligenceDesc')}
             </p>
           </div>
 
-          <div className="group bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 p-8 rounded-2xl hover:bg-slate-800/70 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10">
-            <div className="w-16 h-16 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
-              <BarChart3 className="w-8 h-8 text-white" />
+          <div className="group bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 p-6 sm:p-8 rounded-2xl hover:bg-slate-800/70 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-300">
+              <BarChart3 className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-4 text-center">{t('features.growthAnalytics')}</h3>
-            <p className="text-slate-300 text-center leading-relaxed">
+            <h3 className="text-lg sm:text-xl font-bold text-white mb-3 sm:mb-4 text-center">{t('features.growthAnalytics')}</h3>
+            <p className="text-slate-300 text-center leading-relaxed text-sm sm:text-base">
               {t('features.growthAnalyticsDesc')}
             </p>
           </div>
         </div>
 
         {/* Enhanced Features Section */}
-        <div className="bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-3xl p-12 mb-20">
-          <h2 className="text-4xl font-bold text-center mb-12 bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+        <div className="bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-2xl sm:rounded-3xl p-6 sm:p-12 mb-12 sm:mb-20 mx-4 sm:mx-0">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-center mb-8 sm:mb-12 bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
             {t('landing.everythingYouNeed')}
           </h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             <div className="text-center">
-              <Shield className="w-12 h-12 text-purple-400 mx-auto mb-4" />
-              <h4 className="font-semibold text-white mb-2">{t('features.enterpriseSecurity')}</h4>
-              <p className="text-slate-400 text-sm">{t('features.enterpriseSecurityDesc')}</p>
+              <Shield className="w-10 h-10 sm:w-12 sm:h-12 text-purple-400 mx-auto mb-3 sm:mb-4" />
+              <h4 className="font-semibold text-white mb-2 text-sm sm:text-base">{t('features.enterpriseSecurity')}</h4>
+              <p className="text-slate-400 text-xs sm:text-sm">{t('features.enterpriseSecurityDesc')}</p>
             </div>
             <div className="text-center">
-              <CheckCircle className="w-12 h-12 text-green-400 mx-auto mb-4" />
-              <h4 className="font-semibold text-white mb-2">{t('features.uptime')}</h4>
-              <p className="text-slate-400 text-sm">{t('features.uptimeDesc')}</p>
+              <CheckCircle className="w-10 h-10 sm:w-12 sm:h-12 text-green-400 mx-auto mb-3 sm:mb-4" />
+              <h4 className="font-semibold text-white mb-2 text-sm sm:text-base">{t('features.uptime')}</h4>
+              <p className="text-slate-400 text-xs sm:text-sm">{t('features.uptimeDesc')}</p>
             </div>
             <div className="text-center">
-              <Calendar className="w-12 h-12 text-blue-400 mx-auto mb-4" />
-              <h4 className="font-semibold text-white mb-2">{t('features.calendarSync')}</h4>
-              <p className="text-slate-400 text-sm">{t('features.calendarSyncDesc')}</p>
+              <Calendar className="w-10 h-10 sm:w-12 sm:h-12 text-blue-400 mx-auto mb-3 sm:mb-4" />
+              <h4 className="font-semibold text-white mb-2 text-sm sm:text-base">{t('features.calendarSync')}</h4>
+              <p className="text-slate-400 text-xs sm:text-sm">{t('features.calendarSyncDesc')}</p>
             </div>
             <div className="text-center">
-              <BarChart3 className="w-12 h-12 text-indigo-400 mx-auto mb-4" />
-              <h4 className="font-semibold text-white mb-2">{t('features.realTimeAnalytics')}</h4>
-              <p className="text-slate-400 text-sm">{t('features.realTimeAnalyticsDesc')}</p>
+              <BarChart3 className="w-10 h-10 sm:w-12 sm:h-12 text-indigo-400 mx-auto mb-3 sm:mb-4" />
+              <h4 className="font-semibold text-white mb-2 text-sm sm:text-base">{t('features.realTimeAnalytics')}</h4>
+              <p className="text-slate-400 text-xs sm:text-sm">{t('features.realTimeAnalyticsDesc')}</p>
             </div>
           </div>
         </div>
 
         {/* Call to Action */}
-        <div className="text-center">
-          <h2 className="text-4xl font-bold mb-6 bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+        <div className="text-center px-4">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
             {t('landing.readyToTransform')}
           </h2>
-          <p className="text-xl text-slate-300 mb-10 max-w-2xl mx-auto">
+          <p className="text-lg sm:text-xl text-slate-300 mb-8 sm:mb-10 max-w-2xl mx-auto px-2">
             {t('landing.joinThousands')}
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
+          <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center">
             <Button 
               onClick={() => window.location.href = isAuthenticated ? '/dashboard' : '/login'}
               size="lg"
-              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-16 py-6 rounded-2xl font-bold text-xl transition-all duration-300 shadow-2xl hover:shadow-purple-500/30 transform hover:scale-105"
+              className="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 sm:px-16 py-4 sm:py-6 rounded-2xl font-bold text-lg sm:text-xl transition-all duration-300 shadow-2xl hover:shadow-purple-500/30 transform hover:scale-105"
               data-testid="button-start-free"
             >
               {isAuthenticated ? t('landing.goToDashboard') : t('landing.startFreeTrial')}
-              <ArrowRight className="w-6 h-6 ml-3" />
+              <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 ml-2 sm:ml-3" />
             </Button>
             <div className="flex flex-col text-center">
-              <span className="text-slate-400 text-sm mb-2">{t('landing.noCreditCard')}</span>
+              <span className="text-slate-400 text-xs sm:text-sm mb-2">{t('landing.noCreditCard')}</span>
               <div className="flex items-center justify-center space-x-1">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 text-yellow-400 fill-current" />
+                  <Star key={i} className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400 fill-current" />
                 ))}
-                <span className="text-slate-300 text-sm ml-2">{t('landing.rating')}</span>
+                <span className="text-slate-300 text-xs sm:text-sm ml-2">{t('landing.rating')}</span>
               </div>
             </div>
           </div>
@@ -245,19 +251,19 @@ export default function Landing() {
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-slate-700/50 mt-20">
-        <div className="max-w-7xl mx-auto px-6 py-8">
+      <footer className="border-t border-slate-700/50 mt-12 sm:mt-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
           <div className="text-center text-slate-400">
-            <div className="mb-4">
+            <div className="mb-3 sm:mb-4">
               <Link 
                 href="/contact" 
-                className="text-purple-400 hover:text-purple-300 transition-colors cursor-pointer underline hover:underline"
+                className="text-purple-400 hover:text-purple-300 transition-colors cursor-pointer underline hover:underline text-sm sm:text-base"
                 data-testid="link-contact-footer"
               >
                 Contact Us
               </Link>
             </div>
-            <p>&copy; 2025 Nexsys IA Consulting. All rights reserved.</p>
+            <p className="text-xs sm:text-sm">&copy; 2025 Nexsys IA Consulting. All rights reserved.</p>
           </div>
         </div>
       </footer>
