@@ -1,42 +1,13 @@
-import * as admin from 'firebase-admin';
+import { MailService } from '@sendgrid/mail';
 
-// Initialize Firebase Admin SDK for email notifications
-let isFirebaseInitialized = false;
-try {
-  const requiredEnvVars = {
-    projectId: process.env.VITE_FIREBASE_PROJECT_ID,
-    privateKey: process.env.FIREBASE_PRIVATE_KEY,
-    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-  };
-  
-  console.log('Firebase env check:', {
-    hasProjectId: !!requiredEnvVars.projectId,
-    hasPrivateKey: !!requiredEnvVars.privateKey,
-    hasClientEmail: !!requiredEnvVars.clientEmail
-  });
-
-  if (!requiredEnvVars.projectId || !requiredEnvVars.privateKey || !requiredEnvVars.clientEmail) {
-    throw new Error('Missing required Firebase environment variables');
-  }
-
-  if (!admin.apps || admin.apps.length === 0) {
-    admin.initializeApp({
-      credential: admin.credential.cert({
-        projectId: requiredEnvVars.projectId,
-        privateKey: requiredEnvVars.privateKey.replace(/\\n/g, '\n'),
-        clientEmail: requiredEnvVars.clientEmail,
-      }),
-      projectId: requiredEnvVars.projectId,
-    });
-    console.log('✅ Firebase Admin SDK initialized successfully');
-    isFirebaseInitialized = true;
-  } else {
-    isFirebaseInitialized = true;
-  }
-} catch (error) {
-  console.warn('⚠️ Firebase Admin SDK initialization failed:', error);
-  console.warn('Email notifications will use fallback method');
-  isFirebaseInitialized = false;
+// Initialize SendGrid for email notifications  
+let mailService: MailService | null = null;
+if (process.env.SENDGRID_API_KEY) {
+  mailService = new MailService();
+  mailService.setApiKey(process.env.SENDGRID_API_KEY);
+  console.log('✅ SendGrid email service initialized');
+} else {
+  console.warn('⚠️ SENDGRID_API_KEY not found - emails will be logged only');
 }
 
 export interface EmailParams {
@@ -49,13 +20,21 @@ export interface EmailParams {
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {
   try {
-    // Use Firebase Admin SDK for email notifications
-    if (isFirebaseInitialized && admin.apps && admin.apps.length > 0) {
-      return await sendEmailViaFirebase(params);
+    // Use SendGrid for actual email delivery
+    if (mailService && process.env.SENDGRID_API_KEY) {
+      await mailService.send({
+        to: params.to,
+        from: params.from,
+        subject: params.subject,
+        text: params.text,
+        html: params.html,
+      });
+      console.log(`✅ Real email sent successfully to ${params.to}`);
+      return true;
     }
     
     // Fallback: log the email content (for development/testing)
-    console.log('📧 Email notification (Firebase not configured):');
+    console.log('📧 Email notification (SendGrid not configured):');
     console.log(`To: ${params.to}`);
     console.log(`From: ${params.from}`);
     console.log(`Subject: ${params.subject}`);
@@ -68,56 +47,6 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
   }
 }
 
-async function sendEmailViaFirebase(params: EmailParams): Promise<boolean> {
-  try {
-    // Create a notification using Firebase Cloud Messaging
-    const message = {
-      notification: {
-        title: params.subject,
-        body: params.text || 'You have a new notification from Zilo',
-      },
-      data: {
-        email: params.to,
-        subject: params.subject,
-        content: params.text || '',
-        html: params.html || '',
-        timestamp: new Date().toISOString(),
-        type: 'email_notification'
-      },
-      topic: 'all_users', // Send to all subscribed users
-    };
-
-    const response = await admin.messaging().send(message);
-    console.log(`Firebase notification sent successfully: ${response}`);
-    
-    // Also store the notification in a collection for retrieval
-    await storeNotificationInFirestore(params);
-    
-    return true;
-  } catch (error) {
-    console.error('Firebase messaging error:', error);
-    return false;
-  }
-}
-
-async function storeNotificationInFirestore(params: EmailParams): Promise<void> {
-  try {
-    const db = admin.firestore();
-    await db.collection('notifications').add({
-      to: params.to,
-      from: params.from,
-      subject: params.subject,
-      text: params.text,
-      html: params.html,
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
-      read: false,
-      type: 'email'
-    });
-    console.log('Notification stored in Firestore');
-  } catch (error) {
-    console.error('Error storing notification in Firestore:', error);
-  }
-}
 
 export function generateMeetingConfirmationEmail(
   clientName: string,
