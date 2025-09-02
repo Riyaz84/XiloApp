@@ -26,7 +26,7 @@ export default function SettingsPage() {
   const [darkMode, setDarkMode] = useState(false);
   const [autoBackup, setAutoBackup] = useState(true);
   const [openaiApiKey, setOpenaiApiKey] = useState("");
-  const [selectedModel, setSelectedModel] = useState("gpt-3.5-turbo");
+  const [selectedModel, setSelectedModel] = useState("gpt-5");
   const [aiEnabled, setAiEnabled] = useState(true);
 
   // Fetch user AI settings
@@ -65,7 +65,7 @@ export default function SettingsPage() {
   useEffect(() => {
     if (userSettings) {
       setOpenaiApiKey(userSettings.openaiApiKey || "");
-      setSelectedModel(userSettings.aiModel || "gpt-3.5-turbo");
+      setSelectedModel(userSettings.aiModel || "gpt-5");
       setAiEnabled(userSettings.aiEnabled ?? true);
     }
   }, [userSettings]);
@@ -313,11 +313,19 @@ export default function SettingsPage() {
                                 <Badge variant="outline" className="ml-2">Pro</Badge>
                               </div>
                             </SelectItem>
+                            <SelectItem value="gpt-5">
+                              <div className="flex items-center justify-between w-full">
+                                <span>GPT-5</span>
+                                <Badge variant="outline" className="ml-2">Latest Pro</Badge>
+                              </div>
+                            </SelectItem>
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-secondary-500">
                           {selectedModel === 'gpt-3.5-turbo' 
                             ? 'Fast and cost-effective for most tasks' 
+                            : selectedModel === 'gpt-5'
+                            ? 'Most capable and latest model with advanced reasoning'
                             : 'More advanced reasoning and better document understanding'
                           }
                         </p>

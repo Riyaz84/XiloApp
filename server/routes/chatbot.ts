@@ -396,7 +396,7 @@ router.post("/chat", async (req, res) => {
         const user = await storage.getUser(userId);
         if (user?.openaiApiKey && user?.aiEnabled) {
           userApiKey = user.openaiApiKey;
-          selectedModel = user.aiModel || "gpt-3.5-turbo";
+          selectedModel = user.aiModel || "gpt-5";
           useProModel = true;
         }
       } catch (error) {
@@ -426,10 +426,12 @@ router.post("/chat", async (req, res) => {
       }
 
       // Use advanced models when user has pro access
+      // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
       const modelToUse = useProModel ? 
-        (selectedModel === "gpt-4-turbo" ? "gpt-4-turbo" : 
+        (selectedModel === "gpt-5" ? "gpt-5" : 
+         selectedModel === "gpt-4-turbo" ? "gpt-4-turbo" : 
          selectedModel === "gpt-4" ? "gpt-4" : 
-         "gpt-3.5-turbo") : 
+         "gpt-5") : 
         "gpt-oss";
 
       const response = await openaiClient.chat.completions.create({
@@ -470,7 +472,7 @@ router.post("/chat", async (req, res) => {
 
       // Add note about pro features when user doesn't have API key
       if (!userApiKey) {
-        fallbackContent += `\n\n💡 **Upgrade to Pro**: Add your OpenAI API key in Settings → AI Settings to unlock advanced AI features with GPT-3.5, GPT-4, and better responses.`;
+        fallbackContent += `\n\n💡 **Upgrade to Pro**: Add your OpenAI API key in Settings → AI Settings to unlock advanced AI features with GPT-5, GPT-4, and better responses.`;
       }
       
       const fallbackResponse = {
@@ -499,7 +501,8 @@ router.get("/models", async (req, res) => {
         { name: "gpt-oss", description: "Open source model (Free tier)" },
         { name: "gpt-3.5-turbo", description: "Fast and cost-effective" },
         { name: "gpt-4", description: "Advanced reasoning (Pro)" },
-        { name: "gpt-4-turbo", description: "Most capable (Pro)" }
+        { name: "gpt-4-turbo", description: "Advanced capabilities (Pro)" },
+        { name: "gpt-5", description: "Most capable and latest (Pro)" }
       ]
     });
   } catch (error: any) {
@@ -557,7 +560,7 @@ router.post("/analyze-document", async (req, res) => {
         const user = await storage.getUser(userId);
         if (user?.openaiApiKey && user?.aiEnabled) {
           userApiKey = user.openaiApiKey;
-          selectedModel = user.aiModel || "gpt-3.5-turbo";
+          selectedModel = user.aiModel || "gpt-5";
           useProModel = true;
         }
       } catch (error) {
@@ -574,10 +577,12 @@ router.post("/analyze-document", async (req, res) => {
       }
 
       // Use advanced models when user has pro access
+      // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
       const modelToUse = useProModel ? 
-        (selectedModel === "gpt-4-turbo" ? "gpt-4-turbo" : 
+        (selectedModel === "gpt-5" ? "gpt-5" : 
+         selectedModel === "gpt-4-turbo" ? "gpt-4-turbo" : 
          selectedModel === "gpt-4" ? "gpt-4" : 
-         "gpt-3.5-turbo") : 
+         "gpt-5") : 
         "gpt-oss";
 
       const response = await openaiClient.chat.completions.create({
@@ -678,14 +683,14 @@ router.post("/chat-with-documents", async (req, res) => {
     // Get user settings and API key
     const userId = req.session?.user?.id;
     let userApiKey = null;
-    let selectedModel = "gpt-3.5-turbo";
+    let selectedModel = "gpt-5";
 
     if (userId) {
       try {
         const user = await storage.getUser(userId);
         if (user?.openaiApiKey && user?.aiEnabled) {
           userApiKey = user.openaiApiKey;
-          selectedModel = user.aiModel || "gpt-3.5-turbo";
+          selectedModel = user.aiModel || "gpt-5";
         }
       } catch (error) {
         console.log("Could not fetch user AI settings:", error);
@@ -710,7 +715,7 @@ router.post("/chat-with-documents", async (req, res) => {
 
       // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
       const response = await openaiClient.chat.completions.create({
-        model: selectedModel === "gpt-4-turbo" ? "gpt-4-turbo" : selectedModel === "gpt-4" ? "gpt-4" : "gpt-3.5-turbo",
+        model: selectedModel === "gpt-5" ? "gpt-5" : selectedModel === "gpt-4-turbo" ? "gpt-4-turbo" : selectedModel === "gpt-4" ? "gpt-4" : "gpt-5",
         messages: [
           {
             role: 'system',
