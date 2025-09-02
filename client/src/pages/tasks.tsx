@@ -66,7 +66,7 @@ const mockTasks: Task[] = [
   {
     id: "1",
     title: "As a user, I want to schedule meetings with AI assistance",
-    description: "Implement LLaMA integration for generating meeting descriptions automatically",
+    description: "Implement OpenAI integration for generating meeting descriptions automatically",
     type: "user_story",
     priority: "high",
     status: "done",
