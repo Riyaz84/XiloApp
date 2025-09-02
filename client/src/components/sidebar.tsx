@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain, Package, Download, Zap, CheckSquare, List, Timer as TimerIcon, FileText, Lock } from "lucide-react";
+import { Calendar, Users, Clock, BarChart3, Settings, Home, Shield, CreditCard, Brain, Package, Download, Zap, CheckSquare, List, Timer as TimerIcon, FileText, Lock, LogOut } from "lucide-react";
 import SubscriptionBadge from "@/components/subscription-badge";
 import { SidebarTimer } from "@/components/sidebar-timer";
 import { useLanguage } from "@/lib/i18n";
@@ -58,13 +58,36 @@ export default function Sidebar() {
     { name: "Settings", href: "/settings", icon: Settings, isFree: true },
   ];
 
-  const navigation = [...freeFeatures, ...proFeatures, ...alwaysAvailable];
+  // Logout option
+  const logoutOption = [
+    { name: t('nav.signout'), href: "#", icon: LogOut, isFree: true, isLogout: true },
+  ];
+
+  const navigation = [...freeFeatures, ...proFeatures, ...alwaysAvailable, ...logoutOption];
 
   const isActive = (href: string) => {
     if (href === "/") {
       return location === href;
     }
     return location.startsWith(href);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+      window.location.href = '/';
+      toast({
+        title: "Signed out successfully",
+        description: "You have been logged out",
+      });
+    } catch (error) {
+      console.error('Logout error:', error);
+      toast({
+        title: "Error",
+        description: "Failed to sign out",
+        variant: "destructive"
+      });
+    }
   };
 
   return (
@@ -116,10 +139,23 @@ export default function Sidebar() {
             {navigation.map((item) => {
               const active = isActive(item.href);
               const isLocked = !item.isFree && !isPro;
+              const isLogout = (item as any).isLogout;
               
               return (
                 <li key={item.name}>
-                  {isLocked ? (
+                  {isLogout ? (
+                    <div 
+                      onClick={handleLogout}
+                      className={`
+                        flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer
+                        text-red-500 hover:bg-red-50 hover:text-red-600
+                      `} 
+                      data-testid="nav-logout"
+                    >
+                      <item.icon className="w-5 h-5" />
+                      <span>{item.name}</span>
+                    </div>
+                  ) : isLocked ? (
                     <Link href="/pricing">
                       <div className={`
                         flex items-center space-x-3 p-3 rounded-lg transition-colors cursor-pointer
