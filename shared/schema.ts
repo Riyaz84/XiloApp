@@ -32,8 +32,19 @@ export const users = pgTable("users", {
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
+  displayName: varchar("display_name"), // Full display name from SSO
   profileImageUrl: varchar("profile_image_url"),
-  provider: varchar("provider"), // 'google', 'apple'
+  provider: varchar("provider"), // 'google', 'apple', 'email'
+  providerId: varchar("provider_id"), // Specific provider ID (google.com, facebook.com, etc.)
+  // Enhanced profile information from SSO
+  emailVerified: integer("email_verified").default(0), // 0 = false, 1 = true
+  phoneNumber: varchar("phone_number"),
+  locale: varchar("locale"), // User's preferred language/locale
+  timezone: varchar("timezone"), // User's timezone
+  lastSignInTime: timestamp("last_sign_in_time"),
+  accountCreationTime: timestamp("account_creation_time"),
+  isAnonymous: integer("is_anonymous").default(0), // 0 = false, 1 = true
+  // Subscription and billing
   subscriptionStatus: varchar("subscription_status").default("free"), // 'free', 'active', 'cancelled', 'past_due'
   subscriptionId: varchar("subscription_id"),
   customerId: varchar("customer_id"),

@@ -6,7 +6,23 @@ const router = express.Router();
 // Sync Firebase user with database
 router.post("/sync", async (req, res) => {
   try {
-    const { firebaseUid, email, firstName, lastName, profileImageUrl, provider } = req.body;
+    const { 
+      firebaseUid, 
+      email, 
+      displayName,
+      firstName, 
+      lastName, 
+      profileImageUrl, 
+      provider,
+      providerId,
+      emailVerified,
+      phoneNumber,
+      isAnonymous,
+      lastSignInTime,
+      accountCreationTime,
+      timezone,
+      locale
+    } = req.body;
 
     if (!firebaseUid || !email) {
       return res.status(400).json({ error: "Firebase UID and email are required" });
@@ -18,14 +34,23 @@ router.post("/sync", async (req, res) => {
     if (!user) {
       // Check if user exists by email (for existing users without Firebase UID)
       try {
-        // Try to create new user first
+        // Try to create new user first with comprehensive profile data
         user = await storage.createUser({
           firebaseUid,
           email,
+          displayName: displayName || null,
           firstName: firstName || null,
           lastName: lastName || null,
           profileImageUrl: profileImageUrl || null,
           provider: provider || null,
+          providerId: providerId || null,
+          emailVerified: emailVerified || 0,
+          phoneNumber: phoneNumber || null,
+          isAnonymous: isAnonymous || 0,
+          lastSignInTime: lastSignInTime ? new Date(lastSignInTime) : null,
+          accountCreationTime: accountCreationTime ? new Date(accountCreationTime) : null,
+          timezone: timezone || null,
+          locale: locale || null,
         });
       } catch (emailError: any) {
         // If email already exists, find and update the existing user
@@ -39,10 +64,19 @@ router.post("/sync", async (req, res) => {
           if (existingUser) {
             user = await storage.updateUser(existingUser.id, {
               firebaseUid,
+              displayName: displayName || existingUser.displayName,
               firstName: firstName || existingUser.firstName,
               lastName: lastName || existingUser.lastName,
               profileImageUrl: profileImageUrl || existingUser.profileImageUrl,
               provider: provider || existingUser.provider,
+              providerId: providerId || existingUser.providerId,
+              emailVerified: emailVerified !== undefined ? emailVerified : existingUser.emailVerified,
+              phoneNumber: phoneNumber || existingUser.phoneNumber,
+              isAnonymous: isAnonymous !== undefined ? isAnonymous : existingUser.isAnonymous,
+              lastSignInTime: lastSignInTime ? new Date(lastSignInTime) : existingUser.lastSignInTime,
+              accountCreationTime: accountCreationTime ? new Date(accountCreationTime) : existingUser.accountCreationTime,
+              timezone: timezone || existingUser.timezone,
+              locale: locale || existingUser.locale,
             });
           } else {
             throw emailError;
@@ -52,13 +86,22 @@ router.post("/sync", async (req, res) => {
         }
       }
     } else {
-      // Update existing user info
+      // Update existing user info with comprehensive profile data
       user = await storage.updateUser(user.id, {
         email,
+        displayName: displayName || user.displayName,
         firstName: firstName || user.firstName,
         lastName: lastName || user.lastName,
         profileImageUrl: profileImageUrl || user.profileImageUrl,
         provider: provider || user.provider,
+        providerId: providerId || user.providerId,
+        emailVerified: emailVerified !== undefined ? emailVerified : user.emailVerified,
+        phoneNumber: phoneNumber || user.phoneNumber,
+        isAnonymous: isAnonymous !== undefined ? isAnonymous : user.isAnonymous,
+        lastSignInTime: lastSignInTime ? new Date(lastSignInTime) : user.lastSignInTime,
+        accountCreationTime: accountCreationTime ? new Date(accountCreationTime) : user.accountCreationTime,
+        timezone: timezone || user.timezone,
+        locale: locale || user.locale,
       });
     }
 

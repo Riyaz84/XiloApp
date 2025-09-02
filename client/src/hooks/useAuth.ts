@@ -17,14 +17,48 @@ export function useAuth() {
       
       if (firebaseUser) {
         try {
-          // Sync user with backend
+          // Extract comprehensive profile data from Firebase User
+          const primaryProvider = firebaseUser.providerData[0];
+          const displayNameParts = firebaseUser.displayName?.split(' ') || [];
+          
+          // Determine provider type from the actual provider data
+          let providerType = 'email';
+          let providerId = 'password';
+          
+          if (primaryProvider) {
+            providerId = primaryProvider.providerId;
+            if (providerId.includes('google')) providerType = 'google';
+            else if (providerId.includes('apple')) providerType = 'apple';
+            else if (providerId.includes('facebook')) providerType = 'facebook';
+            else if (providerId.includes('twitter')) providerType = 'twitter';
+          }
+
+          // Sync user with backend including comprehensive profile data
           const response = await apiRequest("POST", "/api/auth/sync", {
+            // Basic Firebase data
             firebaseUid: firebaseUser.uid,
             email: firebaseUser.email,
-            firstName: firebaseUser.displayName?.split(' ')[0] || null,
-            lastName: firebaseUser.displayName?.split(' ').slice(1).join(' ') || null,
+            displayName: firebaseUser.displayName,
+            firstName: displayNameParts[0] || null,
+            lastName: displayNameParts.slice(1).join(' ') || null,
             profileImageUrl: firebaseUser.photoURL,
-            provider: firebaseUser.providerData[0]?.providerId.includes('google') ? 'google' : 'email'
+            
+            // Provider information
+            provider: providerType,
+            providerId: providerId,
+            
+            // Enhanced profile data
+            emailVerified: firebaseUser.emailVerified ? 1 : 0,
+            phoneNumber: firebaseUser.phoneNumber,
+            isAnonymous: firebaseUser.isAnonymous ? 1 : 0,
+            
+            // Metadata timestamps
+            lastSignInTime: firebaseUser.metadata.lastSignInTime ? new Date(firebaseUser.metadata.lastSignInTime).toISOString() : null,
+            accountCreationTime: firebaseUser.metadata.creationTime ? new Date(firebaseUser.metadata.creationTime).toISOString() : null,
+            
+            // Try to detect timezone and locale from browser if available
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
+            locale: navigator.language || null,
           });
           
           const data = await response.json();
