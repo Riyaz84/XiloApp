@@ -64,8 +64,8 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-64 bg-white shadow-lg border-r border-secondary-100 fixed h-full z-30 lg:block" data-testid="sidebar">
-      <div className="p-6 border-b border-secondary-100">
+    <aside className="w-64 bg-white shadow-lg border-r border-secondary-100 fixed h-full z-30 lg:block flex flex-col" data-testid="sidebar">
+      <div className="p-6 border-b border-secondary-100 flex-shrink-0">
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
             <Calendar className="text-white w-6 h-6" />
@@ -80,7 +80,7 @@ export default function Sidebar() {
         </div>
       </div>
       
-      <nav className="p-4">
+      <nav className="px-4 pt-4 flex-1 overflow-y-auto">
         <ul className="space-y-2">
           {navigation.map((item) => {
             const active = isActive(item.href);
@@ -121,28 +121,28 @@ export default function Sidebar() {
             );
           })}
         </ul>
-        
-        <div className="mt-8 pt-6 border-t border-secondary-100">
-          <div className="bg-accent-50 p-4 rounded-lg">
-            <div className="flex items-center space-x-2 mb-2">
-              <Shield className="text-accent-600 w-4 h-4" />
-              <span className="text-sm font-medium text-accent-600">{t('features.enterpriseSecurity')}</span>
-            </div>
-            <p className="text-xs text-secondary-500">SSO enabled with advanced encryption</p>
-          </div>
-          
-          <div className="mt-4">
-            <Button
-              onClick={() => window.location.href = '/api/logout'}
-              variant="outline"
-              className="w-full"
-              data-testid="button-logout"
-            >
-              {t('nav.signout')}
-            </Button>
-          </div>
-        </div>
       </nav>
+      
+      <div className="p-4 border-t border-secondary-100 flex-shrink-0">
+        <div className="bg-accent-50 p-4 rounded-lg">
+          <div className="flex items-center space-x-2 mb-2">
+            <Shield className="text-accent-600 w-4 h-4" />
+            <span className="text-sm font-medium text-accent-600">{t('features.enterpriseSecurity')}</span>
+          </div>
+          <p className="text-xs text-secondary-500">SSO enabled with advanced encryption</p>
+        </div>
+        
+        <div className="mt-4">
+          <Button
+            onClick={() => window.location.href = '/api/logout'}
+            variant="outline"
+            className="w-full"
+            data-testid="button-logout"
+          >
+            {t('nav.signout')}
+          </Button>
+        </div>
+      </div>
     </aside>
   );
 }
