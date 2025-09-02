@@ -10,13 +10,30 @@ import { Check, Star, Calendar, Users, Shield, Video, Zap, Crown, LogOut } from 
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Pricing() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, firebaseUser } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'stripe'>('stripe');
+
+  // Fetch subscription status
+  const { data: subscription } = useQuery<{
+    status: string;
+    hasActive: boolean;
+    plan: { id: string; name: string; price: number; features: string[] };
+  }>({
+    queryKey: ["/api/subscription/status", firebaseUser?.uid],
+    queryFn: async () => {
+      if (!firebaseUser?.uid) return null;
+      const response = await fetch(`/api/subscription/status?firebaseUid=${firebaseUser.uid}`);
+      return await response.json();
+    },
+    enabled: isAuthenticated && !!firebaseUser?.uid,
+    retry: false,
+  });
 
   // Check for payment parameter and auto-redirect to subscription page
   useEffect(() => {
@@ -102,7 +119,9 @@ export default function Pricing() {
   };
 
 
-  const currentPlan = user?.subscriptionStatus || 'free';
+  // Determine current plan status
+  const currentPlan = subscription?.status || 'free';
+  const hasActivePlan = subscription?.hasActive || false;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white relative overflow-hidden">
@@ -283,7 +302,7 @@ export default function Pricing() {
                 </li>
               </ul>
               
-              {currentPlan === 'active' ? (
+              {hasActivePlan ? (
                 <Badge className="bg-green-500/20 text-green-400 border border-green-500/30">{t('pricing.currentPlan')}</Badge>
               ) : (
                 <Button 
