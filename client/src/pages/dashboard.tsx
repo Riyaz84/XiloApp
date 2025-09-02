@@ -8,7 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
 import { SearchCopilot } from "@/components/search-copilot";
 import { MeetingAnalytics } from "@/components/meeting-analytics";
@@ -202,23 +204,90 @@ export default function Dashboard() {
               <LanguageSwitcher variant="dashboard" />
               
               {/* Notifications */}
-              <button className="relative p-2 text-secondary-400 hover:text-secondary-600 transition-colors" data-testid="button-notifications">
-                <Bell className="w-5 h-5" />
-                <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
-              </button>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button className="relative p-2 text-secondary-400 hover:text-secondary-600 transition-colors" data-testid="button-notifications">
+                    <Bell className="w-5 h-5" />
+                    <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80" align="end">
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-sm">Notifications</h4>
+                    <div className="space-y-2">
+                      <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                        <div className="flex items-start space-x-2">
+                          <Bell className="w-4 h-4 text-blue-500 mt-0.5" />
+                          <div>
+                            <p className="text-sm font-medium text-blue-800">Meeting Reminder</p>
+                            <p className="text-xs text-blue-600">You have a meeting in 30 minutes</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+                        <div className="flex items-start space-x-2">
+                          <Users className="w-4 h-4 text-green-500 mt-0.5" />
+                          <div>
+                            <p className="text-sm font-medium text-green-800">New Client Added</p>
+                            <p className="text-xs text-green-600">John Doe was added to your clients</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+                        <div className="flex items-start space-x-2">
+                          <Calendar className="w-4 h-4 text-yellow-500 mt-0.5" />
+                          <div>
+                            <p className="text-sm font-medium text-yellow-800">Schedule Update</p>
+                            <p className="text-xs text-yellow-600">Your calendar has been updated</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
               
               {/* User Profile */}
-              <div className="flex items-center space-x-3">
-                <Avatar className="w-10 h-10">
-                  <AvatarImage src={user?.profileImageUrl || ''} alt={`${user?.firstName} ${user?.lastName}`} />
-                  <AvatarFallback>{user?.firstName?.[0]}{user?.lastName?.[0]}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <p className="text-sm font-medium text-secondary-600">{user?.firstName} {user?.lastName}</p>
-                  <p className="text-xs text-secondary-400">Founder & CEO</p>
-                </div>
-                <ChevronDown className="w-4 h-4 text-secondary-400" />
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center space-x-3 hover:bg-secondary-50 rounded-lg p-2 transition-colors" data-testid="button-user-profile">
+                    <Avatar className="w-10 h-10">
+                      <AvatarImage src={user?.profileImageUrl || ''} alt={`${user?.firstName} ${user?.lastName}`} />
+                      <AvatarFallback>{user?.firstName?.[0]}{user?.lastName?.[0]}</AvatarFallback>
+                    </Avatar>
+                    <div className="text-left">
+                      <p className="text-sm font-medium text-secondary-600">{user?.firstName} {user?.lastName}</p>
+                      <p className="text-xs text-secondary-400">Founder & CEO</p>
+                    </div>
+                    <ChevronDown className="w-4 h-4 text-secondary-400" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <div className="flex items-center justify-start gap-2 p-2">
+                    <div className="flex flex-col space-y-1 leading-none">
+                      <p className="font-medium text-sm">{user?.firstName} {user?.lastName}</p>
+                      <p className="text-xs text-secondary-400">{user?.email}</p>
+                    </div>
+                  </div>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => window.location.href = '/settings'}>
+                    <Settings2 className="w-4 h-4 mr-2" />
+                    Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => window.location.href = '/pricing'}>
+                    <CreditCard className="w-4 h-4 mr-2" />
+                    Billing
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem 
+                    onClick={() => window.location.href = '/api/logout'} 
+                    className="text-red-600 focus:text-red-600"
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
