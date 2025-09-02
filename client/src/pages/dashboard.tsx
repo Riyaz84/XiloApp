@@ -27,10 +27,28 @@ import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
 
 export default function Dashboard() {
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading, firebaseUser } = useAuth();
   const { toast } = useToast();
   const { t } = useLanguage();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  // Fetch subscription status
+  const { data: subscription } = useQuery<{
+    status: string;
+    hasActive: boolean;
+    plan: { id: string; name: string; price: number; features: string[] };
+  }>({
+    queryKey: ["/api/subscription/status", firebaseUser?.uid],
+    queryFn: async () => {
+      if (!firebaseUser?.uid) return null;
+      const response = await fetch(`/api/subscription/status?firebaseUid=${firebaseUser.uid}`);
+      return await response.json();
+    },
+    enabled: isAuthenticated && !!firebaseUser?.uid,
+    retry: false,
+  });
+
+  const isPro = subscription?.status === "active";
   
   // CRM editing states
   const [editingDeal, setEditingDeal] = useState<string | null>(null);
@@ -984,28 +1002,63 @@ export default function Dashboard() {
             <Card>
               <CardHeader className="border-b border-secondary-100">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg font-semibold text-secondary-600">{t('dashboard.todaysSchedule')}</CardTitle>
-                  <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                    <DialogTrigger asChild>
-                      <Button className="bg-primary-500 hover:bg-primary-600" data-testid="button-new-meeting">
-                        <Plus className="w-4 h-4 mr-2" />
-                        {t('meetings.new')}
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                      <DialogHeader>
-                        <DialogTitle>{t('meetings.scheduleNew')}</DialogTitle>
-                      </DialogHeader>
-                      <MeetingForm
-                        meeting={null}
-                        onSuccess={() => setIsDialogOpen(false)}
-                      />
-                    </DialogContent>
-                  </Dialog>
+                  <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center gap-2">
+                    {t('dashboard.todaysSchedule')}
+                    {!isPro && (
+                      <Badge variant="outline" className="text-xs bg-gradient-to-r from-yellow-400 to-yellow-600 text-white border-yellow-500">
+                        Pro
+                      </Badge>
+                    )}
+                  </CardTitle>
+                  {isPro ? (
+                    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-primary-500 hover:bg-primary-600" data-testid="button-new-meeting">
+                          <Plus className="w-4 h-4 mr-2" />
+                          {t('meetings.new')}
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                        <DialogHeader>
+                          <DialogTitle>{t('meetings.scheduleNew')}</DialogTitle>
+                        </DialogHeader>
+                        <MeetingForm
+                          meeting={null}
+                          onSuccess={() => setIsDialogOpen(false)}
+                        />
+                      </DialogContent>
+                    </Dialog>
+                  ) : (
+                    <Button 
+                      onClick={() => window.location.href = '/pricing'}
+                      className="bg-gradient-to-r from-yellow-400 to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-gray-900" 
+                      data-testid="button-upgrade-today-schedule"
+                    >
+                      <CreditCard className="w-4 h-4 mr-2" />
+                      Upgrade to Pro
+                    </Button>
+                  )}
                 </div>
               </CardHeader>
               <CardContent className="p-6">
-                {meetingsLoading ? (
+                {!isPro ? (
+                  <div className="text-center py-12">
+                    <div className="w-20 h-20 bg-yellow-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                      <Calendar className="w-10 h-10 text-yellow-600" />
+                    </div>
+                    <h3 className="text-lg font-semibold text-secondary-600 mb-2">Pro Feature</h3>
+                    <p className="text-secondary-500 mb-6 max-w-sm mx-auto">
+                      Track and manage your daily meetings with advanced scheduling features. Upgrade to Pro to unlock this feature.
+                    </p>
+                    <Button 
+                      onClick={() => window.location.href = '/pricing'}
+                      className="bg-gradient-to-r from-yellow-400 to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-gray-900"
+                    >
+                      <CreditCard className="w-4 h-4 mr-2" />
+                      Upgrade to Pro
+                    </Button>
+                  </div>
+                ) : meetingsLoading ? (
                   <div className="space-y-4">
                     {[1, 2, 3].map((i) => (
                       <div key={i} className="flex items-center space-x-4 p-4 border border-secondary-100 rounded-lg animate-pulse">
