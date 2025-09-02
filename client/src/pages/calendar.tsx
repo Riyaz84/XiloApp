@@ -10,6 +10,7 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
 import MeetingDetail from "@/components/meeting-detail";
 import type { MeetingWithClient } from "@shared/schema";
+import { ChatbotWidget } from "@/components/chatbot";
 
 export default function Calendar() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -345,6 +346,9 @@ export default function Calendar() {
             setSelectedMeeting(null);
           }}
         />
+        
+        {/* Embedded Chatbot */}
+        <ChatbotWidget />
       </div>
     </div>
   );

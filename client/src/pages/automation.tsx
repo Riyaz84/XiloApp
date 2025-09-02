@@ -12,6 +12,7 @@ import { useLanguage } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import { N8nStatusIndicator } from "@/components/N8nStatusIndicator";
 import { VisualWorkflowBuilder } from "@/components/VisualWorkflowBuilder";
+import { ChatbotWidget } from "@/components/chatbot";
 
 export default function AutomationPage() {
   const { t } = useLanguage();
@@ -597,6 +598,9 @@ export default function AutomationPage() {
           <VisualWorkflowBuilder onClose={() => setShowVisualBuilder(false)} />
         </DialogContent>
       </Dialog>
+      
+      {/* Embedded Chatbot */}
+      <ChatbotWidget />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { Timer } from "@/components/timer";
+import { ChatbotWidget } from "@/components/chatbot";
 
 export default function TimerPage() {
   return (
@@ -9,6 +10,9 @@ export default function TimerPage() {
       </div>
       
       <Timer />
+      
+      {/* Embedded Chatbot */}
+      <ChatbotWidget />
     </div>
   );
 }

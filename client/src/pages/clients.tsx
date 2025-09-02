@@ -12,6 +12,7 @@ import { Plus, Search, Mail, Phone, Building, User, Edit, Trash2 } from "lucide-
 import ClientForm from "@/components/client-form";
 import type { Client } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
+import { ChatbotWidget } from "@/components/chatbot";
 
 export default function Clients() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -272,6 +273,9 @@ export default function Clients() {
           </div>
         )}
       </div>
+      
+      {/* Embedded Chatbot */}
+      <ChatbotWidget />
     </div>
   );
 }

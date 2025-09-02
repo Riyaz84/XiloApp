@@ -18,6 +18,7 @@ import { MeetingRecommendations } from "@/components/meeting-recommendations";
 import { MeetingPreparationChecklist } from "@/components/meeting-preparation-checklist";
 import type { MeetingWithClient } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
+import { ChatbotWidget } from "@/components/chatbot";
 
 export default function Meetings() {
   const { isAuthenticated, isLoading: authLoading, user } = useAuth();
@@ -438,6 +439,9 @@ export default function Meetings() {
           </DialogContent>
         </Dialog>
       )}
+      
+      {/* Embedded Chatbot */}
+      <ChatbotWidget />
     </div>
   );
 }

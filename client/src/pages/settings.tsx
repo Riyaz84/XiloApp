@@ -15,6 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
+import { ChatbotWidget } from "@/components/chatbot";
 
 export default function SettingsPage() {
   const { t, language, setLanguage } = useLanguage();
@@ -571,6 +572,9 @@ export default function SettingsPage() {
           </TabsContent>
         </Tabs>
       </div>
+      
+      {/* Embedded Chatbot */}
+      <ChatbotWidget />
     </div>
   );
 }
