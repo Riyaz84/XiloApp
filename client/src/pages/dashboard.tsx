@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard } from "lucide-react";
+import { signOut } from "@/lib/auth";
 import MeetingForm from "@/components/meeting-form";
 import { SearchCopilot } from "@/components/search-copilot";
 import { MeetingAnalytics } from "@/components/meeting-analytics";
@@ -377,7 +378,23 @@ export default function Dashboard() {
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem 
-                    onClick={() => window.location.href = '/api/logout'} 
+                    onClick={async () => {
+                      try {
+                        await signOut();
+                        window.location.href = '/';
+                        toast({
+                          title: "Signed out successfully",
+                          description: "You have been logged out",
+                        });
+                      } catch (error) {
+                        console.error('Logout error:', error);
+                        toast({
+                          title: "Error",
+                          description: "Failed to sign out",
+                          variant: "destructive"
+                        });
+                      }
+                    }} 
                     className="text-red-600 focus:text-red-600"
                   >
                     <LogOut className="w-4 h-4 mr-2" />

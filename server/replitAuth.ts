@@ -117,8 +117,13 @@ export async function setupAuth(app: Express) {
 
   app.get("/api/logout", (req, res) => {
     req.logout(() => {
-      // Simply redirect to homepage after logout
-      res.redirect('/');
+      // Destroy the session completely
+      req.session.destroy(() => {
+        // Clear the session cookie
+        res.clearCookie('connect.sid');
+        // Redirect to homepage after logout
+        res.redirect('/');
+      });
     });
   });
 }

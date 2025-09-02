@@ -8,11 +8,14 @@ import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { signOut } from "@/lib/auth";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Sidebar() {
   const [location] = useLocation();
   const { t } = useLanguage();
   const { isAuthenticated, firebaseUser } = useAuth();
+  const { toast } = useToast();
 
   const { data: subscription } = useQuery<{
     status: string;
@@ -143,7 +146,23 @@ export default function Sidebar() {
         
         <div className="mt-3">
           <Button
-            onClick={() => window.location.href = '/api/logout'}
+            onClick={async () => {
+              try {
+                await signOut();
+                window.location.href = '/';
+                toast({
+                  title: "Signed out successfully",
+                  description: "You have been logged out",
+                });
+              } catch (error) {
+                console.error('Logout error:', error);
+                toast({
+                  title: "Error",
+                  description: "Failed to sign out",
+                  variant: "destructive"
+                });
+              }
+            }}
             variant="outline"
             className="w-full"
             data-testid="button-logout"
