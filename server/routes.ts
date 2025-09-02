@@ -134,7 +134,7 @@ IP: ${ipAddress}
           `,
         });
         console.log(`✅ Support notification sent for contact form ${contactForm.id}`);
-      } catch (emailError) {
+      } catch (emailError: any) {
         console.error('❌ Failed to send support notification:', emailError);
         // Contact form still saved even if email fails
       }
