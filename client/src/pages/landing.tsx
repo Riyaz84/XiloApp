@@ -229,7 +229,7 @@ export default function Landing() {
                       data-testid="mobile-button-signout"
                     >
                       <LogOut className="w-5 h-5 mr-3" />
-                      {t('auth.signOut')}
+                      Logout
                     </Button>
                   </div>
                 ) : (
