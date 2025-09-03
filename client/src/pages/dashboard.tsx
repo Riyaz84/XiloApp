@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, Clock, Users, Users2, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, CheckSquare, ListTodo, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, PhoneCall, StickyNote, Shield, Menu, Home, BarChart3, VideoIcon, Bot as BotIcon } from "lucide-react";
+import { Calendar, Clock, Users, Users2, TrendingUp, Plus, Search, Bell, ChevronDown, ChevronLeft, ChevronRight, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, CheckSquare, ListTodo, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, MoreVertical, PhoneCall, StickyNote, Shield, Menu, Home, BarChart3, VideoIcon, Bot as BotIcon } from "lucide-react";
 import Dialer from "@/components/dialer";
 import { signOut } from "@/lib/auth";
 import MeetingForm from "@/components/meeting-form";
@@ -264,11 +264,9 @@ export default function Dashboard() {
                 <Menu className="w-6 h-6 text-secondary-600" />
               </button>
               <div className="flex items-center space-x-3">
-                <img 
-                  src="/attached_assets/generated_images/Xilo_company_text_logo_930aa879.png" 
-                  alt="Xilo Logo" 
-                  className="w-10 h-10 object-contain rounded-lg shadow-md"
-                />
+                <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
+                  <span className="text-white font-bold text-lg">X</span>
+                </div>
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold text-secondary-600">Xilo</h2>
                   <p className="text-secondary-400 text-xs sm:text-sm">
@@ -290,11 +288,9 @@ export default function Dashboard() {
           <div className="p-6 border-b border-secondary-100">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <img 
-                  src="/attached_assets/generated_images/Xilo_company_text_logo_930aa879.png" 
-                  alt="Xilo Logo" 
-                  className="w-8 h-8 object-contain rounded-lg shadow-md"
-                />
+                <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
+                  <span className="text-white font-bold text-sm">X</span>
+                </div>
                 <h3 className="text-lg font-semibold text-secondary-600">Xilo</h3>
               </div>
               <button 
@@ -1815,8 +1811,176 @@ export default function Dashboard() {
           </div>
         )}
 
+        {/* Calendar Section */}
+        {activeSection === 'calendar' && (
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-bold text-secondary-600">Calendar</h1>
+              <Button 
+                className="bg-primary-600 hover:bg-primary-700"
+                data-testid="button-new-meeting"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                New Meeting
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+              {/* Calendar Grid */}
+              <div className="lg:col-span-3">
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-xl font-bold">
+                        {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                      </CardTitle>
+                      <div className="flex space-x-2">
+                        <Button variant="outline" size="sm">
+                          <ChevronLeft className="w-4 h-4" />
+                        </Button>
+                        <Button variant="outline" size="sm">Today</Button>
+                        <Button variant="outline" size="sm">
+                          <ChevronRight className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-7 gap-2 mb-4">
+                      {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+                        <div key={day} className="p-2 text-center font-medium text-secondary-500">
+                          {day}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-7 gap-2">
+                      {Array.from({ length: 35 }, (_, i) => {
+                        const day = i - 5; // Start from 26th of previous month
+                        const date = new Date();
+                        date.setDate(day);
+                        const isCurrentMonth = day > 0 && day <= 31;
+                        const isToday = day === new Date().getDate() && isCurrentMonth;
+                        
+                        return (
+                          <div 
+                            key={i} 
+                            className={`p-3 h-20 border border-secondary-100 rounded-lg cursor-pointer hover:bg-secondary-50 transition-colors ${
+                              !isCurrentMonth ? 'text-secondary-300' : ''
+                            } ${isToday ? 'bg-primary-50 border-primary-200' : ''}`}
+                          >
+                            <div className="font-medium">{day > 0 ? day : ''}</div>
+                            {isToday && (
+                              <div className="text-xs bg-primary-100 text-primary-600 rounded px-1 mt-1">
+                                Today
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+              
+              {/* Upcoming Meetings Sidebar */}
+              <div className="space-y-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Upcoming Meetings</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="p-3 bg-blue-50 rounded-lg">
+                      <div className="font-medium text-blue-900">Team Standup</div>
+                      <div className="text-sm text-blue-600">Today, 10:00 AM</div>
+                    </div>
+                    <div className="p-3 bg-green-50 rounded-lg">
+                      <div className="font-medium text-green-900">Client Review</div>
+                      <div className="text-sm text-green-600">Tomorrow, 2:00 PM</div>
+                    </div>
+                    <div className="p-3 bg-purple-50 rounded-lg">
+                      <div className="font-medium text-purple-900">Project Planning</div>
+                      <div className="text-sm text-purple-600">Friday, 11:00 AM</div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Notes Section */}
+        {activeSection === 'notes' && (
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-bold text-secondary-600">Notes</h1>
+              <Button 
+                className="bg-primary-600 hover:bg-primary-700"
+                data-testid="button-new-note"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                New Note
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <Card className="p-4 hover:shadow-md transition-shadow cursor-pointer">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                  <div className="text-xs text-secondary-400">2 days ago</div>
+                </div>
+                <h3 className="font-semibold text-secondary-800 mb-2">Meeting Notes</h3>
+                <p className="text-sm text-secondary-600 line-clamp-3">
+                  Discussed project timeline and deliverables. Need to follow up on budget approval.
+                </p>
+                <div className="flex items-center justify-between mt-4">
+                  <span className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded">Work</span>
+                  <MoreVertical className="w-4 h-4 text-secondary-400" />
+                </div>
+              </Card>
+              
+              <Card className="p-4 hover:shadow-md transition-shadow cursor-pointer">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                  <div className="text-xs text-secondary-400">5 days ago</div>
+                </div>
+                <h3 className="font-semibold text-secondary-800 mb-2">Client Feedback</h3>
+                <p className="text-sm text-secondary-600 line-clamp-3">
+                  Great response to the new design. They want to proceed with implementation.
+                </p>
+                <div className="flex items-center justify-between mt-4">
+                  <span className="text-xs bg-green-100 text-green-600 px-2 py-1 rounded">Client</span>
+                  <MoreVertical className="w-4 h-4 text-secondary-400" />
+                </div>
+              </Card>
+              
+              <Card className="p-4 hover:shadow-md transition-shadow cursor-pointer">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
+                  <div className="text-xs text-secondary-400">1 week ago</div>
+                </div>
+                <h3 className="font-semibold text-secondary-800 mb-2">Ideas & Inspiration</h3>
+                <p className="text-sm text-secondary-600 line-clamp-3">
+                  Brainstorming session results. Several innovative approaches to explore further.
+                </p>
+                <div className="flex items-center justify-between mt-4">
+                  <span className="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded">Ideas</span>
+                  <MoreVertical className="w-4 h-4 text-secondary-400" />
+                </div>
+              </Card>
+              
+              {/* Add New Note Card */}
+              <Card className="p-4 border-2 border-dashed border-secondary-200 hover:border-primary-300 transition-colors cursor-pointer">
+                <div className="flex flex-col items-center justify-center h-32 text-secondary-400">
+                  <Plus className="w-8 h-8 mb-2" />
+                  <span className="text-sm">Add new note</span>
+                </div>
+              </Card>
+            </div>
+          </div>
+        )}
+
         {/* Placeholder sections for other menu items */}
-        {(activeSection === 'clients' || activeSection === 'calendar' || 
+        {(activeSection === 'clients' || 
           activeSection === 'meetings' || activeSection === 'tasks' || 
           activeSection === 'todo' || activeSection === 'communications' ||
           activeSection === 'reminders' || activeSection === 'health-scores' ||
