@@ -1,4 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { Link } from "wouter";
 import { queryClient } from "@/lib/queryClient";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
