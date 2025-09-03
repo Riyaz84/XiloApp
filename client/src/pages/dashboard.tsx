@@ -467,38 +467,6 @@ export default function Dashboard() {
             
             <button
               onClick={() => {
-                setActiveSection('notes');
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                activeSection === 'notes' 
-                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
-                  : 'text-secondary-600 hover:bg-secondary-50'
-              }`}
-              data-testid="nav-notes"
-            >
-              <StickyNote className="w-5 h-5" />
-              <span className="font-medium">Notes</span>
-            </button>
-            
-            <button
-              onClick={() => {
-                setActiveSection('secrets');
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                activeSection === 'secrets' 
-                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
-                  : 'text-secondary-600 hover:bg-secondary-50'
-              }`}
-              data-testid="nav-secrets"
-            >
-              <Shield className="w-5 h-5" />
-              <span className="font-medium">Secrets</span>
-            </button>
-            
-            <button
-              onClick={() => {
                 setActiveSection('timer');
                 setSidebarOpen(false);
               }}
@@ -577,18 +545,6 @@ export default function Dashboard() {
         <div className="p-6">
           
         {/* Conditional Content Based on Active Section */}
-        {activeSection === 'notes' && (
-          <div className="max-w-4xl mx-auto">
-            <Notes />
-          </div>
-        )}
-        
-        {activeSection === 'secrets' && (
-          <div className="max-w-4xl mx-auto">
-            <Secrets />
-          </div>
-        )}
-        
         {activeSection === 'timer' && (
           <div className="max-w-4xl mx-auto">
             <Timer />
@@ -1343,6 +1299,11 @@ export default function Dashboard() {
           <MeetingAnalytics />
         </div>
 
+        {/* Notes and Secrets Sections */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8 mb-8">
+          <Notes />
+          <Secrets />
+        </div>
 
         {/* Recent Meetings Table */}
         <Card className="mt-8">
