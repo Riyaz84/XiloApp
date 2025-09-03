@@ -440,7 +440,7 @@ export default function Dashboard() {
         <div className="p-4 sm:p-6">
           
         {/* Main Dashboard Content */}
-        <div className="max-w-7xl mx-auto w-full">
+        <div className="max-w-7xl mx-auto w-full overflow-hidden">
         {/* Stats Overview */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
           <Card>
@@ -1209,69 +1209,70 @@ export default function Dashboard() {
             </div>
           </CardHeader>
           
-          <div className="overflow-x-auto">
-            <table className="w-full">
+          <div className="overflow-x-auto w-full">
+            <table className="w-full min-w-[500px]">
               <thead className="bg-secondary-50">
                 <tr>
-                  <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.client')}</th>
-                  <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.meetingType')}</th>
-                  <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.dateTime')}</th>
-                  <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.status')}</th>
-                  <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.duration')}</th>
-                  <th className="text-left p-4 text-sm font-medium text-secondary-500">{t('dashboard.actions')}</th>
+                  <th className="text-left p-2 sm:p-4 text-xs sm:text-sm font-medium text-secondary-500">{t('dashboard.client')}</th>
+                  <th className="text-left p-2 sm:p-4 text-xs sm:text-sm font-medium text-secondary-500 hidden sm:table-cell">{t('dashboard.meetingType')}</th>
+                  <th className="text-left p-2 sm:p-4 text-xs sm:text-sm font-medium text-secondary-500">{t('dashboard.dateTime')}</th>
+                  <th className="text-left p-2 sm:p-4 text-xs sm:text-sm font-medium text-secondary-500">{t('dashboard.status')}</th>
+                  <th className="text-left p-2 sm:p-4 text-xs sm:text-sm font-medium text-secondary-500 hidden md:table-cell">{t('dashboard.duration')}</th>
+                  <th className="text-left p-2 sm:p-4 text-xs sm:text-sm font-medium text-secondary-500">{t('dashboard.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-secondary-100">
                 {recentLoading ? (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500 mx-auto"></div>
+                    <td colSpan={6} className="p-4 sm:p-8 text-center">
+                      <div className="animate-spin rounded-full h-6 w-6 sm:h-8 sm:w-8 border-b-2 border-primary-500 mx-auto"></div>
                     </td>
                   </tr>
                 ) : recentMeetings.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center text-secondary-400">
+                    <td colSpan={6} className="p-4 sm:p-8 text-center text-secondary-400 text-sm">
                       No meetings found
                     </td>
                   </tr>
                 ) : (
                   recentMeetings.slice(0, 5).map((meeting) => (
                     <tr key={meeting.id} className="hover:bg-secondary-50 transition-colors">
-                      <td className="p-4">
-                        <div className="flex items-center space-x-3">
-                          <Avatar className="w-10 h-10">
-                            <AvatarFallback>{meeting.client.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                      <td className="p-2 sm:p-4">
+                        <div className="flex items-center space-x-2 sm:space-x-3">
+                          <Avatar className="w-6 h-6 sm:w-10 sm:h-10">
+                            <AvatarFallback className="text-xs sm:text-sm">{meeting.client.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                           </Avatar>
-                          <div>
-                            <p className="font-medium text-secondary-600">{meeting.client.company || meeting.client.name}</p>
-                            <p className="text-sm text-secondary-400">{meeting.client.name}</p>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-medium text-secondary-600 text-xs sm:text-sm truncate">{meeting.client.company || meeting.client.name}</p>
+                            <p className="text-xs text-secondary-400 truncate">{meeting.client.name}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="p-4">
-                        <span className="text-secondary-600">{getMeetingTypeDisplay(meeting.type)}</span>
+                      <td className="p-2 sm:p-4 hidden sm:table-cell">
+                        <span className="text-secondary-600 text-sm truncate">{getMeetingTypeDisplay(meeting.type)}</span>
                       </td>
-                      <td className="p-4">
+                      <td className="p-2 sm:p-4">
                         <div>
-                          <p className="text-secondary-600">{new Date(meeting.date).toLocaleDateString()}</p>
-                          <p className="text-sm text-secondary-400">{meeting.time}</p>
+                          <p className="text-secondary-600 text-xs sm:text-sm">{new Date(meeting.date).toLocaleDateString()}</p>
+                          <p className="text-xs text-secondary-400">{meeting.time}</p>
                         </div>
                       </td>
-                      <td className="p-4">
-                        <Badge className={getStatusBadge(meeting.status)}>
-                          {meeting.status}
+                      <td className="p-2 sm:p-4">
+                        <Badge className={`${getStatusBadge(meeting.status)} text-xs`}>
+                          <span className="hidden sm:inline">{meeting.status}</span>
+                          <span className="sm:hidden">{meeting.status.charAt(0).toUpperCase()}</span>
                         </Badge>
                       </td>
-                      <td className="p-4">
-                        <span className="text-secondary-600">{meeting.duration} min</span>
+                      <td className="p-2 sm:p-4 hidden md:table-cell">
+                        <span className="text-secondary-600 text-xs sm:text-sm">{meeting.duration} min</span>
                       </td>
-                      <td className="p-4">
-                        <div className="flex space-x-2">
+                      <td className="p-2 sm:p-4">
+                        <div className="flex space-x-1 sm:space-x-2">
                           <button className="text-primary-500 hover:text-primary-600 transition-colors" data-testid={`button-edit-${meeting.id}`}>
-                            <Clock className="w-4 h-4" />
+                            <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
                           </button>
                           <button className="text-secondary-400 hover:text-secondary-600 transition-colors" data-testid={`button-notes-${meeting.id}`}>
-                            <TrendingUp className="w-4 h-4" />
+                            <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
                           </button>
                         </div>
                       </td>
