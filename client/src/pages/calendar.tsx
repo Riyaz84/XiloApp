@@ -36,7 +36,11 @@ export default function Calendar() {
 
   const { data: meetings = [] } = useQuery<MeetingWithClient[]>({
     queryKey: ["/api/meetings", "calendar", startDate, endDate],
-    queryFn: () => fetch(`/api/meetings?startDate=${startDate}&endDate=${endDate}`).then(res => res.json()),
+    queryFn: async () => {
+      const response = await apiRequest("GET", `/api/meetings?startDate=${startDate}&endDate=${endDate}`);
+      return response.json();
+    },
+    enabled: isAuthenticated,
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -44,7 +48,11 @@ export default function Calendar() {
   // Fetch notes for calendar dates
   const { data: calendarNotes = [] } = useQuery<Array<{id: string, title: string, content: string, date: string}>>({
     queryKey: ["/api/notes", "calendar", startDate, endDate],
-    queryFn: () => fetch(`/api/notes?type=calendar&startDate=${startDate}&endDate=${endDate}`).then(res => res.json()),
+    queryFn: async () => {
+      const response = await apiRequest("GET", `/api/notes?type=calendar&startDate=${startDate}&endDate=${endDate}`);
+      return response.json();
+    },
+    enabled: isAuthenticated,
     retry: false,
   });
 
