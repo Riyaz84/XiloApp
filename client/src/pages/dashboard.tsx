@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, PhoneCall } from "lucide-react";
+import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, PhoneCall, StickyNote, Shield, Menu, Home, BarChart3, VideoIcon, Bot as BotIcon } from "lucide-react";
 import Dialer from "@/components/dialer";
 import { signOut } from "@/lib/auth";
 import MeetingForm from "@/components/meeting-form";
@@ -33,6 +33,8 @@ export default function Dashboard() {
   const { toast } = useToast();
   const { t } = useLanguage();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('dashboard');
 
   // Fetch subscription status
   const { data: subscription } = useQuery<{
@@ -254,16 +256,9 @@ export default function Dashboard() {
               <button 
                 className="p-2 hover:bg-secondary-100 rounded-lg transition-colors lg:hidden"
                 data-testid="button-panel-toggle"
-                onClick={() => {
-                  const sidebar = document.querySelector('aside');
-                  if (sidebar) {
-                    sidebar.classList.toggle('hidden');
-                  }
-                }}
+                onClick={() => setSidebarOpen(!sidebarOpen)}
               >
-                <svg className="w-6 h-6 text-secondary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
+                <Menu className="w-6 h-6 text-secondary-600" />
               </button>
               <div>
                 <h2 className="text-2xl font-bold text-secondary-600">{t('dashboard.title')}</h2>
@@ -444,7 +439,142 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <div className="p-6">
+      {/* Sidebar Navigation */}
+      <aside className={`fixed inset-y-0 left-0 z-30 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="flex flex-col h-full">
+          {/* Logo/Brand */}
+          <div className="p-6 border-b border-secondary-100">
+            <h3 className="text-xl font-bold text-secondary-600">Xilo Dashboard</h3>
+          </div>
+          
+          {/* Navigation Menu */}
+          <nav className="flex-1 px-4 py-6 space-y-2">
+            <button
+              onClick={() => {
+                setActiveSection('dashboard');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'dashboard' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-dashboard"
+            >
+              <Home className="w-5 h-5" />
+              <span className="font-medium">Dashboard</span>
+            </button>
+            
+            <button
+              onClick={() => {
+                setActiveSection('notes');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'notes' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-notes"
+            >
+              <StickyNote className="w-5 h-5" />
+              <span className="font-medium">Notes</span>
+            </button>
+            
+            <button
+              onClick={() => {
+                setActiveSection('secrets');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'secrets' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-secrets"
+            >
+              <Shield className="w-5 h-5" />
+              <span className="font-medium">Secrets</span>
+            </button>
+            
+            <button
+              onClick={() => {
+                setActiveSection('analytics');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'analytics' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-analytics"
+            >
+              <BarChart3 className="w-5 h-5" />
+              <span className="font-medium">Analytics</span>
+            </button>
+            
+            <button
+              onClick={() => {
+                setActiveSection('meetings');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'meetings' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-meetings"
+            >
+              <VideoIcon className="w-5 h-5" />
+              <span className="font-medium">Meetings</span>
+            </button>
+            
+            <button
+              onClick={() => {
+                setActiveSection('ai-assistant');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'ai-assistant' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-ai-assistant"
+            >
+              <BotIcon className="w-5 h-5" />
+              <span className="font-medium">AI Assistant</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      {/* Sidebar Overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-20 bg-black bg-opacity-50 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Main Content */}
+      <div className={`transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : 'lg:ml-64'}`}>
+        <div className="p-6">
+          
+        {/* Conditional Content Based on Active Section */}
+        {activeSection === 'notes' && (
+          <div className="max-w-4xl mx-auto">
+            <Notes />
+          </div>
+        )}
+        
+        {activeSection === 'secrets' && (
+          <div className="max-w-4xl mx-auto">
+            <Secrets />
+          </div>
+        )}
+        
+        {activeSection === 'dashboard' && (
+          <>
         {/* Stats Overview */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
           <Card>
@@ -1191,11 +1321,6 @@ export default function Dashboard() {
           <MeetingAnalytics />
         </div>
 
-        {/* Notes and Secrets Sections */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8 mb-8">
-          <Notes />
-          <Secrets />
-        </div>
 
         {/* Recent Meetings Table */}
         <Card className="mt-8">
@@ -1538,7 +1663,31 @@ export default function Dashboard() {
             </div>
           </DialogContent>
         </Dialog>
+        </>
+        )}
+        
+        {/* Additional sections can be added here for analytics, meetings, ai-assistant */}
+        {activeSection === 'analytics' && (
+          <div className="max-w-7xl mx-auto">
+            <MeetingAnalytics />
+          </div>
+        )}
+        
+        {activeSection === 'meetings' && (
+          <div className="max-w-7xl mx-auto">
+            <h2 className="text-2xl font-bold mb-6">Meeting Management</h2>
+            <p className="text-gray-600">Meeting management features coming soon...</p>
+          </div>
+        )}
+        
+        {activeSection === 'ai-assistant' && (
+          <div className="max-w-4xl mx-auto">
+            <h2 className="text-2xl font-bold mb-6">AI Assistant</h2>
+            <p className="text-gray-600">AI assistant features coming soon...</p>
+          </div>
+        )}
 
+        </div>
       </div>
     </div>
   );
