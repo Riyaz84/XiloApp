@@ -28,6 +28,7 @@ import Secrets from "@/components/secrets";
 import type { MeetingWithClient, User } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import AutomationPage from "./automation";
 
 export default function Dashboard() {
   const { user, isAuthenticated, isLoading, firebaseUser } = useAuth();
@@ -262,11 +263,18 @@ export default function Dashboard() {
               >
                 <Menu className="w-6 h-6 text-secondary-600" />
               </button>
-              <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-secondary-600">Xilo</h2>
-                <p className="text-secondary-400 text-xs sm:text-sm">
-                  Édition Enterprise
-                </p>
+              <div className="flex items-center space-x-3">
+                <img 
+                  src="/attached_assets/generated_images/Xilo_business_platform_logo_6a1eb7c1.png" 
+                  alt="Xilo Logo" 
+                  className="w-8 h-8 rounded"
+                />
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-secondary-600">Xilo</h2>
+                  <p className="text-secondary-400 text-xs sm:text-sm">
+                    Édition Enterprise
+                  </p>
+                </div>
               </div>
             </div>
             
@@ -336,181 +344,261 @@ export default function Dashboard() {
               <span className="font-medium">Dashboard</span>
             </button>
 
-            <Link href="/timer">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-timer"
-              >
-                <Clock4 className="w-5 h-5" />
-                <span className="font-medium">Timer</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('timer');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'timer' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-timer"
+            >
+              <Clock4 className="w-5 h-5" />
+              <span className="font-medium">Timer</span>
+            </button>
 
-            <Link href="/documents">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-documents"
-              >
-                <FileText className="w-5 h-5" />
-                <span className="font-medium">Documents</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('documents');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'documents' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-documents"
+            >
+              <FileText className="w-5 h-5" />
+              <span className="font-medium">Documents</span>
+            </button>
 
-            <Link href="/clients">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-clients"
-              >
-                <Users className="w-5 h-5" />
-                <span className="font-medium">{t('clients.title')}</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('clients');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'clients' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-clients"
+            >
+              <Users className="w-5 h-5" />
+              <span className="font-medium">{t('clients.title')}</span>
+            </button>
 
-            <Link href="/calendar">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-calendar"
-              >
-                <Calendar className="w-5 h-5" />
-                <span className="font-medium">Calendar</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('calendar');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'calendar' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-calendar"
+            >
+              <Calendar className="w-5 h-5" />
+              <span className="font-medium">Calendar</span>
+            </button>
 
-            <Link href="/meetings">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-meetings"
-              >
-                <Clock className="w-5 h-5" />
-                <span className="font-medium">{t('meetings.title')}</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('meetings');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'meetings' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-meetings"
+            >
+              <Users2 className="w-5 h-5" />
+              <span className="font-medium">{t('meetings.title')}</span>
+            </button>
 
-            <Link href="/tasks">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-tasks"
-              >
-                <CheckCircle2 className="w-5 h-5" />
-                <span className="font-medium">Tasks</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('tasks');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'tasks' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-tasks"
+            >
+              <CheckSquare className="w-5 h-5" />
+              <span className="font-medium">Tasks</span>
+            </button>
 
-            <Link href="/todo">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-todo"
-              >
-                <CheckCircle2 className="w-5 h-5" />
-                <span className="font-medium">Personal Tasks</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('todo');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'todo' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-todo"
+            >
+              <ListTodo className="w-5 h-5" />
+              <span className="font-medium">Todo</span>
+            </button>
 
-            <Link href="/communications">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-communications"
-              >
-                <MessageSquare className="w-5 h-5" />
-                <span className="font-medium">Communications</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('communications');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'communications' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-communications"
+            >
+              <MessageSquare className="w-5 h-5" />
+              <span className="font-medium">Communications</span>
+            </button>
 
-            <Link href="/reminders">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-reminders"
-              >
-                <Bell className="w-5 h-5" />
-                <span className="font-medium">Reminders</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('reminders');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'reminders' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-reminders"
+            >
+              <Bell className="w-5 h-5" />
+              <span className="font-medium">Reminders</span>
+            </button>
 
-            <Link href="/health-scores">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-health-scores"
-              >
-                <Heart className="w-5 h-5" />
-                <span className="font-medium">Client Health Scores</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('health-scores');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'health-scores' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-health-scores"
+            >
+              <TrendingUp className="w-5 h-5" />
+              <span className="font-medium">Health Scores</span>
+            </button>
 
-            <Link href="/deals">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-deals"
-              >
-                <TrendingUp className="w-5 h-5" />
-                <span className="font-medium">Active Deals</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('deals');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'deals' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-deals"
+            >
+              <DollarSign className="w-5 h-5" />
+              <span className="font-medium">Deals</span>
+            </button>
 
-            <Link href="/ai-insights">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-ai-insights"
-              >
-                <BotIcon className="w-5 h-5" />
-                <span className="font-medium">AI Insights</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('ai-insights');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'ai-insights' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-ai-insights"
+            >
+              <Bot className="w-5 h-5" />
+              <span className="font-medium">AI Insights</span>
+            </button>
 
-            <Link href="/automation">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-automation"
-              >
-                <Zap className="w-5 h-5" />
-                <span className="font-medium">{t('automation.workflows')}</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('automation');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'automation' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-automation"
+            >
+              <Zap className="w-5 h-5" />
+              <span className="font-medium">Automation</span>
+            </button>
 
-            <Link href="/contact">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-contact"
-              >
-                <Mail className="w-5 h-5" />
-                <span className="font-medium">Contact</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('contact');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'contact' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-contact"
+            >
+              <PhoneCall className="w-5 h-5" />
+              <span className="font-medium">Contact</span>
+            </button>
 
-            <Link href="/pricing">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-pricing"
-              >
-                <CreditCard className="w-5 h-5" />
-                <span className="font-medium">{t('nav.pricing')}</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('pricing');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'pricing' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-pricing"
+            >
+              <CreditCard className="w-5 h-5" />
+              <span className="font-medium">Pricing</span>
+            </button>
 
-            <Link href="/settings">
-              <button
-                onClick={() => setSidebarOpen(false)}
-                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-                data-testid="nav-settings"
-              >
-                <Settings2 className="w-5 h-5" />
-                <span className="font-medium">Settings</span>
-              </button>
-            </Link>
+            <button
+              onClick={() => {
+                setActiveSection('settings');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'settings' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-settings"
+            >
+              <Settings2 className="w-5 h-5" />
+              <span className="font-medium">Settings</span>
+            </button>
 
             {/* Notifications */}
             <div className="pt-2">
@@ -587,6 +675,9 @@ export default function Dashboard() {
       <div className="w-full min-h-screen">
         <div className="p-4 sm:p-6">
           
+        {/* Render Different Sections Based on activeSection */}
+        {activeSection === 'dashboard' && (
+        <div>
         {/* Main Dashboard Content */}
         <div className="max-w-7xl mx-auto w-full overflow-hidden">
         {/* Stats Overview */}
@@ -1685,6 +1776,58 @@ export default function Dashboard() {
         </Dialog>
 
         </div>
+        </div>
+        )}
+
+        {/* Automation Section */}
+        {activeSection === 'automation' && (
+          <AutomationPage />
+        )}
+
+        {/* Timer Section */}
+        {activeSection === 'timer' && (
+          <div className="max-w-7xl mx-auto">
+            <h1 className="text-2xl font-bold text-secondary-600 mb-6">Timer</h1>
+            <Timer />
+          </div>
+        )}
+
+        {/* Notes Section */}
+        {activeSection === 'documents' && (
+          <div className="max-w-7xl mx-auto">
+            <h1 className="text-2xl font-bold text-secondary-600 mb-6">Documents & Notes</h1>
+            <Notes />
+          </div>
+        )}
+
+        {/* Secrets Section */}
+        {activeSection === 'settings' && (
+          <div className="max-w-7xl mx-auto">
+            <h1 className="text-2xl font-bold text-secondary-600 mb-6">Settings</h1>
+            <Secrets />
+          </div>
+        )}
+
+        {/* Placeholder sections for other menu items */}
+        {(activeSection === 'clients' || activeSection === 'calendar' || 
+          activeSection === 'meetings' || activeSection === 'tasks' || 
+          activeSection === 'todo' || activeSection === 'communications' ||
+          activeSection === 'reminders' || activeSection === 'health-scores' ||
+          activeSection === 'deals' || activeSection === 'ai-insights' ||
+          activeSection === 'contact' || activeSection === 'pricing') && (
+          <div className="max-w-7xl mx-auto text-center py-20">
+            <div className="w-16 h-16 bg-primary-50 rounded-lg mx-auto mb-4 flex items-center justify-center">
+              <Settings2 className="w-8 h-8 text-primary-500" />
+            </div>
+            <h1 className="text-2xl font-bold text-secondary-600 mb-2 capitalize">
+              {activeSection.replace('-', ' ')}
+            </h1>
+            <p className="text-secondary-500">
+              This section is coming soon. Stay tuned for updates!
+            </p>
+          </div>
+        )}
+
         </div>
       </div>
     </div>
