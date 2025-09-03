@@ -253,13 +253,6 @@ export default function Dashboard() {
         <div className="px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <button 
-                className="p-2 hover:bg-secondary-100 rounded-lg transition-colors lg:hidden"
-                data-testid="button-panel-toggle"
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-              >
-                <Menu className="w-6 h-6 text-secondary-600" />
-              </button>
               <div>
                 <h2 className="text-2xl font-bold text-secondary-600">{t('dashboard.title')}</h2>
                 <p className="text-secondary-400 text-sm">
@@ -439,30 +432,9 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {/* Sidebar Navigation */}
-      <aside className={`fixed inset-y-0 left-0 z-30 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="flex flex-col h-full">
-          {/* Logo/Brand */}
-          <div className="p-6 border-b border-secondary-100">
-          </div>
-          
-          {/* Navigation Menu */}
-          <nav className="flex-1 px-4 py-6 space-y-2">
-            
-          </nav>
-        </div>
-      </aside>
-
-      {/* Sidebar Overlay */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-20 bg-black bg-opacity-50 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
 
       {/* Main Content */}
-      <div className={`transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : 'lg:ml-64'}`}>
+      <div className="w-full">
         <div className="p-6">
           
         {/* Main Dashboard Content */}
