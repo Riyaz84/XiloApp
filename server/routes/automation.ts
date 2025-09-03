@@ -167,4 +167,20 @@ router.post("/n8n/control", async (req, res) => {
   }
 });
 
+// Proxy endpoint for embedded n8n editor
+router.get("/n8n/proxy", async (req, res) => {
+  try {
+    const n8nStatus = await n8nManager.getStatus();
+    if (!n8nStatus.running) {
+      return res.status(503).send('<html><body><h2>n8n Server Offline</h2><p>Please start the n8n server first.</p></body></html>');
+    }
+    
+    // Redirect to the n8n instance running on port 5678
+    res.redirect('http://localhost:5678');
+  } catch (error) {
+    console.error("n8n proxy error:", error);
+    res.status(500).send('<html><body><h2>Error</h2><p>Failed to access n8n server</p></body></html>');
+  }
+});
+
 export default router;

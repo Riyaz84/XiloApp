@@ -41,7 +41,7 @@ class N8nManager {
           N8N_VERSION_NOTIFICATIONS_ENABLED: 'false',
           N8N_TEMPLATES_ENABLED: 'true',
           N8N_ONBOARDING_FLOW_DISABLED: 'true',
-          N8N_RUNNERS_ENABLED: 'false',
+          N8N_RUNNERS_ENABLED: 'true',
           N8N_LICENSE_AUTO_RENEWAL_ENABLED: 'false',
           GENERIC_TIMEZONE: 'UTC',
           NODE_ENV: 'development',
@@ -49,7 +49,7 @@ class N8nManager {
           N8N_DISABLE_PRODUCTION_MAIN_PROCESS: 'true',
           N8N_INSIGHTS_ENABLED: 'false',
           N8N_METRICS: 'false',
-          N8N_RUNNERS_ENABLED: 'true',
+          N8N_DISABLE_INSIGHTS: 'true',
           N8N_WEBHOOK_URL: process.env.REPL_SLUG ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co` : 'http://localhost:5000',
           WEBHOOK_URL: process.env.REPL_SLUG ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co` : 'http://localhost:5000'
         },
@@ -134,12 +134,14 @@ class N8nManager {
     const isRunning = this.isRunning();
     const uptime = isRunning && this.startTime > 0 ? Math.round((Date.now() - this.startTime) / 1000) : undefined;
     
+    // Use the current domain with port for iframe access
+    const currentDomain = process.env.REPLIT_DEV_DOMAIN || 'localhost:5000';
+    const baseUrl = currentDomain.includes('localhost') ? 'http://localhost:5678' : `https://${currentDomain.split(':')[0]}:5678`;
+    
     return {
       running: isRunning,
       port: 5678,
-      url: process.env.REPL_SLUG ? 
-        `https://${process.env.REPL_SLUG}-5678.${process.env.REPL_OWNER}.repl.co` : 
-        'http://localhost:5678',
+      url: baseUrl,
       uptime
     };
   }

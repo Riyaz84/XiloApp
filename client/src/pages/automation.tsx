@@ -451,7 +451,7 @@ export default function AutomationPage() {
                   <Button 
                     variant="outline" 
                     size="sm"
-                    onClick={() => window.open(automationStatus?.n8nUrl || 'http://localhost:5678', '_blank')}
+                    onClick={() => window.open(`${window.location.protocol}//${window.location.hostname}:5678`, '_blank')}
                     disabled={!automationStatus?.n8nRunning}
                   >
                     Open in New Tab
@@ -466,10 +466,17 @@ export default function AutomationPage() {
               {automationStatus?.n8nRunning ? (
                 <div className="w-full h-[600px] border rounded-lg overflow-hidden">
                   <iframe
-                    src={automationStatus.n8nUrl}
+                    src={`${window.location.protocol}//${window.location.hostname}:5678`}
                     className="w-full h-full border-0"
                     title="n8n Workflow Editor"
                     allowFullScreen
+                    onError={() => {
+                      toast({
+                        title: "n8n Loading",
+                        description: "If n8n doesn't load, try opening it in a new tab",
+                        variant: "default"
+                      });
+                    }}
                   />
                 </div>
               ) : (
