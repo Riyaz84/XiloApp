@@ -464,6 +464,134 @@ export default function Dashboard() {
               <Home className="w-5 h-5" />
               <span className="font-medium">Dashboard</span>
             </button>
+
+            <button
+              onClick={() => {
+                setActiveSection('timer');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'timer' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-timer"
+            >
+              <Clock className="w-5 h-5" />
+              <span className="font-medium">Timer</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveSection('documents');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'documents' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-documents"
+            >
+              <FileText className="w-5 h-5" />
+              <span className="font-medium">Documents</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveSection('clients');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'clients' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-clients"
+            >
+              <Users className="w-5 h-5" />
+              <span className="font-medium">Clients</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveSection('meetings');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'meetings' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-meetings"
+            >
+              <Calendar className="w-5 h-5" />
+              <span className="font-medium">Meetings</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveSection('dialer');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'dialer' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-dialer"
+            >
+              <Phone className="w-5 h-5" />
+              <span className="font-medium">Phone</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveSection('email');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'email' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-email"
+            >
+              <Mail className="w-5 h-5" />
+              <span className="font-medium">Email</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveSection('analytics');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'analytics' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-analytics"
+            >
+              <BarChart3 className="w-5 h-5" />
+              <span className="font-medium">Analytics</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveSection('settings');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'settings' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-settings"
+            >
+              <Settings2 className="w-5 h-5" />
+              <span className="font-medium">Settings</span>
+            </button>
           </nav>
         </div>
       </aside>
