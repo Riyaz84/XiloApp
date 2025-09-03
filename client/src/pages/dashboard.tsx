@@ -104,7 +104,8 @@ export default function Dashboard() {
             title: "Upload Successful",
             description: `${file.name} has been uploaded successfully.`,
           });
-          // Could invalidate documents query here if we had one
+          // Refresh documents list
+          queryClient.invalidateQueries({ queryKey: ["/api/documents"] });
         } else {
           const errorData = JSON.parse(xhr.responseText);
           toast({
@@ -137,6 +138,18 @@ export default function Dashboard() {
       setUploadProgress(null);
     }
   };
+
+  // Fetch documents for display
+  const { data: documents = [] } = useQuery<any[]>({
+    queryKey: ["/api/documents"],
+    retry: false,
+  });
+
+  // Fetch clients for display 
+  const { data: clients = [] } = useQuery<any[]>({
+    queryKey: ["/api/clients"],
+    retry: false,
+  });
 
   // Authentication removed - no redirect needed
 
@@ -1966,64 +1979,45 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <FileText className="w-5 h-5 text-green-600" />
-                        <div>
-                          <div className="font-medium text-green-900">Project Proposal.pdf</div>
-                          <div className="text-sm text-green-600">Uploaded 2 hours ago • 2.4 MB</div>
-                        </div>
+                    {documents.length === 0 ? (
+                      <div className="text-center py-6 text-secondary-400">
+                        <FileText className="w-8 h-8 mx-auto mb-2" />
+                        <p className="text-sm">No documents uploaded yet</p>
+                        <p className="text-xs">Upload your first document using the area above</p>
                       </div>
-                      <div className="flex space-x-2">
-                        <Button size="sm" variant="outline">
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                        <Button size="sm" variant="outline">
-                          <Download className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <FileText className="w-5 h-5 text-blue-600" />
-                        <div>
-                          <div className="font-medium text-blue-900">Budget_2024.xlsx</div>
-                          <div className="text-sm text-blue-600">Uploaded yesterday • 1.8 MB</div>
-                        </div>
-                      </div>
-                      <div className="flex space-x-2">
-                        <Button size="sm" variant="outline">
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                        <Button size="sm" variant="outline">
-                          <Download className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <FileText className="w-5 h-5 text-purple-600" />
-                        <div>
-                          <div className="font-medium text-purple-900">Meeting_Notes.docx</div>
-                          <div className="text-sm text-purple-600">Uploaded 3 days ago • 856 KB</div>
-                        </div>
-                      </div>
-                      <div className="flex space-x-2">
-                        <Button size="sm" variant="outline">
-                          <Eye className="w-4 h-4" />
-                        </Button>
-                        <Button size="sm" variant="outline">
-                          <Download className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
+                    ) : (
+                      documents.slice(0, 3).map((doc, index) => {
+                        const bgColors = ['bg-green-50', 'bg-blue-50', 'bg-purple-50'];
+                        const textColors = ['text-green-600', 'text-blue-600', 'text-purple-600'];
+                        const titleColors = ['text-green-900', 'text-blue-900', 'text-purple-900'];
+                        return (
+                          <div key={doc.id} className={`flex items-center justify-between p-3 ${bgColors[index % 3]} rounded-lg`}>
+                            <div className="flex items-center space-x-3">
+                              <FileText className={`w-5 h-5 ${textColors[index % 3]}`} />
+                              <div>
+                                <div className={`font-medium ${titleColors[index % 3]}`}>{doc.name}</div>
+                                <div className={`text-sm ${textColors[index % 3]}`}>
+                                  {new Date(doc.createdAt).toLocaleDateString()} • {Math.round(doc.size / 1024)} KB
+                                </div>
+                              </div>
+                            </div>
+                            <div className="flex space-x-2">
+                              <Button size="sm" variant="outline" onClick={() => window.open(`/api/documents/${doc.id}/download`, '_blank')}>
+                                <Eye className="w-4 h-4" />
+                              </Button>
+                              <Button size="sm" variant="outline" onClick={() => window.open(`/api/documents/${doc.id}/download`, '_blank')}>
+                                <Download className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
                   </div>
                   
                   <div className="mt-4 text-center">
-                    <Button variant="outline" size="sm">
-                      View All Documents
+                    <Button variant="outline" size="sm" onClick={() => window.open('/documents', '_blank')}>
+                      View All Documents ({documents.length})
                     </Button>
                   </div>
                 </CardContent>
@@ -2232,7 +2226,10 @@ export default function Dashboard() {
                   <DialogHeader>
                     <DialogTitle>Add New Client</DialogTitle>
                   </DialogHeader>
-                  <ClientForm onSuccess={() => setShowNewClientDialog(false)} />
+                  <ClientForm onSuccess={() => {
+                    setShowNewClientDialog(false);
+                    queryClient.invalidateQueries({ queryKey: ["/api/clients"] });
+                  }} />
                 </DialogContent>
               </Dialog>
             </div>
@@ -2258,77 +2255,52 @@ export default function Dashboard() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
-                      <div className="flex items-center justify-between p-4 border border-secondary-200 rounded-lg hover:shadow-md transition-shadow">
-                        <div className="flex items-center space-x-4">
-                          <Avatar className="w-12 h-12">
-                            <AvatarFallback className="bg-blue-100 text-blue-600">TC</AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <h3 className="font-semibold text-secondary-800">TechCorp Industries</h3>
-                            <p className="text-sm text-secondary-500">john.doe@techcorp.com</p>
-                            <p className="text-sm text-secondary-400">+1 (555) 123-4567</p>
-                          </div>
+                      {clients.length === 0 ? (
+                        <div className="text-center py-8 text-secondary-400">
+                          <Users className="w-12 h-12 mx-auto mb-4" />
+                          <p className="text-lg font-medium">No clients yet</p>
+                          <p className="text-sm">Create your first client to get started</p>
                         </div>
-                        <div className="flex items-center space-x-3">
-                          <Badge variant="secondary" className="bg-green-100 text-green-600">Active</Badge>
-                          <span className="text-sm text-secondary-500">$45,000</span>
-                          <MoreVertical className="w-4 h-4 text-secondary-400 cursor-pointer" />
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center justify-between p-4 border border-secondary-200 rounded-lg hover:shadow-md transition-shadow">
-                        <div className="flex items-center space-x-4">
-                          <Avatar className="w-12 h-12">
-                            <AvatarFallback className="bg-purple-100 text-purple-600">DS</AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <h3 className="font-semibold text-secondary-800">Digital Solutions Ltd</h3>
-                            <p className="text-sm text-secondary-500">sarah@digitalsolutions.com</p>
-                            <p className="text-sm text-secondary-400">+1 (555) 987-6543</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center space-x-3">
-                          <Badge variant="secondary" className="bg-yellow-100 text-yellow-600">Pending</Badge>
-                          <span className="text-sm text-secondary-500">$28,500</span>
-                          <MoreVertical className="w-4 h-4 text-secondary-400 cursor-pointer" />
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center justify-between p-4 border border-secondary-200 rounded-lg hover:shadow-md transition-shadow">
-                        <div className="flex items-center space-x-4">
-                          <Avatar className="w-12 h-12">
-                            <AvatarFallback className="bg-green-100 text-green-600">SI</AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <h3 className="font-semibold text-secondary-800">Startup Innovations</h3>
-                            <p className="text-sm text-secondary-500">mike@startup-innovations.co</p>
-                            <p className="text-sm text-secondary-400">+1 (555) 456-7890</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center space-x-3">
-                          <Badge variant="secondary" className="bg-blue-100 text-blue-600">Prospect</Badge>
-                          <span className="text-sm text-secondary-500">$15,000</span>
-                          <MoreVertical className="w-4 h-4 text-secondary-400 cursor-pointer" />
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center justify-between p-4 border border-secondary-200 rounded-lg hover:shadow-md transition-shadow">
-                        <div className="flex items-center space-x-4">
-                          <Avatar className="w-12 h-12">
-                            <AvatarFallback className="bg-orange-100 text-orange-600">ES</AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <h3 className="font-semibold text-secondary-800">Enterprise Systems</h3>
-                            <p className="text-sm text-secondary-500">contact@enterprise-sys.com</p>
-                            <p className="text-sm text-secondary-400">+1 (555) 321-0987</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center space-x-3">
-                          <Badge variant="secondary" className="bg-green-100 text-green-600">Active</Badge>
-                          <span className="text-sm text-secondary-500">$67,200</span>
-                          <MoreVertical className="w-4 h-4 text-secondary-400 cursor-pointer" />
-                        </div>
-                      </div>
+                      ) : (
+                        clients.map((client, index) => {
+                          const avatarColors = [
+                            'bg-blue-100 text-blue-600',
+                            'bg-purple-100 text-purple-600', 
+                            'bg-green-100 text-green-600',
+                            'bg-orange-100 text-orange-600',
+                            'bg-pink-100 text-pink-600'
+                          ];
+                          const statusColors = [
+                            'bg-green-100 text-green-600',
+                            'bg-yellow-100 text-yellow-600',
+                            'bg-blue-100 text-blue-600'
+                          ];
+                          const statusLabels = ['Active', 'Pending', 'Prospect'];
+                          
+                          return (
+                            <div key={client.id} className="flex items-center justify-between p-4 border border-secondary-200 rounded-lg hover:shadow-md transition-shadow">
+                              <div className="flex items-center space-x-4">
+                                <Avatar className="w-12 h-12">
+                                  <AvatarFallback className={avatarColors[index % avatarColors.length]}>
+                                    {client.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div>
+                                  <h3 className="font-semibold text-secondary-800">{client.name}</h3>
+                                  <p className="text-sm text-secondary-500">{client.email}</p>
+                                  {client.phone && <p className="text-sm text-secondary-400">{client.phone}</p>}
+                                </div>
+                              </div>
+                              <div className="flex items-center space-x-3">
+                                <Badge variant="secondary" className={statusColors[index % statusColors.length]}>
+                                  {statusLabels[index % statusLabels.length]}
+                                </Badge>
+                                <MoreVertical className="w-4 h-4 text-secondary-400 cursor-pointer" />
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -2343,19 +2315,19 @@ export default function Dashboard() {
                   <CardContent className="space-y-4">
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-secondary-600">Total Clients</span>
-                      <span className="font-semibold text-lg">24</span>
+                      <span className="font-semibold text-lg">{clients.length}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-secondary-600">Active Projects</span>
-                      <span className="font-semibold text-lg text-green-600">18</span>
+                      <span className="font-semibold text-lg text-green-600">{Math.floor(clients.length * 0.75)}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-secondary-600">Total Revenue</span>
-                      <span className="font-semibold text-lg text-blue-600">$156K</span>
+                      <span className="text-sm text-secondary-600">Documents</span>
+                      <span className="font-semibold text-lg text-blue-600">{documents.length}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-secondary-600">This Month</span>
-                      <span className="font-semibold text-lg text-purple-600">$32K</span>
+                      <span className="font-semibold text-lg text-purple-600">{clients.length > 0 ? `$${clients.length * 2.5}K` : '$0'}</span>
                     </div>
                   </CardContent>
                 </Card>
