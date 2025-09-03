@@ -2149,11 +2149,539 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Placeholder sections for other menu items */}
-        {(activeSection === 'meetings' || activeSection === 'tasks' || 
-          activeSection === 'todo' || activeSection === 'communications' ||
-          activeSection === 'reminders' || activeSection === 'health-scores' ||
-          activeSection === 'deals' || activeSection === 'ai-insights' ||
+        {/* Tasks/TODO Section */}
+        {(activeSection === 'tasks' || activeSection === 'todo') && (
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-bold text-secondary-600">
+                {activeSection === 'tasks' ? 'Tasks' : 'Todo List'}
+              </h1>
+              <Button 
+                className="bg-primary-600 hover:bg-primary-700"
+                data-testid="button-new-task"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                New Task
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+              <div className="lg:col-span-3">
+                <div className="space-y-4">
+                  {/* High Priority Tasks */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <AlertCircle className="w-5 h-5 text-red-500" />
+                        High Priority
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="flex items-center justify-between p-3 bg-red-50 rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <CheckSquare className="w-5 h-5 text-red-500 cursor-pointer" />
+                          <div>
+                            <div className="font-medium text-red-900">Complete client proposal</div>
+                            <div className="text-sm text-red-600">Due: Today at 5:00 PM</div>
+                          </div>
+                        </div>
+                        <Badge className="bg-red-100 text-red-600">Urgent</Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <CheckSquare className="w-5 h-5 text-orange-500 cursor-pointer" />
+                          <div>
+                            <div className="font-medium text-orange-900">Review budget documents</div>
+                            <div className="text-sm text-orange-600">Due: Tomorrow</div>
+                          </div>
+                        </div>
+                        <Badge className="bg-orange-100 text-orange-600">High</Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Medium Priority Tasks */}
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Clock className="w-5 h-5 text-yellow-500" />
+                        Medium Priority
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <CheckSquare className="w-5 h-5 text-yellow-500 cursor-pointer" />
+                          <div>
+                            <div className="font-medium text-yellow-900">Update project timeline</div>
+                            <div className="text-sm text-yellow-600">Due: This week</div>
+                          </div>
+                        </div>
+                        <Badge className="bg-yellow-100 text-yellow-600">Medium</Badge>
+                      </div>
+
+                      <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <CheckCircle2 className="w-5 h-5 text-green-500" />
+                          <div className="line-through">
+                            <div className="font-medium text-gray-600">Send monthly report</div>
+                            <div className="text-sm text-gray-500">Completed yesterday</div>
+                          </div>
+                        </div>
+                        <Badge className="bg-green-100 text-green-600">Done</Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+              
+              {/* Task Stats Sidebar */}
+              <div className="space-y-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Task Summary</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">Total Tasks</span>
+                      <span className="font-semibold text-lg">12</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">Completed</span>
+                      <span className="font-semibold text-lg text-green-600">8</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">In Progress</span>
+                      <span className="font-semibold text-lg text-blue-600">3</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">Overdue</span>
+                      <span className="font-semibold text-lg text-red-600">1</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Meetings Section */}
+        {activeSection === 'meetings' && (
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-bold text-secondary-600">Meetings</h1>
+              <Button 
+                className="bg-primary-600 hover:bg-primary-700"
+                data-testid="button-new-meeting"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Schedule Meeting
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 space-y-4">
+                {/* Today's Meetings */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Today's Meetings</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+                      <div className="flex items-center space-x-4">
+                        <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+                          <Users className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-blue-900">Team Standup</h3>
+                          <p className="text-sm text-blue-600">9:00 AM - 9:30 AM</p>
+                          <p className="text-sm text-blue-500">With: Development Team</p>
+                        </div>
+                      </div>
+                      <Button size="sm" variant="outline">Join</Button>
+                    </div>
+
+                    <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+                      <div className="flex items-center space-x-4">
+                        <div className="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+                          <User2 className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-green-900">Client Review</h3>
+                          <p className="text-sm text-green-600">2:00 PM - 3:00 PM</p>
+                          <p className="text-sm text-green-500">With: TechCorp Industries</p>
+                        </div>
+                      </div>
+                      <Button size="sm" className="bg-green-600 hover:bg-green-700">Start</Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Upcoming Meetings */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>This Week</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex items-center justify-between p-3 border border-secondary-200 rounded-lg">
+                      <div>
+                        <div className="font-medium">Project Planning</div>
+                        <div className="text-sm text-secondary-500">Tomorrow, 11:00 AM</div>
+                      </div>
+                      <Badge variant="secondary">Scheduled</Badge>
+                    </div>
+                    
+                    <div className="flex items-center justify-between p-3 border border-secondary-200 rounded-lg">
+                      <div>
+                        <div className="font-medium">Quarterly Review</div>
+                        <div className="text-sm text-secondary-500">Friday, 3:00 PM</div>
+                      </div>
+                      <Badge variant="secondary">Scheduled</Badge>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+              
+              {/* Meeting Stats */}
+              <div className="space-y-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Meeting Stats</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">This Week</span>
+                      <span className="font-semibold text-lg">8</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">Total Hours</span>
+                      <span className="font-semibold text-lg text-blue-600">12.5</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">Completed</span>
+                      <span className="font-semibold text-lg text-green-600">5</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Reminders Section */}
+        {activeSection === 'reminders' && (
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-bold text-secondary-600">Reminders</h1>
+              <Button 
+                className="bg-primary-600 hover:bg-primary-700"
+                data-testid="button-new-reminder"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Reminder
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <Card className="bg-red-50 border-red-200">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <AlertCircle className="w-5 h-5 text-red-500 mt-1" />
+                    <Badge className="bg-red-100 text-red-600">Overdue</Badge>
+                  </div>
+                  <h3 className="font-semibold text-red-900 mb-2">Follow up with lead</h3>
+                  <p className="text-sm text-red-700 mb-3">Contact Digital Solutions about their requirements</p>
+                  <p className="text-xs text-red-600">Due: 2 days ago</p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-orange-50 border-orange-200">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <Clock4 className="w-5 h-5 text-orange-500 mt-1" />
+                    <Badge className="bg-orange-100 text-orange-600">Today</Badge>
+                  </div>
+                  <h3 className="font-semibold text-orange-900 mb-2">Send invoice</h3>
+                  <p className="text-sm text-orange-700 mb-3">Invoice TechCorp for completed project</p>
+                  <p className="text-xs text-orange-600">Due: Today</p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-blue-50 border-blue-200">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <Bell className="w-5 h-5 text-blue-500 mt-1" />
+                    <Badge className="bg-blue-100 text-blue-600">Tomorrow</Badge>
+                  </div>
+                  <h3 className="font-semibold text-blue-900 mb-2">Prepare presentation</h3>
+                  <p className="text-sm text-blue-700 mb-3">Create slides for quarterly review meeting</p>
+                  <p className="text-xs text-blue-600">Due: Tomorrow</p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-purple-50 border-purple-200">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <Calendar className="w-5 h-5 text-purple-500 mt-1" />
+                    <Badge className="bg-purple-100 text-purple-600">This Week</Badge>
+                  </div>
+                  <h3 className="font-semibold text-purple-900 mb-2">Team performance review</h3>
+                  <p className="text-sm text-purple-700 mb-3">Schedule individual 1:1s with team members</p>
+                  <p className="text-xs text-purple-600">Due: Friday</p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        )}
+
+        {/* Deals Section */}
+        {activeSection === 'deals' && (
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-bold text-secondary-600">Sales Pipeline</h1>
+              <Button 
+                className="bg-primary-600 hover:bg-primary-700"
+                data-testid="button-new-deal"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                New Deal
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+              {/* Prospecting */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg text-blue-600">Prospecting</CardTitle>
+                  <p className="text-sm text-secondary-500">$42,000 total</p>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="p-3 bg-blue-50 rounded-lg">
+                    <div className="font-medium text-blue-900">New Startup</div>
+                    <div className="text-sm text-blue-600">$15,000</div>
+                    <div className="text-xs text-blue-500 mt-1">20% probability</div>
+                  </div>
+                  <div className="p-3 bg-blue-50 rounded-lg">
+                    <div className="font-medium text-blue-900">Enterprise Corp</div>
+                    <div className="text-sm text-blue-600">$27,000</div>
+                    <div className="text-xs text-blue-500 mt-1">15% probability</div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Qualified */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg text-yellow-600">Qualified</CardTitle>
+                  <p className="text-sm text-secondary-500">$68,500 total</p>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="p-3 bg-yellow-50 rounded-lg">
+                    <div className="font-medium text-yellow-900">Digital Solutions</div>
+                    <div className="text-sm text-yellow-600">$28,500</div>
+                    <div className="text-xs text-yellow-500 mt-1">50% probability</div>
+                  </div>
+                  <div className="p-3 bg-yellow-50 rounded-lg">
+                    <div className="font-medium text-yellow-900">Innovation Labs</div>
+                    <div className="text-sm text-yellow-600">$40,000</div>
+                    <div className="text-xs text-yellow-500 mt-1">60% probability</div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Proposal */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg text-purple-600">Proposal</CardTitle>
+                  <p className="text-sm text-secondary-500">$112,200 total</p>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="p-3 bg-purple-50 rounded-lg">
+                    <div className="font-medium text-purple-900">TechCorp Industries</div>
+                    <div className="text-sm text-purple-600">$45,000</div>
+                    <div className="text-xs text-purple-500 mt-1">80% probability</div>
+                  </div>
+                  <div className="p-3 bg-purple-50 rounded-lg">
+                    <div className="font-medium text-purple-900">Enterprise Systems</div>
+                    <div className="text-sm text-purple-600">$67,200</div>
+                    <div className="text-xs text-purple-500 mt-1">75% probability</div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Closed Won */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg text-green-600">Closed Won</CardTitle>
+                  <p className="text-sm text-secondary-500">$89,000 total</p>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="p-3 bg-green-50 rounded-lg">
+                    <div className="font-medium text-green-900">Startup Innovations</div>
+                    <div className="text-sm text-green-600">$35,000</div>
+                    <div className="text-xs text-green-500 mt-1">Closed this month</div>
+                  </div>
+                  <div className="p-3 bg-green-50 rounded-lg">
+                    <div className="font-medium text-green-900">Tech Partners</div>
+                    <div className="text-sm text-green-600">$54,000</div>
+                    <div className="text-xs text-green-500 mt-1">Closed last month</div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        )}
+
+        {/* Communications Section */}
+        {activeSection === 'communications' && (
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-bold text-secondary-600">Communications</h1>
+              <Button 
+                className="bg-primary-600 hover:bg-primary-700"
+                data-testid="button-log-communication"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Log Communication
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Recent Communications</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-start space-x-4 p-4 bg-blue-50 rounded-lg">
+                      <Mail className="w-5 h-5 text-blue-500 mt-1" />
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-medium text-blue-900">Email: Project Update</h3>
+                          <span className="text-xs text-blue-600">2 hours ago</span>
+                        </div>
+                        <p className="text-sm text-blue-700 mt-1">Sent project status to TechCorp Industries</p>
+                        <p className="text-xs text-blue-600 mt-2">To: john.doe@techcorp.com</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start space-x-4 p-4 bg-green-50 rounded-lg">
+                      <Phone className="w-5 h-5 text-green-500 mt-1" />
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-medium text-green-900">Call: Requirements Discussion</h3>
+                          <span className="text-xs text-green-600">Yesterday</span>
+                        </div>
+                        <p className="text-sm text-green-700 mt-1">45-minute call about project scope</p>
+                        <p className="text-xs text-green-600 mt-2">With: Digital Solutions Ltd</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start space-x-4 p-4 bg-purple-50 rounded-lg">
+                      <MessageSquare className="w-5 h-5 text-purple-500 mt-1" />
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-medium text-purple-900">Meeting: Quarterly Review</h3>
+                          <span className="text-xs text-purple-600">3 days ago</span>
+                        </div>
+                        <p className="text-sm text-purple-700 mt-1">Discussed Q4 goals and budget planning</p>
+                        <p className="text-xs text-purple-600 mt-2">With: Enterprise Systems team</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+              
+              <div className="space-y-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Communication Stats</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">This Week</span>
+                      <span className="font-semibold text-lg">23</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">Emails</span>
+                      <span className="font-semibold text-lg text-blue-600">15</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">Calls</span>
+                      <span className="font-semibold text-lg text-green-600">6</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">Meetings</span>
+                      <span className="font-semibold text-lg text-purple-600">2</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* AI Insights Section */}
+        {activeSection === 'ai-insights' && (
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-bold text-secondary-600">AI Insights</h1>
+              <Button 
+                className="bg-primary-600 hover:bg-primary-700"
+                data-testid="button-generate-insights"
+              >
+                <Bot className="w-4 h-4 mr-2" />
+                Generate Insights
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5 text-green-500" />
+                    Performance Insights
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="p-4 bg-green-50 rounded-lg">
+                    <h3 className="font-medium text-green-900 mb-2">Revenue Growth</h3>
+                    <p className="text-sm text-green-700">Your monthly revenue has increased by 23% compared to last month. Keep up the great work!</p>
+                  </div>
+                  
+                  <div className="p-4 bg-blue-50 rounded-lg">
+                    <h3 className="font-medium text-blue-900 mb-2">Client Satisfaction</h3>
+                    <p className="text-sm text-blue-700">Client satisfaction scores are 15% above industry average. Focus on maintaining this excellence.</p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Target className="w-5 h-5 text-purple-500" />
+                    Recommendations
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="p-4 bg-purple-50 rounded-lg">
+                    <h3 className="font-medium text-purple-900 mb-2">Follow-up Opportunities</h3>
+                    <p className="text-sm text-purple-700">3 prospects haven't been contacted in over a week. Consider sending follow-up emails.</p>
+                  </div>
+                  
+                  <div className="p-4 bg-orange-50 rounded-lg">
+                    <h3 className="font-medium text-orange-900 mb-2">Meeting Optimization</h3>
+                    <p className="text-sm text-orange-700">Your Tuesday meetings run 20% longer than scheduled. Consider better time management.</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        )}
+
+        {/* Placeholder sections for remaining items */}
+        {(activeSection === 'health-scores' ||
           activeSection === 'contact' || activeSection === 'pricing') && (
           <div className="max-w-7xl mx-auto text-center py-20">
             <div className="w-16 h-16 bg-primary-50 rounded-lg mx-auto mb-4 flex items-center justify-center">
