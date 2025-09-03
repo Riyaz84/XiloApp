@@ -250,14 +250,15 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen overflow-x-hidden">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-secondary-100 sticky top-0 z-20">
+      <header className="bg-white shadow-sm border-b border-secondary-100 sticky top-0 z-20 w-full">
         <div className="px-4 sm:px-6 py-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between w-full">
             <div className="flex items-center space-x-4">
               <button 
-                className="p-2 hover:bg-secondary-100 rounded-lg transition-colors"
+                className="p-2 hover:bg-secondary-100 rounded-lg transition-colors flex items-center justify-center"
                 data-testid="button-menu-toggle"
                 onClick={() => setSidebarOpen(!sidebarOpen)}
+                style={{ minWidth: '40px', minHeight: '40px' }}
               >
                 <Menu className="w-6 h-6 text-secondary-600" />
               </button>

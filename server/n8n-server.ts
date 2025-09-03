@@ -23,7 +23,7 @@ class N8nManager {
       console.log('Starting local n8n instance on port 5678...');
       
       // Start n8n with enhanced configuration for Replit environment
-      this.n8nProcess = spawn('npx', ['n8n', 'start', '--tunnel'], {
+      this.n8nProcess = spawn('npx', ['n8n', 'start'], {
         env: {
           ...process.env,
           N8N_HOST: '0.0.0.0',
@@ -50,6 +50,8 @@ class N8nManager {
           N8N_INSIGHTS_ENABLED: 'false',
           N8N_METRICS: 'false',
           N8N_DISABLE_INSIGHTS: 'true',
+          N8N_SKIP_WEBHOOK_DEREGISTRATION_SHUTDOWN: 'true',
+          N8N_DISABLE_UI: 'false',
           N8N_WEBHOOK_URL: process.env.REPL_SLUG ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co` : 'http://localhost:5000',
           WEBHOOK_URL: process.env.REPL_SLUG ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co` : 'http://localhost:5000'
         },
