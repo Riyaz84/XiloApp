@@ -130,7 +130,6 @@ export default function Calendar() {
                 <Button 
                   className="bg-primary-500 hover:bg-primary-600" 
                   data-testid="button-schedule-meeting"
-                  onClick={() => setIsDialogOpen(true)}
                 >
                   <Plus className="w-4 h-4 mr-2" />
                   Schedule Meeting
