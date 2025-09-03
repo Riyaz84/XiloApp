@@ -444,7 +444,6 @@ export default function Dashboard() {
         <div className="flex flex-col h-full">
           {/* Logo/Brand */}
           <div className="p-6 border-b border-secondary-100">
-            <h3 className="text-xl font-bold text-secondary-600">Dashboard</h3>
           </div>
           
           {/* Navigation Menu */}
@@ -462,7 +461,7 @@ export default function Dashboard() {
               data-testid="nav-dashboard"
             >
               <Home className="w-5 h-5" />
-              <span className="font-medium">Dashboard</span>
+              <span className="font-medium">Home</span>
             </button>
             
           </nav>
