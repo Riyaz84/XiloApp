@@ -275,7 +275,7 @@ export default function Dashboard() {
 
       {/* Sidebar Navigation */}
       <aside className={`fixed inset-y-0 left-0 z-30 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="flex flex-col h-full">
+        <div className="flex flex-col h-full max-h-screen">
           {/* Sidebar Header */}
           <div className="p-6 border-b border-secondary-100">
             <div className="flex items-center justify-between">
@@ -317,7 +317,7 @@ export default function Dashboard() {
           </div>
 
           {/* Navigation Items */}
-          <nav className="flex-1 px-4 py-6 space-y-2">
+          <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
             <button
               onClick={() => {
                 setActiveSection('dashboard');
@@ -433,37 +433,6 @@ export default function Dashboard() {
               <span className="font-medium">Settings</span>
             </button>
 
-            {/* Notifications */}
-            <div className="pt-2">
-              <div className="flex items-center justify-between px-4 py-2">
-                <h4 className="text-xs font-medium text-secondary-500 uppercase tracking-wider">Notifications</h4>
-                {notifications.filter(n => !n.read).length > 0 && (
-                  <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
-                    {notifications.filter(n => !n.read).length}
-                  </span>
-                )}
-              </div>
-              <div className="max-h-48 overflow-y-auto space-y-2">
-                {notificationsLoading ? (
-                  <div className="flex items-center space-x-2 px-4 py-3">
-                    <div className="w-4 h-4 border-2 border-primary-200 border-t-primary-500 rounded-full animate-spin"></div>
-                    <span className="text-sm text-secondary-400">Loading...</span>
-                  </div>
-                ) : notifications.length === 0 ? (
-                  <div className="text-center py-4 px-4 text-secondary-400">
-                    <Bell className="w-6 h-6 mx-auto mb-2 opacity-50" />
-                    <p className="text-xs">No notifications</p>
-                  </div>
-                ) : (
-                  notifications.slice(0, 3).map((notification) => (
-                    <div key={notification.id} className="px-4 py-2 hover:bg-secondary-50 rounded-lg">
-                      <p className="text-xs font-medium text-secondary-700 truncate">{notification.title}</p>
-                      <p className="text-xs text-secondary-500 truncate">{notification.message}</p>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
           </nav>
 
           {/* Footer Actions */}
