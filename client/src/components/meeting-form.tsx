@@ -61,6 +61,11 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
       queryClient.invalidateQueries({ queryKey: ["/api/analytics/stats"] });
+      // Also invalidate calendar queries
+      queryClient.invalidateQueries({ 
+        queryKey: ["/api/meetings", "calendar"],
+        exact: false 
+      });
       toast({
         title: "Success",
         description: meeting ? "Meeting updated successfully" : "Meeting scheduled successfully",

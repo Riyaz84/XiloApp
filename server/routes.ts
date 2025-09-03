@@ -381,7 +381,8 @@ IP: ${ipAddress}
       
       let meetings;
       if (startDate && endDate) {
-        meetings = await storage.getMeetingsByDateRange(startDate as string, endDate as string);
+        // Filter by user AND date range for calendar view
+        meetings = await storage.getMeetingsByUserAndDateRange(userId, startDate as string, endDate as string);
       } else {
         meetings = await storage.getMeetingsByUser(userId);
       }
@@ -896,7 +897,16 @@ IP: ${ipAddress}
         return res.status(401).json({ message: "Unauthorized - Please log in" });
       }
 
-      const notes = await storage.getNotes(userId);
+      const { type, startDate, endDate } = req.query;
+      
+      let notes;
+      if (type === 'calendar' && startDate && endDate) {
+        // Filter calendar notes by date range
+        notes = await storage.getNotesByDateRange(userId, startDate as string, endDate as string, 'calendar');
+      } else {
+        notes = await storage.getNotes(userId);
+      }
+      
       res.json(notes);
     } catch (error) {
       console.error("Error fetching notes:", error);

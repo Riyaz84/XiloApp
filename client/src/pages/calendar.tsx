@@ -1,16 +1,20 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { ChevronLeft, ChevronRight, Plus, Edit3, Save, X } from "lucide-react";
 import MeetingForm from "@/components/meeting-form";
 import MeetingDetail from "@/components/meeting-detail";
 import type { MeetingWithClient } from "@shared/schema";
 import { ChatbotWidget } from "@/components/chatbot";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Calendar() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -19,6 +23,10 @@ export default function Calendar() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedMeeting, setSelectedMeeting] = useState<MeetingWithClient | null>(null);
   const [isMeetingDetailOpen, setIsMeetingDetailOpen] = useState(false);
+  const [editingNote, setEditingNote] = useState<string | null>(null);
+  const [noteText, setNoteText] = useState("");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   // Get first and last day of current month
   const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
@@ -30,6 +38,50 @@ export default function Calendar() {
     queryKey: ["/api/meetings", "calendar", startDate, endDate],
     queryFn: () => fetch(`/api/meetings?startDate=${startDate}&endDate=${endDate}`).then(res => res.json()),
     retry: false,
+    refetchOnWindowFocus: false,
+  });
+
+  // Fetch notes for calendar dates
+  const { data: calendarNotes = [] } = useQuery<Array<{id: string, title: string, content: string, date: string}>>({
+    queryKey: ["/api/notes", "calendar", startDate, endDate],
+    queryFn: () => fetch(`/api/notes?type=calendar&startDate=${startDate}&endDate=${endDate}`).then(res => res.json()),
+    retry: false,
+  });
+
+  // Mutation for saving calendar notes
+  const saveNoteMutation = useMutation({
+    mutationFn: async (data: { date: string; content: string }) => {
+      const existingNote = calendarNotes.find(note => note.date === data.date);
+      if (existingNote) {
+        return await apiRequest("PUT", `/api/notes/${existingNote.id}`, {
+          content: data.content,
+          title: `Calendar Note - ${data.date}`,
+        });
+      } else {
+        return await apiRequest("POST", "/api/notes", {
+          title: `Calendar Note - ${data.date}`,
+          content: data.content,
+          category: "calendar",
+          date: data.date,
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/notes"] });
+      setEditingNote(null);
+      setNoteText("");
+      toast({
+        title: "Note Saved",
+        description: "Your calendar note has been saved successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to save note",
+        variant: "destructive",
+      });
+    },
   });
 
   const navigateMonth = (direction: 'prev' | 'next') => {
@@ -205,31 +257,53 @@ export default function Calendar() {
                   {days.map((day, index) => {
                     const dateString = day.date.toISOString().split('T')[0];
                     const dayMeetings = getMeetingsForDate(day.date);
+                    const dayNote = calendarNotes.find(note => note.date === dateString);
                     const isToday = dateString === today;
+                    const isEditingThisNote = editingNote === dateString;
+                    
+                    const handleNoteEdit = (e: React.MouseEvent) => {
+                      e.stopPropagation();
+                      setEditingNote(dateString);
+                      setNoteText(dayNote?.content || "");
+                    };
+
+                    const handleNoteSave = (e: React.MouseEvent) => {
+                      e.stopPropagation();
+                      saveNoteMutation.mutate({ date: dateString, content: noteText });
+                    };
+
+                    const handleNoteCancel = (e: React.MouseEvent) => {
+                      e.stopPropagation();
+                      setEditingNote(null);
+                      setNoteText("");
+                    };
                     
                     return (
                       <div
                         key={index}
                         className={`
-                          p-2 border-b border-r border-secondary-100 min-h-[120px] cursor-pointer hover:bg-secondary-50 transition-colors
+                          p-2 border-b border-r border-secondary-100 min-h-[140px] cursor-pointer hover:bg-secondary-50 transition-colors relative
                           ${!day.isCurrentMonth ? 'bg-secondary-25 text-secondary-300' : ''}
                           ${isToday ? 'bg-primary-50' : ''}
                         `}
                         onClick={() => {
-                          setSelectedDate(dateString);
-                          setIsDialogOpen(true);
+                          if (!isEditingThisNote) {
+                            setSelectedDate(dateString);
+                            setIsDialogOpen(true);
+                          }
                         }}
                         data-testid={`calendar-day-${dateString}`}
                       >
                         <div className={`
-                          text-right mb-2 text-sm font-medium
+                          text-right mb-2 text-sm font-medium flex justify-between items-center
                           ${isToday ? 'text-primary-600' : day.isCurrentMonth ? 'text-secondary-600' : 'text-secondary-300'}
                         `}>
-                          {day.date.getDate()}
+                          <div></div>
+                          <span>{day.date.getDate()}</span>
                         </div>
                         
                         <div className="space-y-1">
-                          {dayMeetings.slice(0, 3).map((meeting) => (
+                          {dayMeetings.slice(0, 2).map((meeting) => (
                             <div
                               key={meeting.id}
                               className="text-xs p-1 rounded bg-white shadow-sm border-l-4 truncate cursor-pointer hover:bg-secondary-50 transition-colors"
@@ -246,9 +320,61 @@ export default function Calendar() {
                               <div className="truncate text-secondary-500">{meeting.title}</div>
                             </div>
                           ))}
-                          {dayMeetings.length > 3 && (
+                          {dayMeetings.length > 2 && (
                             <div className="text-xs text-secondary-400 text-center">
-                              +{dayMeetings.length - 3} more
+                              +{dayMeetings.length - 2} more
+                            </div>
+                          )}
+                          
+                          {/* Notes section */}
+                          {day.isCurrentMonth && (
+                            <div className="mt-2">
+                              {isEditingThisNote ? (
+                                <div className="space-y-1" onClick={(e) => e.stopPropagation()}>
+                                  <Textarea
+                                    value={noteText}
+                                    onChange={(e) => setNoteText(e.target.value)}
+                                    placeholder="Add a note..."
+                                    className="text-xs h-12 resize-none"
+                                    data-testid={`note-input-${dateString}`}
+                                  />
+                                  <div className="flex space-x-1">
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      className="h-6 px-2 text-xs"
+                                      onClick={handleNoteSave}
+                                      disabled={saveNoteMutation.isPending}
+                                    >
+                                      <Save className="w-3 h-3" />
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      className="h-6 px-2 text-xs"
+                                      onClick={handleNoteCancel}
+                                    >
+                                      <X className="w-3 h-3" />
+                                    </Button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <div 
+                                  className="group relative"
+                                  onClick={handleNoteEdit}
+                                >
+                                  {dayNote ? (
+                                    <div className="text-xs p-1 bg-yellow-50 border border-yellow-200 rounded text-yellow-800 cursor-pointer hover:bg-yellow-100 transition-colors">
+                                      <div className="truncate">{dayNote.content}</div>
+                                      <Edit3 className="w-3 h-3 absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    </div>
+                                  ) : (
+                                    <div className="text-xs p-1 border border-dashed border-secondary-300 rounded text-secondary-400 cursor-pointer hover:border-secondary-400 hover:text-secondary-600 transition-colors opacity-0 group-hover:opacity-100">
+                                      <Edit3 className="w-3 h-3 mx-auto" />
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>
