@@ -463,8 +463,8 @@ export default function Dashboard() {
                 <span className="text-white font-medium text-sm">M</span>
               </div>
               <div>
-                <p className="font-medium text-gray-900 text-sm">Marecar Riyaz</p>
-                <p className="text-gray-500 text-xs">techriyaz@gmail.com</p>
+                <p className="font-medium text-gray-900 text-sm">{user?.firstName || 'Marecar'} {user?.lastName || 'Riyaz'}</p>
+                <p className="text-gray-500 text-xs">{user?.email || 'techriyaz@gmail.com'}</p>
               </div>
             </div>
           </div>
@@ -478,7 +478,7 @@ export default function Dashboard() {
               }}
               className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
                 activeSection === 'dashboard' 
-                  ? 'bg-blue-50 text-blue-600 border border-blue-200' 
+                  ? 'bg-blue-50 text-blue-600' 
                   : 'text-gray-600 hover:bg-gray-50'
               }`}
               data-testid="nav-dashboard"
@@ -492,11 +492,7 @@ export default function Dashboard() {
                 setActiveSection('timer');
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
-                activeSection === 'timer' 
-                  ? 'bg-blue-50 text-blue-600 border border-blue-200' 
-                  : 'text-gray-600 hover:bg-gray-50'
-              }`}
+              className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50"
               data-testid="nav-timer"
             >
               <Clock className="w-5 h-5" />
@@ -508,11 +504,7 @@ export default function Dashboard() {
                 setActiveSection('documents');
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
-                activeSection === 'documents' 
-                  ? 'bg-blue-50 text-blue-600 border border-blue-200' 
-                  : 'text-gray-600 hover:bg-gray-50'
-              }`}
+              className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50"
               data-testid="nav-documents"
             >
               <FileText className="w-5 h-5" />
@@ -524,11 +516,7 @@ export default function Dashboard() {
                 setActiveSection('clients');
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
-                activeSection === 'clients' 
-                  ? 'bg-blue-50 text-blue-600 border border-blue-200' 
-                  : 'text-gray-600 hover:bg-gray-50'
-              }`}
+              className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50"
               data-testid="nav-clients"
             >
               <Users className="w-5 h-5" />
@@ -540,11 +528,7 @@ export default function Dashboard() {
                 setActiveSection('calendar');
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
-                activeSection === 'calendar' 
-                  ? 'bg-blue-50 text-blue-600 border border-blue-200' 
-                  : 'text-gray-600 hover:bg-gray-50'
-              }`}
+              className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50"
               data-testid="nav-calendar"
             >
               <Calendar className="w-5 h-5" />
@@ -556,11 +540,7 @@ export default function Dashboard() {
                 setActiveSection('meetings');
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
-                activeSection === 'meetings' 
-                  ? 'bg-blue-50 text-blue-600 border border-blue-200' 
-                  : 'text-gray-600 hover:bg-gray-50'
-              }`}
+              className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50"
               data-testid="nav-meetings"
             >
               <Clock4 className="w-5 h-5" />
@@ -572,11 +552,7 @@ export default function Dashboard() {
                 setActiveSection('tasks');
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
-                activeSection === 'tasks' 
-                  ? 'bg-blue-50 text-blue-600 border border-blue-200' 
-                  : 'text-gray-600 hover:bg-gray-50'
-              }`}
+              className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50"
               data-testid="nav-tasks"
             >
               <CheckCircle2 className="w-5 h-5" />
@@ -588,11 +564,7 @@ export default function Dashboard() {
                 setActiveSection('personal-tasks');
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
-                activeSection === 'personal-tasks' 
-                  ? 'bg-blue-50 text-blue-600 border border-blue-200' 
-                  : 'text-gray-600 hover:bg-gray-50'
-              }`}
+              className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50"
               data-testid="nav-personal-tasks"
             >
               <User2 className="w-5 h-5" />
@@ -604,11 +576,7 @@ export default function Dashboard() {
                 setActiveSection('recent');
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
-                activeSection === 'recent' 
-                  ? 'bg-blue-50 text-blue-600 border border-blue-200' 
-                  : 'text-gray-600 hover:bg-gray-50'
-              }`}
+              className="w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50"
               data-testid="nav-recent"
             >
               <Clock className="w-5 h-5" />
@@ -638,7 +606,7 @@ export default function Dashboard() {
       )}
 
       {/* Main Content */}
-      <div className={`transition-all duration-300 ${sidebarOpen ? 'ml-0' : 'ml-0'}`}
+      <div className={`transition-all duration-300 ${sidebarOpen ? 'ml-0' : 'ml-0'}`}>
         <div className="p-6">
           
         {/* Main Dashboard Content */}
