@@ -43,9 +43,11 @@ export default function Landing() {
         <nav className="flex justify-between items-center mb-8 sm:mb-16">
           {/* Logo */}
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-              <span className="text-white font-bold text-sm sm:text-lg">X</span>
-            </div>
+            <img 
+              src="/attached_assets/generated_images/Xilo_company_text_logo_930aa879.png" 
+              alt="Xilo Logo" 
+              className="w-8 h-8 sm:w-10 sm:h-10 object-contain rounded-xl shadow-lg"
+            />
             <span className="text-xl sm:text-2xl font-bold">Xilo</span>
           </div>
 

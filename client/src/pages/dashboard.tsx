@@ -264,9 +264,11 @@ export default function Dashboard() {
                 <Menu className="w-6 h-6 text-secondary-600" />
               </button>
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
-                  <span className="text-white font-bold text-lg">X</span>
-                </div>
+                <img 
+                  src="/attached_assets/generated_images/Xilo_company_text_logo_930aa879.png" 
+                  alt="Xilo Logo" 
+                  className="w-10 h-10 object-contain rounded-lg shadow-md"
+                />
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold text-secondary-600">Xilo</h2>
                   <p className="text-secondary-400 text-xs sm:text-sm">
@@ -288,9 +290,11 @@ export default function Dashboard() {
           <div className="p-6 border-b border-secondary-100">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
-                  <span className="text-white font-bold text-sm">X</span>
-                </div>
+                <img 
+                  src="/attached_assets/generated_images/Xilo_company_text_logo_930aa879.png" 
+                  alt="Xilo Logo" 
+                  className="w-8 h-8 object-contain rounded-lg shadow-md"
+                />
                 <h3 className="text-lg font-semibold text-secondary-600">Xilo</h3>
               </div>
               <button 
