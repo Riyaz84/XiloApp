@@ -43,8 +43,8 @@ export default function Landing() {
         <nav className="flex justify-between items-center mb-8 sm:mb-16">
           {/* Logo */}
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
-              <Calendar className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+              <span className="text-white font-bold text-sm sm:text-lg">X</span>
             </div>
             <span className="text-xl sm:text-2xl font-bold">Xilo</span>
           </div>
