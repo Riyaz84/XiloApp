@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, PhoneCall, StickyNote, Shield, Menu, Home, BarChart3, VideoIcon, Bot as BotIcon, CheckSquare } from "lucide-react";
+import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, PhoneCall, StickyNote, Shield, Menu, Home, BarChart3, VideoIcon, Bot as BotIcon } from "lucide-react";
 import Dialer from "@/components/dialer";
 import { signOut } from "@/lib/auth";
 import MeetingForm from "@/components/meeting-form";
@@ -275,7 +275,7 @@ export default function Dashboard() {
 
       {/* Sidebar Navigation */}
       <aside className={`fixed inset-y-0 left-0 z-30 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="flex flex-col h-full max-h-screen">
+        <div className="flex flex-col h-full">
           {/* Sidebar Header */}
           <div className="p-6 border-b border-secondary-100">
             <div className="flex items-center justify-between">
@@ -317,7 +317,7 @@ export default function Dashboard() {
           </div>
 
           {/* Navigation Items */}
-          <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+          <nav className="flex-1 px-4 py-6 space-y-2">
             <button
               onClick={() => {
                 setActiveSection('dashboard');
@@ -334,105 +334,37 @@ export default function Dashboard() {
               <span className="font-medium">Dashboard</span>
             </button>
 
-            <button
-              onClick={() => {
-                window.location.href = '/timer';
-              }}
-              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-              data-testid="nav-timer"
-            >
-              <Clock className="w-5 h-5" />
-              <span className="font-medium">Timer</span>
-            </button>
-
-            <button
-              onClick={() => {
-                window.location.href = '/documents';
-              }}
-              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-              data-testid="nav-documents"
-            >
-              <FileText className="w-5 h-5" />
-              <span className="font-medium">Documents</span>
-            </button>
-
-            <button
-              onClick={() => {
-                window.location.href = '/clients';
-              }}
-              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-              data-testid="nav-clients"
-            >
-              <Users className="w-5 h-5" />
-              <span className="font-medium">Clients</span>
-            </button>
-
-            <button
-              onClick={() => {
-                window.location.href = '/calendar';
-              }}
-              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-              data-testid="nav-calendar"
-            >
-              <Calendar className="w-5 h-5" />
-              <span className="font-medium">Calendar</span>
-            </button>
-
-            <button
-              onClick={() => {
-                window.location.href = '/meetings';
-              }}
-              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-              data-testid="nav-meetings"
-            >
-              <VideoIcon className="w-5 h-5" />
-              <span className="font-medium">Meetings</span>
-            </button>
-
-            <button
-              onClick={() => {
-                window.location.href = '/tasks';
-              }}
-              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-              data-testid="nav-tasks"
-            >
-              <CheckSquare className="w-5 h-5" />
-              <span className="font-medium">Tasks</span>
-            </button>
-
-            <button
-              onClick={() => {
-                window.location.href = '/communications';
-              }}
-              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-              data-testid="nav-communications"
-            >
-              <Mail className="w-5 h-5" />
-              <span className="font-medium">Communications</span>
-            </button>
-
-            <button
-              onClick={() => {
-                window.location.href = '/deals';
-              }}
-              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-              data-testid="nav-deals"
-            >
-              <DollarSign className="w-5 h-5" />
-              <span className="font-medium">Deals</span>
-            </button>
-
-            <button
-              onClick={() => {
-                window.location.href = '/settings';
-              }}
-              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
-              data-testid="nav-settings"
-            >
-              <Settings2 className="w-5 h-5" />
-              <span className="font-medium">Settings</span>
-            </button>
-
+            {/* Notifications */}
+            <div className="pt-2">
+              <div className="flex items-center justify-between px-4 py-2">
+                <h4 className="text-xs font-medium text-secondary-500 uppercase tracking-wider">Notifications</h4>
+                {notifications.filter(n => !n.read).length > 0 && (
+                  <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+                    {notifications.filter(n => !n.read).length}
+                  </span>
+                )}
+              </div>
+              <div className="max-h-48 overflow-y-auto space-y-2">
+                {notificationsLoading ? (
+                  <div className="flex items-center space-x-2 px-4 py-3">
+                    <div className="w-4 h-4 border-2 border-primary-200 border-t-primary-500 rounded-full animate-spin"></div>
+                    <span className="text-sm text-secondary-400">Loading...</span>
+                  </div>
+                ) : notifications.length === 0 ? (
+                  <div className="text-center py-4 px-4 text-secondary-400">
+                    <Bell className="w-6 h-6 mx-auto mb-2 opacity-50" />
+                    <p className="text-xs">No notifications</p>
+                  </div>
+                ) : (
+                  notifications.slice(0, 3).map((notification) => (
+                    <div key={notification.id} className="px-4 py-2 hover:bg-secondary-50 rounded-lg">
+                      <p className="text-xs font-medium text-secondary-700 truncate">{notification.title}</p>
+                      <p className="text-xs text-secondary-500 truncate">{notification.message}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
           </nav>
 
           {/* Footer Actions */}
