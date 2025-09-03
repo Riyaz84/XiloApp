@@ -69,11 +69,8 @@ function AuthWrapper() {
       <Route path="/dashboard" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
-          <div className="min-h-screen flex bg-background">
-            <Sidebar />
-            <main className="flex-1 ml-64 min-h-screen">
-              <Dashboard />
-            </main>
+          <div className="min-h-screen bg-background">
+            <Dashboard />
             <ChatbotWidget />
           </div>
         );

@@ -369,7 +369,7 @@ export default function Dashboard() {
 
           {/* Footer Actions */}
           <div className="px-4 py-4 border-t border-secondary-100 space-y-2">
-            <LanguageSwitcher variant="sidebar" />
+            <LanguageSwitcher variant="dashboard" />
             <button
               onClick={async () => {
                 try {
@@ -406,7 +406,7 @@ export default function Dashboard() {
       )}
 
       {/* Main Content */}
-      <div className={`w-full min-h-screen transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : ''}`}>
+      <div className="w-full min-h-screen">
         <div className="p-4 sm:p-6">
           
         {/* Main Dashboard Content */}
