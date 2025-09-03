@@ -609,10 +609,11 @@ export default function Dashboard() {
       <div className={`transition-all duration-300 ${sidebarOpen ? 'ml-0' : 'ml-0'}`}>
         <div className="p-6">
           
-        {/* Main Dashboard Content */}
-        <div className="max-w-7xl mx-auto">
-        {/* Stats Overview */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {/* Conditional Content Based on Active Section */}
+        {activeSection === 'dashboard' && (
+          <div className="max-w-7xl mx-auto">
+            {/* Stats Overview */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
@@ -1704,8 +1705,183 @@ export default function Dashboard() {
             </div>
           </DialogContent>
         </Dialog>
+          </div>
+        )}
 
-        </div>
+        {activeSection === 'timer' && (
+          <div className="max-w-4xl mx-auto">
+            <Timer />
+          </div>
+        )}
+
+        {activeSection === 'documents' && (
+          <div className="max-w-6xl mx-auto">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-3">
+                  <FileText className="w-6 h-6" />
+                  <span>Documents</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12">
+                  <FileText className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-600 mb-2">Document Management</h3>
+                  <p className="text-gray-500 mb-6">Organize and manage your business documents</p>
+                  <Button>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Upload Document
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {activeSection === 'clients' && (
+          <div className="max-w-6xl mx-auto">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-3">
+                  <Users className="w-6 h-6" />
+                  <span>Clients</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12">
+                  <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-600 mb-2">Client Management</h3>
+                  <p className="text-gray-500 mb-6">Manage your client relationships and contacts</p>
+                  <Button>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add New Client
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {activeSection === 'calendar' && (
+          <div className="max-w-6xl mx-auto">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-3">
+                  <Calendar className="w-6 h-6" />
+                  <span>Calendar</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12">
+                  <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-600 mb-2">Calendar View</h3>
+                  <p className="text-gray-500 mb-6">View and manage your scheduled appointments</p>
+                  <Button>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Schedule Event
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {activeSection === 'meetings' && (
+          <div className="max-w-6xl mx-auto">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-3">
+                  <Clock4 className="w-6 h-6" />
+                  <span>Meetings</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12">
+                  <Clock4 className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-600 mb-2">Meeting Management</h3>
+                  <p className="text-gray-500 mb-6">Schedule and manage your meetings</p>
+                  <Button>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Schedule Meeting
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {activeSection === 'tasks' && (
+          <div className="max-w-6xl mx-auto">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-3">
+                  <CheckCircle2 className="w-6 h-6" />
+                  <span>Tasks</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12">
+                  <CheckCircle2 className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-600 mb-2">Task Management</h3>
+                  <p className="text-gray-500 mb-6">Organize and track your business tasks</p>
+                  <Button>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create Task
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {activeSection === 'personal-tasks' && (
+          <div className="max-w-6xl mx-auto">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-3">
+                  <User2 className="w-6 h-6" />
+                  <span>Personal Tasks</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12">
+                  <User2 className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-600 mb-2">Personal Task Management</h3>
+                  <p className="text-gray-500 mb-6">Manage your personal to-do list and reminders</p>
+                  <Button>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Personal Task
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {activeSection === 'recent' && (
+          <div className="max-w-6xl mx-auto">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-3">
+                  <Clock className="w-6 h-6" />
+                  <span>Recent Activity</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center py-12">
+                  <Clock className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-600 mb-2">Recent Activity</h3>
+                  <p className="text-gray-500 mb-6">View your recent activities and history</p>
+                  <Button>
+                    <Activity className="w-4 h-4 mr-2" />
+                    View All Activity
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
         </div>
       </div>
     </div>
