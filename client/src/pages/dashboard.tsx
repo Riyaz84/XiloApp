@@ -253,6 +253,13 @@ export default function Dashboard() {
         <div className="px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
+              <button 
+                className="p-2 hover:bg-secondary-100 rounded-lg transition-colors lg:hidden"
+                data-testid="button-panel-toggle"
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+              >
+                <Menu className="w-6 h-6 text-secondary-600" />
+              </button>
               <div>
                 <h2 className="text-2xl font-bold text-secondary-600">{t('dashboard.title')}</h2>
                 <p className="text-secondary-400 text-sm">
@@ -432,15 +439,51 @@ export default function Dashboard() {
         </div>
       </header>
 
+      {/* Sidebar Navigation */}
+      <aside className={`fixed inset-y-0 left-0 z-30 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="flex flex-col h-full">
+          {/* Logo/Brand */}
+          <div className="p-6 border-b border-secondary-100">
+            <h3 className="text-lg font-bold text-secondary-600">Menu</h3>
+          </div>
+          
+          {/* Navigation Menu */}
+          <nav className="flex-1 px-4 py-6 space-y-2">
+            <button
+              onClick={() => {
+                setActiveSection('dashboard');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'dashboard' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-dashboard"
+            >
+              <Home className="w-5 h-5" />
+              <span className="font-medium">Dashboard</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      {/* Sidebar Overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-20 bg-black bg-opacity-50 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
 
       {/* Main Content */}
-      <div className="w-full">
-        <div className="p-6">
+      <div className={`transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : 'lg:ml-64'}`}>
+        <div className="p-4 lg:p-6">
           
         {/* Main Dashboard Content */}
         <div className="max-w-7xl mx-auto">
         {/* Stats Overview */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 lg:gap-4 mb-4 lg:mb-6">
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
@@ -1181,18 +1224,18 @@ export default function Dashboard() {
 
 
         {/* Notes and Secrets Sections */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4 mb-4 lg:mb-6">
           <Notes />
           <Secrets />
         </div>
 
         {/* Analytics Dashboard */}
-        <div className="mb-6">
+        <div className="mb-4 lg:mb-6">
           <MeetingAnalytics />
         </div>
 
         {/* Recent Meetings Table */}
-        <Card className="mb-6">
+        <Card className="mb-4 lg:mb-6">
           <CardHeader className="border-b border-secondary-100">
             <div className="flex items-center justify-between">
               <CardTitle className="text-lg font-semibold text-secondary-600">{t('dashboard.recentMeetings')}</CardTitle>
