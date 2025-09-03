@@ -1979,9 +1979,178 @@ export default function Dashboard() {
           </div>
         )}
 
+        {/* Clients Section */}
+        {activeSection === 'clients' && (
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h1 className="text-2xl font-bold text-secondary-600">Clients</h1>
+              <Button 
+                className="bg-primary-600 hover:bg-primary-700"
+                data-testid="button-new-client"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                New Client
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Clients List */}
+              <div className="lg:col-span-2">
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <CardTitle>Client Directory</CardTitle>
+                      <div className="flex space-x-2">
+                        <Input
+                          placeholder="Search clients..."
+                          className="w-64"
+                          data-testid="input-search-clients"
+                        />
+                        <Button variant="outline" size="sm">
+                          <Search className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between p-4 border border-secondary-200 rounded-lg hover:shadow-md transition-shadow">
+                        <div className="flex items-center space-x-4">
+                          <Avatar className="w-12 h-12">
+                            <AvatarFallback className="bg-blue-100 text-blue-600">TC</AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <h3 className="font-semibold text-secondary-800">TechCorp Industries</h3>
+                            <p className="text-sm text-secondary-500">john.doe@techcorp.com</p>
+                            <p className="text-sm text-secondary-400">+1 (555) 123-4567</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <Badge variant="secondary" className="bg-green-100 text-green-600">Active</Badge>
+                          <span className="text-sm text-secondary-500">$45,000</span>
+                          <MoreVertical className="w-4 h-4 text-secondary-400 cursor-pointer" />
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-4 border border-secondary-200 rounded-lg hover:shadow-md transition-shadow">
+                        <div className="flex items-center space-x-4">
+                          <Avatar className="w-12 h-12">
+                            <AvatarFallback className="bg-purple-100 text-purple-600">DS</AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <h3 className="font-semibold text-secondary-800">Digital Solutions Ltd</h3>
+                            <p className="text-sm text-secondary-500">sarah@digitalsolutions.com</p>
+                            <p className="text-sm text-secondary-400">+1 (555) 987-6543</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <Badge variant="secondary" className="bg-yellow-100 text-yellow-600">Pending</Badge>
+                          <span className="text-sm text-secondary-500">$28,500</span>
+                          <MoreVertical className="w-4 h-4 text-secondary-400 cursor-pointer" />
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-4 border border-secondary-200 rounded-lg hover:shadow-md transition-shadow">
+                        <div className="flex items-center space-x-4">
+                          <Avatar className="w-12 h-12">
+                            <AvatarFallback className="bg-green-100 text-green-600">SI</AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <h3 className="font-semibold text-secondary-800">Startup Innovations</h3>
+                            <p className="text-sm text-secondary-500">mike@startup-innovations.co</p>
+                            <p className="text-sm text-secondary-400">+1 (555) 456-7890</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <Badge variant="secondary" className="bg-blue-100 text-blue-600">Prospect</Badge>
+                          <span className="text-sm text-secondary-500">$15,000</span>
+                          <MoreVertical className="w-4 h-4 text-secondary-400 cursor-pointer" />
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-4 border border-secondary-200 rounded-lg hover:shadow-md transition-shadow">
+                        <div className="flex items-center space-x-4">
+                          <Avatar className="w-12 h-12">
+                            <AvatarFallback className="bg-orange-100 text-orange-600">ES</AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <h3 className="font-semibold text-secondary-800">Enterprise Systems</h3>
+                            <p className="text-sm text-secondary-500">contact@enterprise-sys.com</p>
+                            <p className="text-sm text-secondary-400">+1 (555) 321-0987</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <Badge variant="secondary" className="bg-green-100 text-green-600">Active</Badge>
+                          <span className="text-sm text-secondary-500">$67,200</span>
+                          <MoreVertical className="w-4 h-4 text-secondary-400 cursor-pointer" />
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+              
+              {/* Client Stats Sidebar */}
+              <div className="space-y-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Client Overview</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">Total Clients</span>
+                      <span className="font-semibold text-lg">24</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">Active Projects</span>
+                      <span className="font-semibold text-lg text-green-600">18</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">Total Revenue</span>
+                      <span className="font-semibold text-lg text-blue-600">$156K</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-secondary-600">This Month</span>
+                      <span className="font-semibold text-lg text-purple-600">$32K</span>
+                    </div>
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Recent Activity</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <div className="flex-1">
+                        <div className="text-sm font-medium">New client added</div>
+                        <div className="text-xs text-secondary-500">Enterprise Systems</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                      <div className="flex-1">
+                        <div className="text-sm font-medium">Project completed</div>
+                        <div className="text-xs text-secondary-500">TechCorp Industries</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                      <div className="flex-1">
+                        <div className="text-sm font-medium">Meeting scheduled</div>
+                        <div className="text-xs text-secondary-500">Digital Solutions Ltd</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Placeholder sections for other menu items */}
-        {(activeSection === 'clients' || 
-          activeSection === 'meetings' || activeSection === 'tasks' || 
+        {(activeSection === 'meetings' || activeSection === 'tasks' || 
           activeSection === 'todo' || activeSection === 'communications' ||
           activeSection === 'reminders' || activeSection === 'health-scores' ||
           activeSection === 'deals' || activeSection === 'ai-insights' ||
