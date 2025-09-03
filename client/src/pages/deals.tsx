@@ -1,10 +1,21 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, DollarSign, Calendar, User, Target, CreditCard, Lock, Building } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { TrendingUp, DollarSign, Calendar, User, Target, CreditCard, Lock, Building, Plus } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
+import { useToast } from "@/hooks/use-toast";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { apiRequest } from "@/lib/queryClient";
 
 interface Deal {
   id: string;
@@ -18,9 +29,38 @@ interface Deal {
   notes: string;
 }
 
+// Deal form schema
+const dealSchema = z.object({
+  title: z.string().min(1, "Deal title is required"),
+  clientName: z.string().min(1, "Client name is required"),
+  value: z.number().min(0, "Value must be positive"),
+  stage: z.enum(['prospecting', 'qualification', 'proposal', 'negotiation', 'closed-won', 'closed-lost']),
+  probability: z.number().min(0).max(100),
+  expectedCloseDate: z.string().min(1, "Expected close date is required"),
+  notes: z.string().optional(),
+});
+
+type DealFormData = z.infer<typeof dealSchema>;
+
 export default function Deals() {
   const { firebaseUser, isAuthenticated } = useAuth();
   const { t } = useLanguage();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  
+  const form = useForm<DealFormData>({
+    resolver: zodResolver(dealSchema),
+    defaultValues: {
+      title: "",
+      clientName: "",
+      value: 0,
+      stage: "prospecting",
+      probability: 50,
+      expectedCloseDate: "",
+      notes: "",
+    },
+  });
 
   // Fetch subscription status
   const { data: subscription } = useQuery<{
@@ -72,6 +112,33 @@ export default function Deals() {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(amount);
+  };
+
+  // Create deal mutation
+  const createDealMutation = useMutation({
+    mutationFn: async (data: DealFormData) => {
+      return await apiRequest("POST", "/api/crm/deals", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/crm/deals"] });
+      toast({
+        title: "Deal Created",
+        description: "Your new deal has been added to the pipeline"
+      });
+      setIsDialogOpen(false);
+      form.reset();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create deal",
+        variant: "destructive"
+      });
+    },
+  });
+
+  const onSubmit = (data: DealFormData) => {
+    createDealMutation.mutate(data);
   };
 
   if (!isPro) {
@@ -134,12 +201,170 @@ export default function Deals() {
 
   return (
     <div className="max-w-7xl mx-auto p-6">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-secondary-600 mb-2 flex items-center gap-3">
-          <TrendingUp className="w-8 h-8 text-green-500" />
-          Active Deals
-        </h1>
-        <p className="text-secondary-500">Manage your sales pipeline and track deal progress with advanced CRM tools.</p>
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-secondary-600 mb-2 flex items-center gap-3">
+            <TrendingUp className="w-8 h-8 text-green-500" />
+            Active Deals
+          </h1>
+          <p className="text-secondary-500">Manage your sales pipeline and track deal progress with advanced CRM tools.</p>
+        </div>
+        
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-primary-500 hover:bg-primary-600" data-testid="button-new-deal">
+              <Plus className="w-4 h-4 mr-2" />
+              New Deal
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Create New Deal</DialogTitle>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="title"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Deal Title *</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter deal title" {...field} data-testid="input-deal-title" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="clientName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Client Name *</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter client name" {...field} data-testid="input-client-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="value"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Deal Value ($)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="50000"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                            data-testid="input-deal-value"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="probability"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Probability (%)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            min="0"
+                            max="100"
+                            placeholder="50"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || 50)}
+                            data-testid="input-deal-probability"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField
+                    control={form.control}
+                    name="stage"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Deal Stage</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger data-testid="select-deal-stage">
+                              <SelectValue placeholder="Select deal stage" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="prospecting">Prospecting</SelectItem>
+                            <SelectItem value="qualification">Qualification</SelectItem>
+                            <SelectItem value="proposal">Proposal</SelectItem>
+                            <SelectItem value="negotiation">Negotiation</SelectItem>
+                            <SelectItem value="closed-won">Closed Won</SelectItem>
+                            <SelectItem value="closed-lost">Closed Lost</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="expectedCloseDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Expected Close Date *</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} data-testid="input-close-date" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                
+                <FormField
+                  control={form.control}
+                  name="notes"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Notes</FormLabel>
+                      <FormControl>
+                        <Textarea rows={3} placeholder="Deal notes..." {...field} data-testid="textarea-deal-notes" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <div className="flex justify-end space-x-4 pt-4">
+                  <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={createDealMutation.isPending} data-testid="button-save-deal">
+                    {createDealMutation.isPending ? "Creating..." : "Create Deal"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {isLoading ? (

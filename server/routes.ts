@@ -71,7 +71,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: new URLSearchParams({
-          secret: process.env.VITE_RECAPTCHA_SITE_KEY || "", // Note: Should use secret key, not site key
+          secret: process.env.RECAPTCHA_SECRET_KEY || process.env.VITE_RECAPTCHA_SITE_KEY || "",
           response: captchaToken,
         }),
       });

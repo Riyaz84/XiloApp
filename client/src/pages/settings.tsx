@@ -16,6 +16,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { ChatbotWidget } from "@/components/chatbot";
+import { CardDescription } from "@/components/ui/card";
 
 export default function SettingsPage() {
   const { t, language, setLanguage } = useLanguage();
@@ -196,7 +197,7 @@ export default function SettingsPage() {
         </div>
 
         <Tabs defaultValue="profile" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="profile" className="flex items-center space-x-2">
               <User className="w-4 h-4" />
               <span>Profile</span>
@@ -216,6 +217,10 @@ export default function SettingsPage() {
             <TabsTrigger value="security" className="flex items-center space-x-2">
               <Shield className="w-4 h-4" />
               <span>Security</span>
+            </TabsTrigger>
+            <TabsTrigger value="secrets" className="flex items-center space-x-2">
+              <Key className="w-4 h-4" />
+              <span>Secrets</span>
             </TabsTrigger>
           </TabsList>
 
@@ -644,6 +649,62 @@ export default function SettingsPage() {
                       <Button variant="destructive" className="w-full md:w-auto">
                         Delete Account
                       </Button>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Secrets Management */}
+          <TabsContent value="secrets">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Key className="w-5 h-5 mr-2" />
+                  Secrets Management
+                </CardTitle>
+                <CardDescription>
+                  Securely store and manage your passwords, API keys, and other sensitive information
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-secondary-600">
+                      Access your encrypted secrets from the Notes section of your dashboard
+                    </p>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => window.location.href = '/dashboard'}
+                    >
+                      <Key className="w-4 h-4 mr-2" />
+                      Manage Secrets
+                    </Button>
+                  </div>
+                  
+                  <Separator />
+                  
+                  <div className="space-y-3">
+                    <h4 className="font-medium text-secondary-700">Security Features</h4>
+                    <div className="space-y-2 text-sm text-secondary-600">
+                      <div className="flex items-center space-x-2">
+                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <span>AES-256 encryption for all stored secrets</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <span>Automatic password generation</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <span>Secure sharing capabilities</span>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <span>Category-based organization</span>
+                      </div>
                     </div>
                   </div>
                 </div>
