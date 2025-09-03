@@ -261,182 +261,13 @@ export default function Dashboard() {
                 <Menu className="w-6 h-6 text-secondary-600" />
               </button>
               <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-secondary-600">{t('dashboard.title')}</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-secondary-600">Xilo</h2>
                 <p className="text-secondary-400 text-xs sm:text-sm">
-                  {t('dashboard.welcomeBack')}, {user?.firstName || 'User'}! Here's what's happening today.
+                  Édition Enterprise
                 </p>
               </div>
             </div>
             
-            <div className="flex items-center space-x-2 sm:space-x-4">
-              {/* Search */}
-              <div className="relative hidden sm:block">
-                <input 
-                  type="text" 
-                  placeholder={t('search.placeholder')} 
-                  className="w-full max-w-80 pl-10 pr-4 py-2 border border-secondary-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  data-testid="input-search"
-                />
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary-400 w-4 h-4" />
-              </div>
-              
-              {/* Language Switcher */}
-              <div className="hidden sm:block">
-                <LanguageSwitcher variant="dashboard" />
-              </div>
-              
-              {/* Notifications */}
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button className="relative p-2 text-secondary-400 hover:text-secondary-600 transition-colors" data-testid="button-notifications">
-                    <Bell className="w-5 h-5" />
-                    {notifications.filter(n => !n.read).length > 0 && (
-                      <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
-                    )}
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent className="w-80" align="end">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-medium text-sm">Notifications</h4>
-                      {notifications.filter(n => !n.read).length > 0 && (
-                        <Button 
-                          size="sm" 
-                          variant="ghost" 
-                          className="text-xs h-6 px-2"
-                          onClick={() => markAllAsRead.mutate()}
-                          disabled={markAllAsRead.isPending}
-                        >
-                          Mark all read
-                        </Button>
-                      )}
-                    </div>
-                    <div className="space-y-3 max-h-96 overflow-y-auto">
-                      {notificationsLoading ? (
-                        <div className="flex items-center space-x-2 p-3">
-                          <div className="w-4 h-4 border-2 border-primary-200 border-t-primary-500 rounded-full animate-spin"></div>
-                          <span className="text-sm text-secondary-400">Loading notifications...</span>
-                        </div>
-                      ) : notifications.length === 0 ? (
-                        <div className="text-center py-6 text-secondary-400">
-                          <Bell className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                          <p className="text-sm">No notifications yet</p>
-                        </div>
-                      ) : (
-                        notifications.map((notification) => {
-                          const getNotificationIcon = (type: string) => {
-                            switch (type) {
-                              case 'meeting_reminder':
-                                return <Bell className="w-4 h-4 text-blue-500 mt-0.5" />;
-                              case 'meeting_confirmation':
-                                return <Calendar className="w-4 h-4 text-green-500 mt-0.5" />;
-                              case 'email':
-                                return <Mail className="w-4 h-4 text-purple-500 mt-0.5" />;
-                              default:
-                                return <Bell className="w-4 h-4 text-gray-500 mt-0.5" />;
-                            }
-                          };
-
-                          const getNotificationBgColor = (type: string) => {
-                            switch (type) {
-                              case 'meeting_reminder':
-                                return 'bg-blue-50 border-blue-200';
-                              case 'meeting_confirmation':
-                                return 'bg-green-50 border-green-200';
-                              case 'email':
-                                return 'bg-purple-50 border-purple-200';
-                              default:
-                                return 'bg-gray-50 border-gray-200';
-                            }
-                          };
-
-                          return (
-                            <div 
-                              key={notification.id} 
-                              className={`p-3 rounded-lg border ${getNotificationBgColor(notification.type)} ${!notification.read ? 'ring-1 ring-primary-200' : ''}`}
-                            >
-                              <div className="flex items-start space-x-2">
-                                {getNotificationIcon(notification.type)}
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium text-secondary-800 truncate">{notification.title}</p>
-                                  <p className="text-xs text-secondary-600 mt-1">{notification.message}</p>
-                                  {notification.timestamp && (
-                                    <p className="text-xs text-secondary-400 mt-2">
-                                      {new Date(notification.timestamp).toLocaleDateString()} {new Date(notification.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                    </p>
-                                  )}
-                                </div>
-                                {!notification.read && (
-                                  <div className="w-2 h-2 bg-primary-500 rounded-full mt-1.5"></div>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
-              
-              {/* User Profile */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="flex items-center space-x-3 hover:bg-secondary-50 rounded-lg p-2 transition-colors" data-testid="button-user-profile">
-                    <Avatar className="w-10 h-10">
-                      <AvatarImage src={user?.profileImageUrl || ''} alt={`${user?.firstName} ${user?.lastName}`} />
-                      <AvatarFallback>{user?.firstName?.[0]}{user?.lastName?.[0]}</AvatarFallback>
-                    </Avatar>
-                    <div className="text-left">
-                      <p className="text-sm font-medium text-secondary-600">{user?.firstName} {user?.lastName}</p>
-                      <p className="text-xs text-secondary-400">Founder & CEO</p>
-                    </div>
-                    <ChevronDown className="w-4 h-4 text-secondary-400" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end" forceMount>
-                  <div className="flex items-center justify-start gap-2 p-2">
-                    <div className="flex flex-col space-y-1 leading-none">
-                      <p className="font-medium text-sm">{user?.firstName} {user?.lastName}</p>
-                      <p className="text-xs text-secondary-400">{user?.email}</p>
-                    </div>
-                  </div>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => window.location.href = '/settings'}>
-                    <Settings2 className="w-4 h-4 mr-2" />
-                    Settings
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => window.location.href = '/pricing'}>
-                    <CreditCard className="w-4 h-4 mr-2" />
-                    Billing
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem 
-                    onClick={async () => {
-                      try {
-                        await signOut();
-                        window.location.href = '/';
-                        toast({
-                          title: "Signed out successfully",
-                          description: "You have been logged out",
-                        });
-                      } catch (error) {
-                        console.error('Logout error:', error);
-                        toast({
-                          title: "Error",
-                          description: "Failed to sign out",
-                          variant: "destructive"
-                        });
-                      }
-                    }} 
-                    className="text-red-600 focus:text-red-600"
-                  >
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Sign out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
           </div>
         </div>
       </header>
@@ -458,6 +289,33 @@ export default function Dashboard() {
             </div>
           </div>
           
+          {/* User Profile Section */}
+          <div className="px-4 py-4 border-b border-secondary-100">
+            <div className="flex items-center space-x-3 p-3 hover:bg-secondary-50 rounded-lg">
+              <Avatar className="w-10 h-10">
+                <AvatarImage src={user?.profileImageUrl || ''} alt={`${user?.firstName} ${user?.lastName}`} />
+                <AvatarFallback>{user?.firstName?.[0]}{user?.lastName?.[0]}</AvatarFallback>
+              </Avatar>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-secondary-600">{user?.firstName} {user?.lastName}</p>
+                <p className="text-xs text-secondary-400">{user?.email}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Search Section */}
+          <div className="px-4 py-4 border-b border-secondary-100">
+            <div className="relative">
+              <input 
+                type="text" 
+                placeholder="Search..." 
+                className="w-full pl-10 pr-4 py-2 border border-secondary-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                data-testid="input-search"
+              />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary-400 w-4 h-4" />
+            </div>
+          </div>
+
           {/* Navigation Items */}
           <nav className="flex-1 px-4 py-6 space-y-2">
             <button
@@ -475,7 +333,67 @@ export default function Dashboard() {
               <Home className="w-5 h-5" />
               <span className="font-medium">Dashboard</span>
             </button>
+
+            {/* Notifications */}
+            <div className="pt-2">
+              <div className="flex items-center justify-between px-4 py-2">
+                <h4 className="text-xs font-medium text-secondary-500 uppercase tracking-wider">Notifications</h4>
+                {notifications.filter(n => !n.read).length > 0 && (
+                  <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+                    {notifications.filter(n => !n.read).length}
+                  </span>
+                )}
+              </div>
+              <div className="max-h-48 overflow-y-auto space-y-2">
+                {notificationsLoading ? (
+                  <div className="flex items-center space-x-2 px-4 py-3">
+                    <div className="w-4 h-4 border-2 border-primary-200 border-t-primary-500 rounded-full animate-spin"></div>
+                    <span className="text-sm text-secondary-400">Loading...</span>
+                  </div>
+                ) : notifications.length === 0 ? (
+                  <div className="text-center py-4 px-4 text-secondary-400">
+                    <Bell className="w-6 h-6 mx-auto mb-2 opacity-50" />
+                    <p className="text-xs">No notifications</p>
+                  </div>
+                ) : (
+                  notifications.slice(0, 3).map((notification) => (
+                    <div key={notification.id} className="px-4 py-2 hover:bg-secondary-50 rounded-lg">
+                      <p className="text-xs font-medium text-secondary-700 truncate">{notification.title}</p>
+                      <p className="text-xs text-secondary-500 truncate">{notification.message}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
           </nav>
+
+          {/* Footer Actions */}
+          <div className="px-4 py-4 border-t border-secondary-100 space-y-2">
+            <LanguageSwitcher variant="sidebar" />
+            <button
+              onClick={async () => {
+                try {
+                  await signOut();
+                  window.location.href = '/';
+                  toast({
+                    title: "Signed out successfully",
+                    description: "You have been logged out",
+                  });
+                } catch (error) {
+                  console.error('Logout error:', error);
+                  toast({
+                    title: "Error",
+                    description: "Failed to sign out",
+                    variant: "destructive"
+                  });
+                }
+              }}
+              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-red-600 hover:bg-red-50"
+            >
+              <LogOut className="w-5 h-5" />
+              <span className="font-medium">Sign out</span>
+            </button>
+          </div>
         </div>
       </aside>
 
