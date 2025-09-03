@@ -444,7 +444,7 @@ export default function Dashboard() {
         <div className="flex flex-col h-full">
           {/* Logo/Brand */}
           <div className="p-6 border-b border-secondary-100">
-            <h3 className="text-xl font-bold text-secondary-600">Xilo Dashboard</h3>
+            <h3 className="text-xl font-bold text-secondary-600">Dashboard</h3>
           </div>
           
           {/* Navigation Menu */}
@@ -484,7 +484,7 @@ export default function Dashboard() {
         {/* Main Dashboard Content */}
         <div className="max-w-7xl mx-auto">
         {/* Stats Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
@@ -1224,19 +1224,19 @@ export default function Dashboard() {
         </div>
 
 
-        {/* Analytics Dashboard */}
-        <div className="mt-8 mb-8">
-          <MeetingAnalytics />
-        </div>
-
         {/* Notes and Secrets Sections */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8 mb-8">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-6">
           <Notes />
           <Secrets />
         </div>
 
+        {/* Analytics Dashboard */}
+        <div className="mb-6">
+          <MeetingAnalytics />
+        </div>
+
         {/* Recent Meetings Table */}
-        <Card className="mt-8">
+        <Card className="mb-6">
           <CardHeader className="border-b border-secondary-100">
             <div className="flex items-center justify-between">
               <CardTitle className="text-lg font-semibold text-secondary-600">{t('dashboard.recentMeetings')}</CardTitle>
