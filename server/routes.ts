@@ -18,6 +18,7 @@ import checklistRoutes from "./routes/checklist";
 import meetingIntegrationsRoutes from "./routes/meeting-integrations";
 import automationRoutes from "./routes/automation";
 import documentsRoutes from "./routes/documents";
+import tasksRoutes from "./routes/tasks";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication and session middleware first
@@ -45,6 +46,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Document routes
   app.use("/api/documents", documentsRoutes);
+  
+  // Task routes
+  app.use("/api/tasks", tasksRoutes);
   
   // Dialer routes
   const dialerRoutes = await import("./routes/dialer");

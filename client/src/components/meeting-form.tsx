@@ -43,7 +43,7 @@ export default function MeetingForm({ meeting, defaultDate, onSuccess }: Meeting
       location: meeting?.location || "",
       notes: meeting?.notes || "",
       followUpNotes: meeting?.followUpNotes || "",
-      clientId: meeting?.clientId || "",
+      clientId: meeting?.clientId || undefined,
       isVideoCall: meeting?.isVideoCall || 0,
       videoCallRoomId: meeting?.videoCallRoomId || "",
       videoCallPin: meeting?.videoCallPin || "",
@@ -165,18 +165,24 @@ Please create a concise, professional meeting description that includes the meet
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Client *</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value || ""} required>
                   <FormControl>
                     <SelectTrigger data-testid="select-meeting-client">
                       <SelectValue placeholder="Select a client" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {clients.map((client) => (
-                      <SelectItem key={client.id} value={client.id}>
-                        {client.name} {client.company && `(${client.company})`}
+                    {clients.length === 0 ? (
+                      <SelectItem value="" disabled>
+                        No clients available - Create a client first
                       </SelectItem>
-                    ))}
+                    ) : (
+                      clients.map((client) => (
+                        <SelectItem key={client.id} value={client.id}>
+                          {client.name} {client.company && `(${client.company})`}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
                 <FormMessage />

@@ -326,6 +326,8 @@ export const insertMeetingSchema = createInsertSchema(meetings).omit({
   userId: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  clientId: z.string().min(1, "Please select a client"),
 });
 
 export const insertEmailThreadSchema = createInsertSchema(emailThreads).omit({
@@ -479,6 +481,23 @@ export const insertAsteriskConfigSchema = createInsertSchema(asteriskConfigs).om
   updatedAt: true,
 });
 
+// Task management table for agile development 
+export const tasks = pgTable("tasks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  type: varchar("type").notNull().default("task"), // 'user_story', 'epic', 'bug', 'task', 'spike'
+  priority: varchar("priority").notNull().default("medium"), // 'low', 'medium', 'high', 'critical'
+  status: varchar("status").notNull().default("backlog"), // 'backlog', 'todo', 'in_progress', 'review', 'done'
+  storyPoints: integer("story_points"),
+  assignee: varchar("assignee"),
+  sprint: varchar("sprint"),
+  acceptanceCriteria: text("acceptance_criteria"),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Contact Form table for assistance requests
 export const contactForms = pgTable("contact_forms", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -501,6 +520,13 @@ export const contactForms = pgTable("contact_forms", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const insertTaskSchema = createInsertSchema(tasks).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertContactFormSchema = createInsertSchema(contactForms).omit({
   id: true,
   userId: true,
@@ -515,6 +541,9 @@ export const insertContactFormSchema = createInsertSchema(contactForms).omit({
 });
 
 // Types for new tables
+export type InsertTask = z.infer<typeof insertTaskSchema>;
+export type SelectTask = typeof tasks.$inferSelect;
+
 export type InsertDidNumber = z.infer<typeof insertDidNumberSchema>;
 export type SelectDidNumber = typeof didNumbers.$inferSelect;
 
@@ -592,6 +621,14 @@ export const secretsRelations = relations(secrets, ({ one }) => ({
   }),
 }));
 
+// Task relations
+export const tasksRelations = relations(tasks, ({ one }) => ({
+  user: one(users, {
+    fields: [tasks.userId],
+    references: [users.id],
+  }),
+}));
+
 // Update users relations to include notes and secrets
 export const updatedUsersRelations = relations(users, ({ many }) => ({
   clients: many(clients),
@@ -605,6 +642,7 @@ export const updatedUsersRelations = relations(users, ({ many }) => ({
   documents: many(documents),
   notes: many(notes),
   secrets: many(secrets),
+  tasks: many(tasks),
 }));
 
 // Types for new tables

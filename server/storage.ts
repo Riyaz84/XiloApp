@@ -7,6 +7,7 @@ import {
   contactForms,
   notes,
   secrets,
+  tasks,
   type User,
   type UpsertUser,
   type Client,
@@ -24,6 +25,8 @@ import {
   type InsertNote,
   type SelectSecret,
   type InsertSecret,
+  type InsertTask,
+  type SelectTask,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, lte, sql } from "drizzle-orm";
@@ -116,6 +119,13 @@ export interface IStorage {
   createSecret(secret: InsertSecret, userId: string): Promise<SelectSecret>;
   updateSecret(id: string, secret: Partial<InsertSecret>): Promise<SelectSecret | undefined>;
   deleteSecret(id: string): Promise<boolean>;
+  
+  // Task operations
+  getTasks(userId: string): Promise<SelectTask[]>;
+  getTask(id: string, userId: string): Promise<SelectTask | undefined>;
+  createTask(task: InsertTask & { userId: string }): Promise<SelectTask>;
+  updateTask(id: string, updates: Partial<InsertTask>, userId: string): Promise<SelectTask | undefined>;
+  deleteTask(id: string, userId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -693,6 +703,53 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(secrets)
       .where(eq(secrets.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  // Task operations
+  async getTasks(userId: string): Promise<SelectTask[]> {
+    return await db
+      .select()
+      .from(tasks)
+      .where(eq(tasks.userId, userId))
+      .orderBy(desc(tasks.createdAt));
+  }
+
+  async getTask(id: string, userId: string): Promise<SelectTask | undefined> {
+    const [task] = await db
+      .select()
+      .from(tasks)
+      .where(and(eq(tasks.id, id), eq(tasks.userId, userId)));
+    return task;
+  }
+
+  async createTask(task: InsertTask & { userId: string }): Promise<SelectTask> {
+    const [newTask] = await db
+      .insert(tasks)
+      .values({
+        ...task,
+        updatedAt: new Date(),
+      })
+      .returning();
+    return newTask;
+  }
+
+  async updateTask(id: string, updates: Partial<InsertTask>, userId: string): Promise<SelectTask | undefined> {
+    const [updatedTask] = await db
+      .update(tasks)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(tasks.id, id), eq(tasks.userId, userId)))
+      .returning();
+    return updatedTask;
+  }
+
+  async deleteTask(id: string, userId: string): Promise<boolean> {
+    const result = await db
+      .delete(tasks)
+      .where(and(eq(tasks.id, id), eq(tasks.userId, userId)));
     return result.rowCount ? result.rowCount > 0 : false;
   }
 }

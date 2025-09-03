@@ -161,10 +161,9 @@ export default function TasksPage() {
     },
   });
 
-  // Mock queries for demonstration
-  const { data: tasks = mockTasks } = useQuery<Task[]>({
+  // Real API query for tasks
+  const { data: tasks = [] } = useQuery<Task[]>({
     queryKey: ["/api/tasks"],
-    queryFn: async () => mockTasks,
     retry: false,
   });
 
@@ -176,9 +175,20 @@ export default function TasksPage() {
 
   const createTaskMutation = useMutation({
     mutationFn: async (data: TaskFormData) => {
-      // Mock API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      return { id: Date.now().toString(), ...data, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      // Create a real task instead of mock
+      const response = await fetch("/api/tasks", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to create task");
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
@@ -188,6 +198,13 @@ export default function TasksPage() {
       });
       setIsDialogOpen(false);
       form.reset();
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to create task. Please try again.",
+        variant: "destructive"
+      });
     },
   });
 
