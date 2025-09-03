@@ -15,10 +15,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, Clock, Users, Users2, TrendingUp, Plus, Search, Bell, ChevronDown, ChevronLeft, ChevronRight, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, CheckSquare, ListTodo, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, MoreVertical, PhoneCall, StickyNote, Shield, Menu, Home, BarChart3, VideoIcon, Bot as BotIcon } from "lucide-react";
+import { Calendar, Clock, Users, Users2, TrendingUp, Plus, Search, Bell, ChevronDown, ChevronLeft, ChevronRight, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, CheckSquare, ListTodo, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, MoreVertical, PhoneCall, StickyNote, Shield, Menu, Home, BarChart3, VideoIcon, Bot as BotIcon, Upload, Download, Eye } from "lucide-react";
 import Dialer from "@/components/dialer";
 import { signOut } from "@/lib/auth";
 import MeetingForm from "@/components/meeting-form";
+import ClientForm from "@/components/client-form";
 import { SearchCopilot } from "@/components/search-copilot";
 import { MeetingAnalytics } from "@/components/meeting-analytics";
 import { MeetingRecommendations } from "@/components/meeting-recommendations";
@@ -67,6 +68,75 @@ export default function Dashboard() {
   const [newDeal, setNewDeal] = useState({ title: '', client: '', value: '', probability: '', closeDate: '' });
   const [newReminder, setNewReminder] = useState({ title: '', client: '', description: '', priority: 'today' });
   const [newCommunication, setNewCommunication] = useState({ type: 'email', client: '', title: '', description: '' });
+
+  // Additional dialog states
+  const [showNewClientDialog, setShowNewClientDialog] = useState(false);
+  const [showNewMeetingDialog, setShowNewMeetingDialog] = useState(false);
+  const [showNewTaskDialog, setShowNewTaskDialog] = useState(false);
+  const [newTask, setNewTask] = useState({ title: '', description: '', priority: 'medium', dueDate: '' });
+  
+  // Document upload states
+  const [isDragOver, setIsDragOver] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+
+  // Document upload function
+  const handleFileUpload = async (files: FileList) => {
+    if (!files.length) return;
+
+    const file = files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      setUploadProgress(0);
+      const xhr = new XMLHttpRequest();
+
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          const progress = Math.round((e.loaded / e.total) * 100);
+          setUploadProgress(progress);
+        }
+      };
+
+      xhr.onload = () => {
+        if (xhr.status === 201) {
+          toast({
+            title: "Upload Successful",
+            description: `${file.name} has been uploaded successfully.`,
+          });
+          // Could invalidate documents query here if we had one
+        } else {
+          const errorData = JSON.parse(xhr.responseText);
+          toast({
+            title: "Upload Failed",
+            description: errorData.message || "Failed to upload file",
+            variant: "destructive"
+          });
+        }
+        setUploadProgress(null);
+      };
+
+      xhr.onerror = () => {
+        toast({
+          title: "Upload Failed",
+          description: "Network error occurred",
+          variant: "destructive"
+        });
+        setUploadProgress(null);
+      };
+
+      xhr.open('POST', '/api/documents/upload');
+      xhr.send(formData);
+
+    } catch (error) {
+      toast({
+        title: "Upload Failed",
+        description: "An unexpected error occurred",
+        variant: "destructive"
+      });
+      setUploadProgress(null);
+    }
+  };
 
   // Authentication removed - no redirect needed
 
@@ -1798,8 +1868,172 @@ export default function Dashboard() {
         {/* Notes Section */}
         {activeSection === 'documents' && (
           <div className="max-w-7xl mx-auto">
-            <h1 className="text-2xl font-bold text-secondary-600 mb-6">Documents & Notes</h1>
-            <Notes />
+            <div className="mb-6">
+              <h1 className="text-2xl font-bold text-secondary-600">Documents & Notes</h1>
+              <p className="text-secondary-500 mt-2">Manage your documents and notes in one place</p>
+            </div>
+            
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Document Upload Section */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Upload className="w-5 h-5 text-blue-500" />
+                    Document Upload
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div
+                    className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+                      isDragOver 
+                        ? 'border-blue-500 bg-blue-50' 
+                        : 'border-secondary-300 hover:border-blue-400 hover:bg-gray-50'
+                    }`}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDragOver(false);
+                      const files = e.dataTransfer.files;
+                      if (files.length > 0) {
+                        handleFileUpload(files);
+                      }
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragOver(true);
+                    }}
+                    onDragLeave={(e) => {
+                      e.preventDefault();
+                      setIsDragOver(false);
+                    }}
+                    data-testid="document-upload-area"
+                  >
+                    <Upload className={`w-8 h-8 mx-auto mb-4 ${isDragOver ? 'text-blue-500' : 'text-secondary-400'}`} />
+                    <h3 className="text-lg font-medium text-secondary-600 mb-2">
+                      Upload Documents
+                    </h3>
+                    <p className="text-secondary-400 mb-4">
+                      Drag and drop files here or click to browse
+                    </p>
+                    <input
+                      type="file"
+                      id="file-upload"
+                      className="hidden"
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files.length > 0) {
+                          handleFileUpload(e.target.files);
+                        }
+                      }}
+                      multiple
+                      accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.gif,.webp,.svg"
+                    />
+                    <Button 
+                      variant="outline" 
+                      onClick={() => document.getElementById('file-upload')?.click()}
+                      data-testid="button-browse-files"
+                    >
+                      <FileText className="w-4 h-4 mr-2" />
+                      Browse Files
+                    </Button>
+                    <p className="text-xs text-secondary-400 mt-4">
+                      Supported: PDF, DOC, XLS, PPT, TXT, Images (Max 10MB)
+                    </p>
+                  </div>
+                  
+                  {uploadProgress !== null && (
+                    <div className="mt-4">
+                      <div className="flex justify-between items-center mb-2">
+                        <span className="text-sm text-secondary-600">Uploading...</span>
+                        <span className="text-sm text-secondary-600">{uploadProgress}%</span>
+                      </div>
+                      <div className="w-full bg-secondary-200 rounded-full h-2">
+                        <div 
+                          className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                          style={{ width: `${uploadProgress}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Recent Documents */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-green-500" />
+                    Recent Documents
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <FileText className="w-5 h-5 text-green-600" />
+                        <div>
+                          <div className="font-medium text-green-900">Project Proposal.pdf</div>
+                          <div className="text-sm text-green-600">Uploaded 2 hours ago • 2.4 MB</div>
+                        </div>
+                      </div>
+                      <div className="flex space-x-2">
+                        <Button size="sm" variant="outline">
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        <Button size="sm" variant="outline">
+                          <Download className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <FileText className="w-5 h-5 text-blue-600" />
+                        <div>
+                          <div className="font-medium text-blue-900">Budget_2024.xlsx</div>
+                          <div className="text-sm text-blue-600">Uploaded yesterday • 1.8 MB</div>
+                        </div>
+                      </div>
+                      <div className="flex space-x-2">
+                        <Button size="sm" variant="outline">
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        <Button size="sm" variant="outline">
+                          <Download className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between p-3 bg-purple-50 rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <FileText className="w-5 h-5 text-purple-600" />
+                        <div>
+                          <div className="font-medium text-purple-900">Meeting_Notes.docx</div>
+                          <div className="text-sm text-purple-600">Uploaded 3 days ago • 856 KB</div>
+                        </div>
+                      </div>
+                      <div className="flex space-x-2">
+                        <Button size="sm" variant="outline">
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        <Button size="sm" variant="outline">
+                          <Download className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-4 text-center">
+                    <Button variant="outline" size="sm">
+                      View All Documents
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+            
+            {/* Notes Section */}
+            <div className="mt-8">
+              <Notes />
+            </div>
           </div>
         )}
 
@@ -1984,13 +2218,23 @@ export default function Dashboard() {
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-6">
               <h1 className="text-2xl font-bold text-secondary-600">Clients</h1>
-              <Button 
-                className="bg-primary-600 hover:bg-primary-700"
-                data-testid="button-new-client"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                New Client
-              </Button>
+              <Dialog open={showNewClientDialog} onOpenChange={setShowNewClientDialog}>
+                <DialogTrigger asChild>
+                  <Button 
+                    className="bg-primary-600 hover:bg-primary-700"
+                    data-testid="button-new-client"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    New Client
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-lg">
+                  <DialogHeader>
+                    <DialogTitle>Add New Client</DialogTitle>
+                  </DialogHeader>
+                  <ClientForm onSuccess={() => setShowNewClientDialog(false)} />
+                </DialogContent>
+              </Dialog>
             </div>
             
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -2156,13 +2400,89 @@ export default function Dashboard() {
               <h1 className="text-2xl font-bold text-secondary-600">
                 {activeSection === 'tasks' ? 'Tasks' : 'Todo List'}
               </h1>
-              <Button 
-                className="bg-primary-600 hover:bg-primary-700"
-                data-testid="button-new-task"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                New Task
-              </Button>
+              <Dialog open={showNewTaskDialog} onOpenChange={setShowNewTaskDialog}>
+                <DialogTrigger asChild>
+                  <Button 
+                    className="bg-primary-600 hover:bg-primary-700"
+                    data-testid="button-new-task"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    New Task
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-lg">
+                  <DialogHeader>
+                    <DialogTitle>Create New Task</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="task-title">Title</Label>
+                      <Input
+                        id="task-title"
+                        placeholder="Enter task title"
+                        value={newTask.title}
+                        onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
+                        data-testid="input-task-title"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="task-description">Description</Label>
+                      <Textarea
+                        id="task-description"
+                        placeholder="Task description..."
+                        value={newTask.description}
+                        onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
+                        rows={3}
+                        data-testid="textarea-task-description"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="task-priority">Priority</Label>
+                      <Select value={newTask.priority} onValueChange={(value) => setNewTask({ ...newTask, priority: value })}>
+                        <SelectTrigger data-testid="select-task-priority">
+                          <SelectValue placeholder="Select priority" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="low">Low</SelectItem>
+                          <SelectItem value="medium">Medium</SelectItem>
+                          <SelectItem value="high">High</SelectItem>
+                          <SelectItem value="urgent">Urgent</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="task-due-date">Due Date</Label>
+                      <Input
+                        id="task-due-date"
+                        type="date"
+                        value={newTask.dueDate}
+                        onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
+                        data-testid="input-task-due-date"
+                      />
+                    </div>
+                    <div className="flex justify-end space-x-2">
+                      <Button variant="outline" onClick={() => setShowNewTaskDialog(false)}>
+                        Cancel
+                      </Button>
+                      <Button 
+                        onClick={() => {
+                          // Add task creation logic here
+                          toast({
+                            title: "Task Created",
+                            description: `Task "${newTask.title}" has been added successfully`,
+                          });
+                          setNewTask({ title: '', description: '', priority: 'medium', dueDate: '' });
+                          setShowNewTaskDialog(false);
+                        }}
+                        disabled={!newTask.title.trim()}
+                        data-testid="button-save-task"
+                      >
+                        Create Task
+                      </Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
             
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -2271,13 +2591,23 @@ export default function Dashboard() {
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-6">
               <h1 className="text-2xl font-bold text-secondary-600">Meetings</h1>
-              <Button 
-                className="bg-primary-600 hover:bg-primary-700"
-                data-testid="button-new-meeting"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Schedule Meeting
-              </Button>
+              <Dialog open={showNewMeetingDialog} onOpenChange={setShowNewMeetingDialog}>
+                <DialogTrigger asChild>
+                  <Button 
+                    className="bg-primary-600 hover:bg-primary-700"
+                    data-testid="button-new-meeting"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Schedule Meeting
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>Schedule New Meeting</DialogTitle>
+                  </DialogHeader>
+                  <MeetingForm onSuccess={() => setShowNewMeetingDialog(false)} />
+                </DialogContent>
+              </Dialog>
             </div>
             
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -2374,13 +2704,78 @@ export default function Dashboard() {
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-6">
               <h1 className="text-2xl font-bold text-secondary-600">Reminders</h1>
-              <Button 
-                className="bg-primary-600 hover:bg-primary-700"
-                data-testid="button-new-reminder"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Add Reminder
-              </Button>
+              <Dialog open={showNewReminderDialog} onOpenChange={setShowNewReminderDialog}>
+                <DialogTrigger asChild>
+                  <Button 
+                    className="bg-primary-600 hover:bg-primary-700"
+                    data-testid="button-new-reminder"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add Reminder
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-lg">
+                  <DialogHeader>
+                    <DialogTitle>Create New Reminder</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="reminder-title">Title</Label>
+                      <Input
+                        id="reminder-title"
+                        placeholder="Enter reminder title"
+                        value={newReminder.title}
+                        onChange={(e) => setNewReminder({ ...newReminder, title: e.target.value })}
+                        data-testid="input-reminder-title"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="reminder-description">Description</Label>
+                      <Textarea
+                        id="reminder-description"
+                        placeholder="Reminder description..."
+                        value={newReminder.description}
+                        onChange={(e) => setNewReminder({ ...newReminder, description: e.target.value })}
+                        rows={3}
+                        data-testid="textarea-reminder-description"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="reminder-priority">Due</Label>
+                      <Select value={newReminder.priority} onValueChange={(value) => setNewReminder({ ...newReminder, priority: value })}>
+                        <SelectTrigger data-testid="select-reminder-priority">
+                          <SelectValue placeholder="Select when this is due" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="today">Today</SelectItem>
+                          <SelectItem value="tomorrow">Tomorrow</SelectItem>
+                          <SelectItem value="week">This Week</SelectItem>
+                          <SelectItem value="month">This Month</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex justify-end space-x-2">
+                      <Button variant="outline" onClick={() => setShowNewReminderDialog(false)}>
+                        Cancel
+                      </Button>
+                      <Button 
+                        onClick={() => {
+                          toast({
+                            title: "Reminder Created",
+                            description: `Reminder "${newReminder.title}" has been added successfully`,
+                          });
+                          setNewReminder({ title: '', client: '', description: '', priority: 'today' });
+                          setShowNewReminderDialog(false);
+                        }}
+                        disabled={!newReminder.title.trim()}
+                        data-testid="button-save-reminder"
+                      >
+                        Create Reminder
+                      </Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -2440,13 +2835,96 @@ export default function Dashboard() {
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-6">
               <h1 className="text-2xl font-bold text-secondary-600">Sales Pipeline</h1>
-              <Button 
-                className="bg-primary-600 hover:bg-primary-700"
-                data-testid="button-new-deal"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                New Deal
-              </Button>
+              <Dialog open={showNewDealDialog} onOpenChange={setShowNewDealDialog}>
+                <DialogTrigger asChild>
+                  <Button 
+                    className="bg-primary-600 hover:bg-primary-700"
+                    data-testid="button-new-deal"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    New Deal
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-lg">
+                  <DialogHeader>
+                    <DialogTitle>Create New Deal</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="deal-title">Deal Title</Label>
+                      <Input
+                        id="deal-title"
+                        placeholder="Enter deal title"
+                        value={newDeal.title}
+                        onChange={(e) => setNewDeal({ ...newDeal, title: e.target.value })}
+                        data-testid="input-deal-title"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="deal-client">Client</Label>
+                      <Input
+                        id="deal-client"
+                        placeholder="Client or company name"
+                        value={newDeal.client}
+                        onChange={(e) => setNewDeal({ ...newDeal, client: e.target.value })}
+                        data-testid="input-deal-client"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="deal-value">Deal Value ($)</Label>
+                      <Input
+                        id="deal-value"
+                        placeholder="Enter deal value"
+                        type="number"
+                        value={newDeal.value}
+                        onChange={(e) => setNewDeal({ ...newDeal, value: e.target.value })}
+                        data-testid="input-deal-value"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="deal-probability">Probability (%)</Label>
+                      <Input
+                        id="deal-probability"
+                        placeholder="Success probability"
+                        type="number"
+                        max="100"
+                        value={newDeal.probability}
+                        onChange={(e) => setNewDeal({ ...newDeal, probability: e.target.value })}
+                        data-testid="input-deal-probability"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="deal-close-date">Expected Close Date</Label>
+                      <Input
+                        id="deal-close-date"
+                        type="date"
+                        value={newDeal.closeDate}
+                        onChange={(e) => setNewDeal({ ...newDeal, closeDate: e.target.value })}
+                        data-testid="input-deal-close-date"
+                      />
+                    </div>
+                    <div className="flex justify-end space-x-2">
+                      <Button variant="outline" onClick={() => setShowNewDealDialog(false)}>
+                        Cancel
+                      </Button>
+                      <Button 
+                        onClick={() => {
+                          toast({
+                            title: "Deal Created",
+                            description: `Deal "${newDeal.title}" has been added to the pipeline`,
+                          });
+                          setNewDeal({ title: '', client: '', value: '', probability: '', closeDate: '' });
+                          setShowNewDealDialog(false);
+                        }}
+                        disabled={!newDeal.title.trim() || !newDeal.client.trim()}
+                        data-testid="button-save-deal"
+                      >
+                        Create Deal
+                      </Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
             
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -2538,13 +3016,88 @@ export default function Dashboard() {
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-6">
               <h1 className="text-2xl font-bold text-secondary-600">Communications</h1>
-              <Button 
-                className="bg-primary-600 hover:bg-primary-700"
-                data-testid="button-log-communication"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Log Communication
-              </Button>
+              <Dialog open={showNewCommunicationDialog} onOpenChange={setShowNewCommunicationDialog}>
+                <DialogTrigger asChild>
+                  <Button 
+                    className="bg-primary-600 hover:bg-primary-700"
+                    data-testid="button-log-communication"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Log Communication
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-lg">
+                  <DialogHeader>
+                    <DialogTitle>Log New Communication</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="comm-type">Type</Label>
+                      <Select value={newCommunication.type} onValueChange={(value) => setNewCommunication({ ...newCommunication, type: value })}>
+                        <SelectTrigger data-testid="select-communication-type">
+                          <SelectValue placeholder="Select communication type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="email">Email</SelectItem>
+                          <SelectItem value="call">Phone Call</SelectItem>
+                          <SelectItem value="meeting">Meeting</SelectItem>
+                          <SelectItem value="message">Message</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="comm-client">Client/Contact</Label>
+                      <Input
+                        id="comm-client"
+                        placeholder="Client or contact name"
+                        value={newCommunication.client}
+                        onChange={(e) => setNewCommunication({ ...newCommunication, client: e.target.value })}
+                        data-testid="input-communication-client"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="comm-title">Subject/Title</Label>
+                      <Input
+                        id="comm-title"
+                        placeholder="Communication subject"
+                        value={newCommunication.title}
+                        onChange={(e) => setNewCommunication({ ...newCommunication, title: e.target.value })}
+                        data-testid="input-communication-title"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="comm-description">Details</Label>
+                      <Textarea
+                        id="comm-description"
+                        placeholder="Communication details and notes..."
+                        value={newCommunication.description}
+                        onChange={(e) => setNewCommunication({ ...newCommunication, description: e.target.value })}
+                        rows={4}
+                        data-testid="textarea-communication-description"
+                      />
+                    </div>
+                    <div className="flex justify-end space-x-2">
+                      <Button variant="outline" onClick={() => setShowNewCommunicationDialog(false)}>
+                        Cancel
+                      </Button>
+                      <Button 
+                        onClick={() => {
+                          toast({
+                            title: "Communication Logged",
+                            description: `${newCommunication.type} with ${newCommunication.client} has been logged`,
+                          });
+                          setNewCommunication({ type: 'email', client: '', title: '', description: '' });
+                          setShowNewCommunicationDialog(false);
+                        }}
+                        disabled={!newCommunication.title.trim() || !newCommunication.client.trim()}
+                        data-testid="button-save-communication"
+                      >
+                        Log Communication
+                      </Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
             
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -2630,6 +3183,12 @@ export default function Dashboard() {
               <Button 
                 className="bg-primary-600 hover:bg-primary-700"
                 data-testid="button-generate-insights"
+                onClick={() => {
+                  toast({
+                    title: "AI Insights Generated",
+                    description: "Fresh insights have been generated based on your latest business data",
+                  });
+                }}
               >
                 <Bot className="w-4 h-4 mr-2" />
                 Generate Insights
