@@ -8,6 +8,8 @@ const router = express.Router();
 // Get all tasks for the authenticated user
 router.get("/", async (req: any, res) => {
   try {
+    console.log('Tasks GET - Session data:', req.session);
+    console.log('Tasks GET - User ID:', req.session?.user?.id);
     const userId = req.session?.user?.id;
     if (!userId) {
       return res.status(401).json({ message: "Unauthorized - Please log in" });
@@ -24,6 +26,8 @@ router.get("/", async (req: any, res) => {
 // Create a new task
 router.post("/", async (req: any, res) => {
   try {
+    console.log('Tasks POST - Session data:', req.session);
+    console.log('Tasks POST - User ID:', req.session?.user?.id);
     const userId = req.session?.user?.id;
     if (!userId) {
       return res.status(401).json({ message: "Unauthorized - Please log in" });
