@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, PhoneCall, StickyNote, Shield, Menu, Home, BarChart3, VideoIcon, Bot as BotIcon } from "lucide-react";
+import { Calendar, Clock, Users, TrendingUp, Plus, Search, Bell, ChevronDown, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, PhoneCall, StickyNote, Shield, Menu, Home, BarChart3, VideoIcon, Bot as BotIcon, CheckSquare } from "lucide-react";
 import Dialer from "@/components/dialer";
 import { signOut } from "@/lib/auth";
 import MeetingForm from "@/components/meeting-form";
@@ -332,6 +332,105 @@ export default function Dashboard() {
             >
               <Home className="w-5 h-5" />
               <span className="font-medium">Dashboard</span>
+            </button>
+
+            <button
+              onClick={() => {
+                window.location.href = '/timer';
+              }}
+              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+              data-testid="nav-timer"
+            >
+              <Clock className="w-5 h-5" />
+              <span className="font-medium">Timer</span>
+            </button>
+
+            <button
+              onClick={() => {
+                window.location.href = '/documents';
+              }}
+              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+              data-testid="nav-documents"
+            >
+              <FileText className="w-5 h-5" />
+              <span className="font-medium">Documents</span>
+            </button>
+
+            <button
+              onClick={() => {
+                window.location.href = '/clients';
+              }}
+              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+              data-testid="nav-clients"
+            >
+              <Users className="w-5 h-5" />
+              <span className="font-medium">Clients</span>
+            </button>
+
+            <button
+              onClick={() => {
+                window.location.href = '/calendar';
+              }}
+              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+              data-testid="nav-calendar"
+            >
+              <Calendar className="w-5 h-5" />
+              <span className="font-medium">Calendar</span>
+            </button>
+
+            <button
+              onClick={() => {
+                window.location.href = '/meetings';
+              }}
+              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+              data-testid="nav-meetings"
+            >
+              <VideoIcon className="w-5 h-5" />
+              <span className="font-medium">Meetings</span>
+            </button>
+
+            <button
+              onClick={() => {
+                window.location.href = '/tasks';
+              }}
+              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+              data-testid="nav-tasks"
+            >
+              <CheckSquare className="w-5 h-5" />
+              <span className="font-medium">Tasks</span>
+            </button>
+
+            <button
+              onClick={() => {
+                window.location.href = '/communications';
+              }}
+              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+              data-testid="nav-communications"
+            >
+              <Mail className="w-5 h-5" />
+              <span className="font-medium">Communications</span>
+            </button>
+
+            <button
+              onClick={() => {
+                window.location.href = '/deals';
+              }}
+              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+              data-testid="nav-deals"
+            >
+              <DollarSign className="w-5 h-5" />
+              <span className="font-medium">Deals</span>
+            </button>
+
+            <button
+              onClick={() => {
+                window.location.href = '/settings';
+              }}
+              className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+              data-testid="nav-settings"
+            >
+              <Settings2 className="w-5 h-5" />
+              <span className="font-medium">Settings</span>
             </button>
 
             {/* Notifications */}
