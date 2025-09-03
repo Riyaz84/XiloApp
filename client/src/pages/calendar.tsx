@@ -127,14 +127,21 @@ export default function Calendar() {
             
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-primary-500 hover:bg-primary-600" data-testid="button-schedule-meeting">
+                <Button 
+                  className="bg-primary-500 hover:bg-primary-600" 
+                  data-testid="button-schedule-meeting"
+                  onClick={() => setIsDialogOpen(true)}
+                >
                   <Plus className="w-4 h-4 mr-2" />
                   Schedule Meeting
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" aria-describedby="schedule-meeting-description">
                 <DialogHeader>
                   <DialogTitle>Schedule New Meeting</DialogTitle>
+                  <div id="schedule-meeting-description" className="sr-only">
+                    Create a new meeting by filling out the form below
+                  </div>
                 </DialogHeader>
                 <MeetingForm
                   meeting={null}
