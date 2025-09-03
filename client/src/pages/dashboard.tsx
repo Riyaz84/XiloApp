@@ -465,69 +465,6 @@ export default function Dashboard() {
               <span className="font-medium">Dashboard</span>
             </button>
             
-            <button
-              onClick={() => {
-                setActiveSection('meetings');
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                activeSection === 'meetings' 
-                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
-                  : 'text-secondary-600 hover:bg-secondary-50'
-              }`}
-              data-testid="nav-meetings"
-            >
-              <VideoIcon className="w-5 h-5" />
-              <span className="font-medium">Meetings</span>
-            </button>
-            
-            <button
-              onClick={() => {
-                setActiveSection('ai-assistant');
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                activeSection === 'ai-assistant' 
-                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
-                  : 'text-secondary-600 hover:bg-secondary-50'
-              }`}
-              data-testid="nav-ai-assistant"
-            >
-              <BotIcon className="w-5 h-5" />
-              <span className="font-medium">AI Assistant</span>
-            </button>
-            
-            <button
-              onClick={() => {
-                setActiveSection('analytics');
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                activeSection === 'analytics' 
-                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
-                  : 'text-secondary-600 hover:bg-secondary-50'
-              }`}
-              data-testid="nav-analytics"
-            >
-              <BarChart3 className="w-5 h-5" />
-              <span className="font-medium">Analytics</span>
-            </button>
-            
-            <button
-              onClick={() => {
-                setActiveSection('timer');
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                activeSection === 'timer' 
-                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
-                  : 'text-secondary-600 hover:bg-secondary-50'
-              }`}
-              data-testid="nav-timer"
-            >
-              <Clock className="w-5 h-5" />
-              <span className="font-medium">Timer</span>
-            </button>
           </nav>
         </div>
       </aside>
@@ -544,15 +481,8 @@ export default function Dashboard() {
       <div className={`transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : 'lg:ml-64'}`}>
         <div className="p-6">
           
-        {/* Conditional Content Based on Active Section */}
-        {activeSection === 'timer' && (
-          <div className="max-w-4xl mx-auto">
-            <Timer />
-          </div>
-        )}
-        
-        {activeSection === 'dashboard' && (
-          <>
+        {/* Main Dashboard Content */}
+        <div className="max-w-7xl mx-auto">
         {/* Stats Overview */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
           <Card>
@@ -1646,30 +1576,8 @@ export default function Dashboard() {
             </div>
           </DialogContent>
         </Dialog>
-        </>
-        )}
-        
-        {/* Additional sections can be added here for analytics, meetings, ai-assistant */}
-        {activeSection === 'analytics' && (
-          <div className="max-w-7xl mx-auto">
-            <MeetingAnalytics />
-          </div>
-        )}
-        
-        {activeSection === 'meetings' && (
-          <div className="max-w-7xl mx-auto">
-            <h2 className="text-2xl font-bold mb-6">Meeting Management</h2>
-            <p className="text-gray-600">Meeting management features coming soon...</p>
-          </div>
-        )}
-        
-        {activeSection === 'ai-assistant' && (
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-2xl font-bold mb-6">AI Assistant</h2>
-            <p className="text-gray-600">AI assistant features coming soon...</p>
-          </div>
-        )}
 
+        </div>
         </div>
       </div>
     </div>
