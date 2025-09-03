@@ -448,21 +448,6 @@ export default function Dashboard() {
           
           {/* Navigation Menu */}
           <nav className="flex-1 px-4 py-6 space-y-2">
-            <button
-              onClick={() => {
-                setActiveSection('dashboard');
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                activeSection === 'dashboard' 
-                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
-                  : 'text-secondary-600 hover:bg-secondary-50'
-              }`}
-              data-testid="nav-dashboard"
-            >
-              <Home className="w-5 h-5" />
-              <span className="font-medium">Home</span>
-            </button>
             
           </nav>
         </div>
