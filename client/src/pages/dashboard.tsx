@@ -334,6 +334,182 @@ export default function Dashboard() {
               <span className="font-medium">Dashboard</span>
             </button>
 
+            <Link href="/timer">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-timer"
+              >
+                <Clock4 className="w-5 h-5" />
+                <span className="font-medium">Timer</span>
+              </button>
+            </Link>
+
+            <Link href="/documents">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-documents"
+              >
+                <FileText className="w-5 h-5" />
+                <span className="font-medium">Documents</span>
+              </button>
+            </Link>
+
+            <Link href="/clients">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-clients"
+              >
+                <Users className="w-5 h-5" />
+                <span className="font-medium">{t('clients.title')}</span>
+              </button>
+            </Link>
+
+            <Link href="/calendar">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-calendar"
+              >
+                <Calendar className="w-5 h-5" />
+                <span className="font-medium">Calendar</span>
+              </button>
+            </Link>
+
+            <Link href="/meetings">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-meetings"
+              >
+                <Clock className="w-5 h-5" />
+                <span className="font-medium">{t('meetings.title')}</span>
+              </button>
+            </Link>
+
+            <Link href="/tasks">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-tasks"
+              >
+                <CheckCircle2 className="w-5 h-5" />
+                <span className="font-medium">Tasks</span>
+              </button>
+            </Link>
+
+            <Link href="/todo">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-todo"
+              >
+                <CheckCircle2 className="w-5 h-5" />
+                <span className="font-medium">Personal Tasks</span>
+              </button>
+            </Link>
+
+            <Link href="/communications">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-communications"
+              >
+                <MessageSquare className="w-5 h-5" />
+                <span className="font-medium">Communications</span>
+              </button>
+            </Link>
+
+            <Link href="/reminders">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-reminders"
+              >
+                <Bell className="w-5 h-5" />
+                <span className="font-medium">Reminders</span>
+              </button>
+            </Link>
+
+            <Link href="/health-scores">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-health-scores"
+              >
+                <Heart className="w-5 h-5" />
+                <span className="font-medium">Client Health Scores</span>
+              </button>
+            </Link>
+
+            <Link href="/deals">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-deals"
+              >
+                <TrendingUp className="w-5 h-5" />
+                <span className="font-medium">Active Deals</span>
+              </button>
+            </Link>
+
+            <Link href="/ai-insights">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-ai-insights"
+              >
+                <BotIcon className="w-5 h-5" />
+                <span className="font-medium">AI Insights</span>
+              </button>
+            </Link>
+
+            <Link href="/automation">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-automation"
+              >
+                <Zap className="w-5 h-5" />
+                <span className="font-medium">{t('automation.workflows')}</span>
+              </button>
+            </Link>
+
+            <Link href="/contact">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-contact"
+              >
+                <Mail className="w-5 h-5" />
+                <span className="font-medium">Contact</span>
+              </button>
+            </Link>
+
+            <Link href="/pricing">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-pricing"
+              >
+                <CreditCard className="w-5 h-5" />
+                <span className="font-medium">{t('nav.pricing')}</span>
+              </button>
+            </Link>
+
+            <Link href="/settings">
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors text-secondary-600 hover:bg-secondary-50"
+                data-testid="nav-settings"
+              >
+                <Settings2 className="w-5 h-5" />
+                <span className="font-medium">Settings</span>
+              </button>
+            </Link>
+
             {/* Notifications */}
             <div className="pt-2">
               <div className="flex items-center justify-between px-4 py-2">
