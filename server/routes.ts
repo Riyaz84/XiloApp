@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { insertClientSchema, insertMeetingSchema, insertContactFormSchema } from "@shared/schema";
+import { insertClientSchema, insertMeetingSchema, insertContactFormSchema, insertNoteSchema, insertSecretSchema } from "@shared/schema";
 import { hasActiveSubscription, PLANS } from "./subscription";
 import { z } from "zod";
 import { sendEmail, generateMeetingConfirmationEmail } from "./email-service";
@@ -881,6 +881,198 @@ IP: ${ipAddress}
     } catch (error) {
       console.error("Error fetching analytics:", error);
       res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
+  // Notes routes
+  app.get("/api/notes", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const notes = await storage.getNotes(userId);
+      res.json(notes);
+    } catch (error) {
+      console.error("Error fetching notes:", error);
+      res.status(500).json({ message: "Failed to fetch notes" });
+    }
+  });
+
+  app.post("/api/notes", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const noteData = insertNoteSchema.parse(req.body);
+      const note = await storage.createNote(noteData, userId);
+      res.status(201).json(note);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid note data", errors: error.errors });
+      }
+      console.error("Error creating note:", error);
+      res.status(500).json({ message: "Failed to create note" });
+    }
+  });
+
+  app.put("/api/notes/:id", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const { id } = req.params;
+      
+      // Check if note exists and belongs to user
+      const existingNote = await storage.getNote(id);
+      if (!existingNote) {
+        return res.status(404).json({ message: "Note not found" });
+      }
+      
+      if (existingNote.userId !== userId) {
+        return res.status(403).json({ message: "Access denied - You can only update your own notes" });
+      }
+
+      const noteData = insertNoteSchema.partial().parse(req.body);
+      const note = await storage.updateNote(id, noteData);
+      res.json(note);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid note data", errors: error.errors });
+      }
+      console.error("Error updating note:", error);
+      res.status(500).json({ message: "Failed to update note" });
+    }
+  });
+
+  app.delete("/api/notes/:id", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const { id } = req.params;
+      
+      // Check if note exists and belongs to user
+      const existingNote = await storage.getNote(id);
+      if (!existingNote) {
+        return res.status(404).json({ message: "Note not found" });
+      }
+      
+      if (existingNote.userId !== userId) {
+        return res.status(403).json({ message: "Access denied - You can only delete your own notes" });
+      }
+
+      const deleted = await storage.deleteNote(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Note not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting note:", error);
+      res.status(500).json({ message: "Failed to delete note" });
+    }
+  });
+
+  // Secrets routes
+  app.get("/api/secrets", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const secrets = await storage.getSecrets(userId);
+      res.json(secrets);
+    } catch (error) {
+      console.error("Error fetching secrets:", error);
+      res.status(500).json({ message: "Failed to fetch secrets" });
+    }
+  });
+
+  app.post("/api/secrets", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const secretData = insertSecretSchema.parse(req.body);
+      const secret = await storage.createSecret(secretData, userId);
+      res.status(201).json(secret);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid secret data", errors: error.errors });
+      }
+      console.error("Error creating secret:", error);
+      res.status(500).json({ message: "Failed to create secret" });
+    }
+  });
+
+  app.put("/api/secrets/:id", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const { id } = req.params;
+      
+      // Check if secret exists and belongs to user
+      const existingSecret = await storage.getSecret(id);
+      if (!existingSecret) {
+        return res.status(404).json({ message: "Secret not found" });
+      }
+      
+      if (existingSecret.userId !== userId) {
+        return res.status(403).json({ message: "Access denied - You can only update your own secrets" });
+      }
+
+      const secretData = insertSecretSchema.partial().parse(req.body);
+      const secret = await storage.updateSecret(id, secretData);
+      res.json(secret);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid secret data", errors: error.errors });
+      }
+      console.error("Error updating secret:", error);
+      res.status(500).json({ message: "Failed to update secret" });
+    }
+  });
+
+  app.delete("/api/secrets/:id", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const { id } = req.params;
+      
+      // Check if secret exists and belongs to user
+      const existingSecret = await storage.getSecret(id);
+      if (!existingSecret) {
+        return res.status(404).json({ message: "Secret not found" });
+      }
+      
+      if (existingSecret.userId !== userId) {
+        return res.status(403).json({ message: "Access denied - You can only delete your own secrets" });
+      }
+
+      const deleted = await storage.deleteSecret(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Secret not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting secret:", error);
+      res.status(500).json({ message: "Failed to delete secret" });
     }
   });
 

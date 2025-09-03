@@ -22,6 +22,8 @@ import { SearchCopilot } from "@/components/search-copilot";
 import { MeetingAnalytics } from "@/components/meeting-analytics";
 import { MeetingRecommendations } from "@/components/meeting-recommendations";
 import { Timer } from "@/components/timer";
+import Notes from "@/components/notes";
+import Secrets from "@/components/secrets";
 import type { MeetingWithClient, User } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -1189,6 +1191,11 @@ export default function Dashboard() {
           <MeetingAnalytics />
         </div>
 
+        {/* Notes and Secrets Sections */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8 mb-8">
+          <Notes />
+          <Secrets />
+        </div>
 
         {/* Recent Meetings Table */}
         <Card className="mt-8">

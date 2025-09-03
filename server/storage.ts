@@ -5,6 +5,8 @@ import {
   meetingChecklists,
   documents,
   contactForms,
+  notes,
+  secrets,
   type User,
   type UpsertUser,
   type Client,
@@ -18,9 +20,36 @@ import {
   type InsertDocument,
   type SelectContactForm,
   type InsertContactForm,
+  type SelectNote,
+  type InsertNote,
+  type SelectSecret,
+  type InsertSecret,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, lte, sql } from "drizzle-orm";
+import crypto from "crypto";
+
+// Encryption utility for secrets
+const ENCRYPTION_KEY = process.env.ENCRYPTION_KEY || 'default-key-for-dev-change-in-prod';
+const ALGORITHM = 'aes-256-gcm';
+
+function encrypt(text: string): string {
+  const iv = crypto.randomBytes(16);
+  const cipher = crypto.createCipher(ALGORITHM, ENCRYPTION_KEY);
+  let encrypted = cipher.update(text, 'utf8', 'hex');
+  encrypted += cipher.final('hex');
+  return iv.toString('hex') + ':' + encrypted;
+}
+
+function decrypt(encryptedText: string): string {
+  const parts = encryptedText.split(':');
+  const iv = Buffer.from(parts[0], 'hex');
+  const encryptedData = parts[1];
+  const decipher = crypto.createDecipher(ALGORITHM, ENCRYPTION_KEY);
+  let decrypted = decipher.update(encryptedData, 'hex', 'utf8');
+  decrypted += decipher.final('utf8');
+  return decrypted;
+}
 
 // Interface for storage operations
 export interface IStorage {
@@ -73,6 +102,20 @@ export interface IStorage {
   getContactForms(): Promise<SelectContactForm[]>;
   getContactForm(id: string): Promise<SelectContactForm | undefined>;
   updateContactFormStatus(id: string, status: string): Promise<SelectContactForm | undefined>;
+  
+  // Notes operations
+  getNotes(userId: string): Promise<SelectNote[]>;
+  getNote(id: string): Promise<SelectNote | undefined>;
+  createNote(note: InsertNote, userId: string): Promise<SelectNote>;
+  updateNote(id: string, note: Partial<InsertNote>): Promise<SelectNote | undefined>;
+  deleteNote(id: string): Promise<boolean>;
+  
+  // Secrets operations
+  getSecrets(userId: string): Promise<(SelectSecret & { password?: string })[]>;
+  getSecret(id: string): Promise<(SelectSecret & { password?: string }) | undefined>;
+  createSecret(secret: InsertSecret, userId: string): Promise<SelectSecret>;
+  updateSecret(id: string, secret: Partial<InsertSecret>): Promise<SelectSecret | undefined>;
+  deleteSecret(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -543,6 +586,114 @@ export class DatabaseStorage implements IStorage {
       .where(eq(contactForms.id, id))
       .returning();
     return contactForm;
+  }
+
+  // Notes operations
+  async getNotes(userId: string): Promise<SelectNote[]> {
+    return await db
+      .select()
+      .from(notes)
+      .where(eq(notes.userId, userId))
+      .orderBy(desc(notes.isPinned), desc(notes.updatedAt));
+  }
+
+  async getNote(id: string): Promise<SelectNote | undefined> {
+    const [note] = await db
+      .select()
+      .from(notes)
+      .where(eq(notes.id, id));
+    return note;
+  }
+
+  async createNote(noteData: InsertNote, userId: string): Promise<SelectNote> {
+    const [note] = await db
+      .insert(notes)
+      .values({ ...noteData, userId })
+      .returning();
+    return note;
+  }
+
+  async updateNote(id: string, noteData: Partial<InsertNote>): Promise<SelectNote | undefined> {
+    const [note] = await db
+      .update(notes)
+      .set({ ...noteData, updatedAt: new Date() })
+      .where(eq(notes.id, id))
+      .returning();
+    return note;
+  }
+
+  async deleteNote(id: string): Promise<boolean> {
+    const result = await db
+      .delete(notes)
+      .where(eq(notes.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  // Secrets operations
+  async getSecrets(userId: string): Promise<(SelectSecret & { password?: string })[]> {
+    const userSecrets = await db
+      .select()
+      .from(secrets)
+      .where(eq(secrets.userId, userId))
+      .orderBy(desc(secrets.updatedAt));
+    
+    // Decrypt passwords for return
+    return userSecrets.map(secret => ({
+      ...secret,
+      password: secret.encryptedPassword ? decrypt(secret.encryptedPassword) : undefined
+    }));
+  }
+
+  async getSecret(id: string): Promise<(SelectSecret & { password?: string }) | undefined> {
+    const [secret] = await db
+      .select()
+      .from(secrets)
+      .where(eq(secrets.id, id));
+    
+    if (!secret) return undefined;
+    
+    return {
+      ...secret,
+      password: secret.encryptedPassword ? decrypt(secret.encryptedPassword) : undefined
+    };
+  }
+
+  async createSecret(secretData: InsertSecret, userId: string): Promise<SelectSecret> {
+    const encryptedPassword = encrypt(secretData.password);
+    const { password, ...dataWithoutPassword } = secretData;
+    
+    const [secret] = await db
+      .insert(secrets)
+      .values({ 
+        ...dataWithoutPassword, 
+        encryptedPassword, 
+        userId 
+      })
+      .returning();
+    return secret;
+  }
+
+  async updateSecret(id: string, secretData: Partial<InsertSecret>): Promise<SelectSecret | undefined> {
+    const { password, ...updateData } = secretData;
+    const finalUpdateData = { ...updateData, updatedAt: new Date() };
+    
+    if (password) {
+      finalUpdateData.encryptedPassword = encrypt(password);
+    }
+    
+    const [secret] = await db
+      .update(secrets)
+      .set(finalUpdateData)
+      .where(eq(secrets.id, id))
+      .returning();
+    return secret;
+  }
+
+  async deleteSecret(id: string): Promise<boolean> {
+    const result = await db
+      .delete(secrets)
+      .where(eq(secrets.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
   }
 }
 

@@ -215,6 +215,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   sentimentAnalysis: many(sentimentAnalysis),
   platformEvents: many(meetingPlatformEvents),
   documents: many(documents),
+  notes: many(notes),
+  secrets: many(secrets),
 }));
 
 export const clientsRelations = relations(clients, ({ one, many }) => ({
@@ -528,6 +530,89 @@ export type SelectAsteriskConfig = typeof asteriskConfigs.$inferSelect;
 // Contact Form types
 export type InsertContactForm = z.infer<typeof insertContactFormSchema>;
 export type SelectContactForm = typeof contactForms.$inferSelect;
+
+// Notes table for user note-taking
+export const notes = pgTable("notes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  content: text("content").notNull(),
+  tags: jsonb("tags"), // Array of tags for categorization
+  color: varchar("color").default("#ffffff"), // Card background color
+  isPinned: integer("is_pinned").default(0), // 0 = false, 1 = true
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Secrets table for encrypted username/password storage
+export const secrets = pgTable("secrets", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(), // Site name or description
+  website: varchar("website"), // Optional website URL
+  username: varchar("username"), // Can be email or username
+  encryptedPassword: text("encrypted_password").notNull(), // Encrypted password
+  notes: text("notes"), // Additional notes
+  category: varchar("category").default("general"), // 'general', 'work', 'personal', etc.
+  tags: jsonb("tags"), // Array of tags for organization
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Insert schemas for new tables
+export const insertNoteSchema = createInsertSchema(notes).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSecretSchema = createInsertSchema(secrets).omit({
+  id: true,
+  userId: true,
+  encryptedPassword: true, // Will be handled separately for encryption
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  password: z.string().min(1), // Raw password that will be encrypted
+});
+
+// Relations for new tables
+export const notesRelations = relations(notes, ({ one }) => ({
+  user: one(users, {
+    fields: [notes.userId],
+    references: [users.id],
+  }),
+}));
+
+export const secretsRelations = relations(secrets, ({ one }) => ({
+  user: one(users, {
+    fields: [secrets.userId],
+    references: [users.id],
+  }),
+}));
+
+// Update users relations to include notes and secrets
+export const updatedUsersRelations = relations(users, ({ many }) => ({
+  clients: many(clients),
+  meetings: many(meetings),
+  emailThreads: many(emailThreads),
+  recommendations: many(meetingRecommendations),
+  searchIndex: many(searchIndex),
+  checklists: many(meetingChecklists),
+  sentimentAnalysis: many(sentimentAnalysis),
+  platformEvents: many(meetingPlatformEvents),
+  documents: many(documents),
+  notes: many(notes),
+  secrets: many(secrets),
+}));
+
+// Types for new tables
+export type InsertNote = z.infer<typeof insertNoteSchema>;
+export type SelectNote = typeof notes.$inferSelect;
+
+export type InsertSecret = z.infer<typeof insertSecretSchema>;
+export type SelectSecret = typeof secrets.$inferSelect;
 
 // Meeting with client data
 export type MeetingWithClient = Meeting & {
