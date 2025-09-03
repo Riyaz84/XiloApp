@@ -253,6 +253,13 @@ export default function Dashboard() {
         <div className="px-4 sm:px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
+              <button 
+                className="p-2 hover:bg-secondary-100 rounded-lg transition-colors"
+                data-testid="button-menu-toggle"
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+              >
+                <Menu className="w-6 h-6 text-secondary-600" />
+              </button>
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold text-secondary-600">{t('dashboard.title')}</h2>
                 <p className="text-secondary-400 text-xs sm:text-sm">
@@ -435,8 +442,53 @@ export default function Dashboard() {
       </header>
 
 
+      {/* Sidebar Navigation */}
+      <aside className={`fixed inset-y-0 left-0 z-30 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="flex flex-col h-full">
+          {/* Sidebar Header */}
+          <div className="p-6 border-b border-secondary-100">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-secondary-600">Menu</h3>
+              <button 
+                className="p-1 hover:bg-secondary-100 rounded transition-colors"
+                onClick={() => setSidebarOpen(false)}
+              >
+                <X className="w-5 h-5 text-secondary-500" />
+              </button>
+            </div>
+          </div>
+          
+          {/* Navigation Items */}
+          <nav className="flex-1 px-4 py-6 space-y-2">
+            <button
+              onClick={() => {
+                setActiveSection('dashboard');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'dashboard' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-dashboard"
+            >
+              <Home className="w-5 h-5" />
+              <span className="font-medium">Dashboard</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      {/* Sidebar Overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-20 bg-black bg-opacity-50"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Main Content */}
-      <div className="w-full min-h-screen">
+      <div className={`w-full min-h-screen transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : ''}`}>
         <div className="p-4 sm:p-6">
           
         {/* Main Dashboard Content */}
