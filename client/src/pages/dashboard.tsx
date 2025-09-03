@@ -499,6 +499,22 @@ export default function Dashboard() {
             
             <button
               onClick={() => {
+                setActiveSection('timer');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+                activeSection === 'timer' 
+                  ? 'bg-primary-50 text-primary-600 border border-primary-200' 
+                  : 'text-secondary-600 hover:bg-secondary-50'
+              }`}
+              data-testid="nav-timer"
+            >
+              <Clock className="w-5 h-5" />
+              <span className="font-medium">Timer</span>
+            </button>
+            
+            <button
+              onClick={() => {
                 setActiveSection('analytics');
                 setSidebarOpen(false);
               }}
@@ -570,6 +586,12 @@ export default function Dashboard() {
         {activeSection === 'secrets' && (
           <div className="max-w-4xl mx-auto">
             <Secrets />
+          </div>
+        )}
+        
+        {activeSection === 'timer' && (
+          <div className="max-w-4xl mx-auto">
+            <Timer />
           </div>
         )}
         
