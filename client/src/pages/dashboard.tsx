@@ -247,34 +247,36 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
       {/* Header */}
       <header className="bg-white shadow-sm border-b border-secondary-100 sticky top-0 z-20">
-        <div className="px-6 py-4">
+        <div className="px-4 sm:px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <div>
-                <h2 className="text-2xl font-bold text-secondary-600">{t('dashboard.title')}</h2>
-                <p className="text-secondary-400 text-sm">
+                <h2 className="text-xl sm:text-2xl font-bold text-secondary-600">{t('dashboard.title')}</h2>
+                <p className="text-secondary-400 text-xs sm:text-sm">
                   {t('dashboard.welcomeBack')}, {user?.firstName || 'User'}! Here's what's happening today.
                 </p>
               </div>
             </div>
             
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 sm:space-x-4">
               {/* Search */}
-              <div className="relative">
+              <div className="relative hidden sm:block">
                 <input 
                   type="text" 
                   placeholder={t('search.placeholder')} 
-                  className="w-80 pl-10 pr-4 py-2 border border-secondary-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="w-full max-w-80 pl-10 pr-4 py-2 border border-secondary-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   data-testid="input-search"
                 />
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary-400 w-4 h-4" />
               </div>
               
               {/* Language Switcher */}
-              <LanguageSwitcher variant="dashboard" />
+              <div className="hidden sm:block">
+                <LanguageSwitcher variant="dashboard" />
+              </div>
               
               {/* Notifications */}
               <Popover>
@@ -434,15 +436,15 @@ export default function Dashboard() {
 
 
       {/* Main Content */}
-      <div className="w-full">
-        <div className="p-6">
+      <div className="w-full min-h-screen">
+        <div className="p-4 sm:p-6">
           
         {/* Main Dashboard Content */}
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-7xl mx-auto w-full">
         {/* Stats Overview */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-secondary-400 text-sm font-medium">{t('dashboard.todaysMeetings')}</p>
@@ -462,7 +464,7 @@ export default function Dashboard() {
           </Card>
 
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-secondary-400 text-sm font-medium">{t('dashboard.activeClients')}</p>
@@ -482,7 +484,7 @@ export default function Dashboard() {
           </Card>
 
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-secondary-400 text-sm font-medium">{t('dashboard.thisWeek')}</p>
@@ -499,7 +501,7 @@ export default function Dashboard() {
           </Card>
 
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-secondary-400 text-sm font-medium">{t('dashboard.completed')}</p>
@@ -1181,18 +1183,18 @@ export default function Dashboard() {
 
 
         {/* Notes and Secrets Sections */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-6">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
           <Notes />
           <Secrets />
         </div>
 
         {/* Analytics Dashboard */}
-        <div className="mb-6">
+        <div className="mb-4 sm:mb-6">
           <MeetingAnalytics />
         </div>
 
         {/* Recent Meetings Table */}
-        <Card className="mb-6">
+        <Card className="mb-4 sm:mb-6 overflow-hidden">
           <CardHeader className="border-b border-secondary-100">
             <div className="flex items-center justify-between">
               <CardTitle className="text-lg font-semibold text-secondary-600">{t('dashboard.recentMeetings')}</CardTitle>
