@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
-import { insertClientSchema, insertMeetingSchema, insertContactFormSchema, insertNoteSchema, insertSecretSchema } from "@shared/schema";
+import { insertClientSchema, insertDealSchema, insertMeetingSchema, insertContactFormSchema, insertNoteSchema, insertSecretSchema } from "@shared/schema";
 import { hasActiveSubscription, PLANS } from "./subscription";
 import { z } from "zod";
 import { sendEmail, generateMeetingConfirmationEmail } from "./email-service";
@@ -728,41 +728,30 @@ IP: ${ipAddress}
         return res.status(401).json({ message: "Unauthorized - Please log in" });
       }
 
-      // Mock active deals - in real app, this would come from database
-      const deals = [
-        {
-          id: "1",
-          client: "TechCorp",
-          title: "Enterprise Package - TechCorp",
-          value: 25000,
-          probability: 85,
-          closeDate: "2024-12-15",
-          status: "negotiation"
-        },
-        {
-          id: "2",
-          client: "StartupXYZ",
-          title: "Consulting Service - StartupXYZ",
-          value: 12500,
-          probability: 60,
-          closeDate: "2024-12-20",
-          status: "proposal"
-        },
-        {
-          id: "3",
-          client: "DesignCo",
-          title: "Design Partnership - DesignCo",
-          value: 8000,
-          probability: 40,
-          closeDate: "2025-01-05",
-          status: "discovery"
-        }
-      ];
-
+      const deals = await storage.getDeals(userId);
       res.json(deals);
     } catch (error) {
       console.error("Error fetching deals:", error);
       res.status(500).json({ message: "Failed to fetch deals" });
+    }
+  });
+
+  app.post("/api/crm/deals", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const dealData = insertDealSchema.parse(req.body);
+      const deal = await storage.createDeal(dealData, userId);
+      res.status(201).json(deal);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid deal data", errors: error.errors });
+      }
+      console.error("Error creating deal:", error);
+      res.status(500).json({ message: "Failed to create deal" });
     }
   });
 

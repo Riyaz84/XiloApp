@@ -1,6 +1,7 @@
 import {
   users,
   clients,
+  deals,
   meetings,
   meetingChecklists,
   documents,
@@ -12,6 +13,8 @@ import {
   type UpsertUser,
   type Client,
   type InsertClient,
+  type Deal,
+  type InsertDeal,
   type Meeting,
   type InsertMeeting,
   type MeetingWithClient,
@@ -69,6 +72,13 @@ export interface IStorage {
   createClient(client: InsertClient, userId: string): Promise<Client>;
   updateClient(id: string, client: Partial<InsertClient>): Promise<Client | undefined>;
   deleteClient(id: string): Promise<boolean>;
+  
+  // Deal operations
+  getDeals(userId: string): Promise<Deal[]>;
+  getDeal(id: string): Promise<Deal | undefined>;
+  createDeal(deal: InsertDeal, userId: string): Promise<Deal>;
+  updateDeal(id: string, deal: Partial<InsertDeal>): Promise<Deal | undefined>;
+  deleteDeal(id: string): Promise<boolean>;
   
   // Meeting operations
   getMeetings(): Promise<MeetingWithClient[]>;
@@ -219,6 +229,47 @@ export class DatabaseStorage implements IStorage {
     const result = await db
       .delete(clients)
       .where(eq(clients.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  // Deal operations
+  async getDeals(userId: string): Promise<Deal[]> {
+    return await db
+      .select()
+      .from(deals)
+      .where(eq(deals.userId, userId))
+      .orderBy(desc(deals.createdAt));
+  }
+
+  async getDeal(id: string): Promise<Deal | undefined> {
+    const [deal] = await db
+      .select()
+      .from(deals)
+      .where(eq(deals.id, id));
+    return deal;
+  }
+
+  async createDeal(dealData: InsertDeal, userId: string): Promise<Deal> {
+    const [deal] = await db
+      .insert(deals)
+      .values({ ...dealData, userId })
+      .returning();
+    return deal;
+  }
+
+  async updateDeal(id: string, dealData: Partial<InsertDeal>): Promise<Deal | undefined> {
+    const [deal] = await db
+      .update(deals)
+      .set({ ...dealData, updatedAt: new Date() })
+      .where(eq(deals.id, id))
+      .returning();
+    return deal;
+  }
+
+  async deleteDeal(id: string): Promise<boolean> {
+    const result = await db
+      .delete(deals)
+      .where(eq(deals.id, id));
     return result.rowCount ? result.rowCount > 0 : false;
   }
 
