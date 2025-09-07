@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useTimer } from "@/hooks/useTimer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { 
   Play, 
   Pause, 
@@ -36,6 +37,12 @@ export function TabletTimer() {
   });
   const [showCurrentTime, setShowCurrentTime] = useState(() => {
     return localStorage.getItem('showCurrentTime') !== 'false';
+  });
+  const [customBackground, setCustomBackground] = useState(() => {
+    return localStorage.getItem('timerBackground') || 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+  });
+  const [customTextColor, setCustomTextColor] = useState(() => {
+    return localStorage.getItem('timerTextColor') || '#ffffff';
   });
 
   // Update current time every second
@@ -95,12 +102,35 @@ export function TabletTimer() {
     localStorage.setItem('showCurrentTime', newShowTime.toString());
   };
 
+  const handleBackgroundChange = (color: string) => {
+    setCustomBackground(color);
+    localStorage.setItem('timerBackground', color);
+  };
+
+  const handleTextChange = (color: string) => {
+    setCustomTextColor(color);
+    localStorage.setItem('timerTextColor', color);
+  };
+
+  // Auto-adjust timer scale based on duration
+  const getTimerScale = () => {
+    const minutes = Math.floor(time / 60);
+    if (minutes <= 30) return { max: 30, intervals: [0, 5, 10, 15, 20, 25, 30] };
+    if (minutes <= 60) return { max: 60, intervals: [0, 10, 20, 30, 40, 50, 60] };
+    if (minutes <= 120) return { max: 120, intervals: [0, 20, 40, 60, 80, 100, 120] };
+    return { max: 180, intervals: [0, 30, 60, 90, 120, 150, 180] };
+  };
+
+  const timerScale = getTimerScale();
+
   return (
-    <div className={`min-h-screen p-8 flex flex-col transition-colors duration-300 ${
-      isDarkMode 
-        ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white'
-        : 'bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white'
-    }`}>
+    <div 
+      className="min-h-screen p-8 flex flex-col transition-all duration-300"
+      style={{ 
+        background: customBackground,
+        color: customTextColor 
+      }}
+    >
       {/* Header with Current Time and Status */}
       <div className="flex justify-between items-start mb-8">
         {showCurrentTime ? (
@@ -108,7 +138,7 @@ export function TabletTimer() {
             <div className="text-6xl font-bold font-mono mb-2">
               {formatCurrentTime()}
             </div>
-            <div className="text-xl text-blue-200 mb-2">
+            <div className="text-xl mb-2" style={{ color: `${customTextColor}CC` }}>
               {formatCurrentDate()}
             </div>
             <Button
@@ -139,6 +169,12 @@ export function TabletTimer() {
         
         <div className="text-right">
           <div className="flex items-center space-x-3 mb-4">
+            <ColorPicker
+              onBackgroundChange={handleBackgroundChange}
+              onTextChange={handleTextChange}
+              currentBackground={customBackground}
+              currentText={customTextColor}
+            />
             <Button
               onClick={toggleDarkMode}
               size="lg"
@@ -158,7 +194,7 @@ export function TabletTimer() {
             </Badge>
           </div>
           
-          <div className="flex items-center space-x-4 text-blue-200">
+          <div className="flex items-center space-x-4" style={{ color: `${customTextColor}CC` }}>
             <div className="flex items-center space-x-2">
               <Wifi className="w-5 h-5" />
               <span>Connected</span>
@@ -175,14 +211,19 @@ export function TabletTimer() {
       <div className="flex-1 flex flex-col justify-center items-center">
         {/* Timer Display */}
         <div className="text-center mb-12">
-          <div className={`text-[12rem] font-mono font-bold leading-none mb-6 ${getStatusColor()}`}>
+          <div 
+            className="text-[12rem] font-mono font-bold leading-none mb-6 transition-colors duration-300"
+            style={{ 
+              color: isRunning ? (isPaused ? '#fbbf24' : '#10b981') : customTextColor 
+            }}
+          >
             {formatTime(time)}
           </div>
           
           {/* Presenter Info */}
           <div className="flex items-center justify-center space-x-3 mb-8">
-            <User className="w-8 h-8 text-blue-300" />
-            <span className="text-3xl text-blue-200">{presenter}</span>
+            <User className="w-8 h-8" style={{ color: `${customTextColor}CC` }} />
+            <span className="text-3xl" style={{ color: `${customTextColor}CC` }}>{presenter}</span>
           </div>
         </div>
 
@@ -190,29 +231,28 @@ export function TabletTimer() {
         <div className="w-full max-w-4xl mb-12">
           <div className="relative">
             {/* Time markers */}
-            <div className="flex justify-between mb-4 text-lg text-blue-300">
-              {[0, 5, 10, 15, 20, 25, 30].map(minute => (
+            <div className="flex justify-between mb-4 text-lg" style={{ color: `${customTextColor}CC` }}>
+              {timerScale.intervals.map(minute => (
                 <span key={minute}>{minute}:00</span>
               ))}
             </div>
             
             {/* Progress bar background */}
-            <div className="w-full h-4 bg-blue-700 rounded-full overflow-hidden">
+            <div className="w-full h-4 rounded-full overflow-hidden" style={{ backgroundColor: `${customTextColor}33` }}>
               {/* Progress bar fill */}
               <div 
-                className={`h-4 rounded-full transition-all duration-1000 ${
-                  isRunning ? 'bg-green-400' : 'bg-blue-400'
-                }`}
+                className="h-4 rounded-full transition-all duration-1000"
                 style={{ 
-                  width: `${Math.min((time / 1800) * 100, 100)}%` // 30 minutes max
+                  backgroundColor: isRunning ? (isPaused ? '#fbbf24' : '#10b981') : customTextColor,
+                  width: `${Math.min((time / (timerScale.max * 60)) * 100, 100)}%`
                 }}
               />
             </div>
             
             {/* Time markers ticks */}
             <div className="flex justify-between mt-2">
-              {[0, 5, 10, 15, 20, 25, 30].map(minute => (
-                <div key={minute} className="w-px h-4 bg-blue-400" />
+              {timerScale.intervals.map(minute => (
+                <div key={minute} className="w-px h-4" style={{ backgroundColor: `${customTextColor}66` }} />
               ))}
             </div>
           </div>
@@ -268,8 +308,8 @@ export function TabletTimer() {
       </div>
 
       {/* Footer */}
-      <div className="text-center text-blue-300 text-lg">
-        Tablet Timer Display • Full Screen Mode
+      <div className="text-center text-lg" style={{ color: `${customTextColor}99` }}>
+        Tablet Timer Display • Full Screen Mode • Scale: {timerScale.max} min
       </div>
     </div>
   );
