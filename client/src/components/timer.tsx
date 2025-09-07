@@ -267,7 +267,26 @@ export function Timer({ className }: TimerProps) {
     return "running";
   };
 
+  const calculateProgress = () => {
+    if (!targetDuration || targetDuration === 0) return 0;
+    return Math.min((time / targetDuration) * 100, 100);
+  };
+
+  const calculateRemaining = () => {
+    if (!targetDuration) return 0;
+    return Math.max(targetDuration - time, 0);
+  };
+
   const getStatusColor = () => {
+    // Priority: target duration progress colors over status colors
+    if (targetDuration) {
+      const progress = calculateProgress();
+      if (calculateRemaining() === 0) return "text-red-600"; // Red when complete
+      if (progress >= 75) return "text-red-600"; // Red after 75%
+      if (progress >= 50) return "text-yellow-600"; // Yellow after 50%
+    }
+    
+    // Default status colors
     const status = getTimerStatus();
     switch (status) {
       case "running": return "text-green-600";
@@ -560,11 +579,23 @@ export function Timer({ className }: TimerProps) {
                   <div className="text-lg font-medium text-blue-600 dark:text-blue-400">
                     Target: {formatTime(targetDuration)}
                   </div>
-                  <div className="text-lg font-medium text-green-600 dark:text-green-400">
-                    Remaining: {formatTime(getRemainingTime())}
+                  <div className={`text-lg font-medium ${(() => {
+                    const progress = calculateProgress();
+                    if (calculateRemaining() === 0) return "text-red-600 dark:text-red-400";
+                    if (progress >= 75) return "text-red-600 dark:text-red-400";
+                    if (progress >= 50) return "text-yellow-600 dark:text-yellow-400";
+                    return "text-green-600 dark:text-green-400";
+                  })()}`}>
+                    Remaining: {formatTime(calculateRemaining())}
                   </div>
-                  <div className="text-lg font-medium text-purple-600 dark:text-purple-400">
-                    Progress: {getProgress().toFixed(1)}%
+                  <div className={`text-lg font-medium ${(() => {
+                    const progress = calculateProgress();
+                    if (calculateRemaining() === 0) return "text-red-600 dark:text-red-400";
+                    if (progress >= 75) return "text-red-600 dark:text-red-400";
+                    if (progress >= 50) return "text-yellow-600 dark:text-yellow-400";
+                    return "text-purple-600 dark:text-purple-400";
+                  })()}`}>
+                    Progress: {calculateProgress().toFixed(1)}%
                   </div>
                 </div>
               )}
@@ -603,15 +634,20 @@ export function Timer({ className }: TimerProps) {
                       <div className="w-full h-3 bg-gray-200 dark:bg-gray-700 rounded-full shadow-inner">
                         {/* Progress bar fill */}
                         <div 
-                          className={`h-3 rounded-full transition-all duration-1000 shadow-sm ${
-                            targetDuration
-                              ? (getRemainingTime() === 0 ? 'bg-red-500' : 
-                                 isRunning ? (isPaused ? 'bg-amber-400' : 'bg-green-500') : 'bg-blue-400')
-                              : (isRunning ? (isPaused ? 'bg-amber-400' : 'bg-green-500') : 'bg-gray-400')
-                          }`}
+                          className={`h-3 rounded-full transition-all duration-1000 shadow-sm ${(() => {
+                            if (targetDuration) {
+                              const progress = calculateProgress();
+                              if (calculateRemaining() === 0) return 'bg-red-500'; // Red when complete
+                              if (progress >= 75) return 'bg-red-500'; // Red after 75%
+                              if (progress >= 50) return 'bg-yellow-500'; // Yellow after 50%
+                              return isRunning ? (isPaused ? 'bg-amber-400' : 'bg-green-500') : 'bg-blue-400';
+                            } else {
+                              return isRunning ? (isPaused ? 'bg-amber-400' : 'bg-green-500') : 'bg-gray-400';
+                            }
+                          })()}`}
                           style={{ 
                             width: targetDuration 
-                              ? `${getProgress()}%` 
+                              ? `${calculateProgress()}%` 
                               : `${Math.min((time / (intervals * 60)) * 100, 100)}%`
                           }}
                         />
