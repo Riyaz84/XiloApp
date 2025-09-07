@@ -116,13 +116,14 @@ export function TabletTimer() {
   };
 
   const calculateProgress = () => {
-    if (!targetDuration || targetDuration === 0) return 0;
-    return Math.min((time / targetDuration) * 100, 100);
+    const target = targetDuration || 3600; // Default 1 hour
+    if (target === 0) return 0;
+    return Math.min((time / target) * 100, 100);
   };
 
   const calculateRemaining = () => {
-    if (!targetDuration) return 0;
-    return Math.max(targetDuration - time, 0);
+    const target = targetDuration || 3600; // Default 1 hour
+    return Math.max(target - time, 0);
   };
 
   const toggleScaler = () => {
@@ -199,7 +200,7 @@ export function TabletTimer() {
               <BarChart3 className="w-4 h-4" />
             </Button>
           </div>
-          <div className="text-sm font-medium mb-1">Scale: {targetDuration ? `${Math.ceil(targetDuration/60)} min` : 'Auto'}</div>
+          <div className="text-sm font-medium mb-1">Scale: {Math.ceil((targetDuration || 3600)/60)} min</div>
           <div className="text-xs opacity-80">Tablet Timer Display • Full Screen Mode</div>
         </div>
       )}
@@ -207,15 +208,15 @@ export function TabletTimer() {
       {/* Target/Progress/Remaining Display */}
       {(showTarget || showRemaining || showProgress) && (
         <div className="flex justify-center items-center space-x-8 mb-6">
-          {showTarget && targetDuration && (
+          {showTarget && (
             <div className="text-center">
               <div className="text-sm opacity-80" style={{ color: `${customTextColor}BB` }}>Target:</div>
               <div className="text-lg font-semibold" style={{ color: targetColor }}>
-                {formatTime(targetDuration)}
+                {formatTime(targetDuration || 3600)}
               </div>
             </div>
           )}
-          {showRemaining && targetDuration && (
+          {showRemaining && (
             <div className="text-center">
               <div className="text-sm opacity-80" style={{ color: `${customTextColor}BB` }}>Remaining:</div>
               <div className="text-lg font-semibold" style={{ color: remainingColor }}>
@@ -223,7 +224,7 @@ export function TabletTimer() {
               </div>
             </div>
           )}
-          {showProgress && targetDuration && (
+          {showProgress && (
             <div className="text-center">
               <div className="text-sm opacity-80" style={{ color: `${customTextColor}BB` }}>Progress:</div>
               <div className="text-lg font-semibold" style={{ color: progressColor }}>
@@ -387,13 +388,14 @@ export function TabletTimer() {
       </div>
 
       {/* Progress Scaler */}
-      {showScaler && targetDuration && (
+      {showScaler && (
         <div className="absolute bottom-16 left-8 right-8">
           <div className="relative">
             {/* Time markers */}
             <div className="flex justify-between text-xs mb-2" style={{ color: `${customTextColor}88` }}>
               {Array.from({ length: 11 }, (_, i) => {
-                const minutes = (targetDuration / 60) * (i / 10);
+                const target = targetDuration || 3600; // Default 1 hour
+                const minutes = (target / 60) * (i / 10);
                 const totalSeconds = Math.floor(minutes * 60);
                 return (
                   <span key={i}>{formatTime(totalSeconds)}</span>
