@@ -32,7 +32,8 @@ import {
   User,
   Moon,
   Sun,
-  X
+  X,
+  RotateCcw
 } from "lucide-react";
 import type { MeetingWithClient } from "@shared/schema";
 
@@ -175,6 +176,18 @@ export function Timer({ className }: TimerProps) {
   const handleTextChange = (color: string) => {
     setCustomTextColor(color);
     localStorage.setItem('timerTextColor', color);
+  };
+
+  const handleResetTimer = () => {
+    resetTimer();
+    toast({
+      title: "Timer Reset",
+      description: "Timer has been reset to 00:00",
+    });
+  };
+
+  const handleAdjustTime = (minutes: number) => {
+    adjustTimer(minutes);
   };
 
   // Handle stop timer with session save dialog
@@ -412,116 +425,100 @@ export function Timer({ className }: TimerProps) {
           <CardContent className="p-6">
             {/* Current Time Display */}
             {showCurrentTime && (
-              <div className="flex justify-between items-center mb-4 p-3 bg-secondary-50 dark:bg-secondary-800 rounded-lg border">
-                <div className="flex items-center space-x-3">
-                  <Clock className="w-4 h-4 text-secondary-400" />
-                  <div className="text-sm font-medium text-secondary-600 dark:text-secondary-300">
-                    {currentTime.toLocaleTimeString('en-US', {
-                      hour12: true,
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      second: '2-digit'
-                    })}
-                  </div>
-                </div>
-                <div className="flex items-center space-x-4">
-                  <div className="flex items-center space-x-2 text-sm text-secondary-500">
-                    <Users className="w-4 h-4" />
-                    <span>Connected Devices: {connectedDevices}/{maxDevices}</span>
-                  </div>
-                  <Button
-                    onClick={toggleCurrentTime}
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 w-6 p-0 text-secondary-400 hover:text-secondary-600"
-                    data-testid="button-close-current-time"
-                    title="Hide current time"
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
+              <div className="text-center mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <div className="text-lg font-medium text-secondary-600 dark:text-secondary-300">
+                  {currentTime.toLocaleTimeString('en-US', {
+                    hour12: true,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                  })}
                 </div>
               </div>
             )}
             
-            {!showCurrentTime && (
-              <div className="flex justify-end mb-4">
-                <Button
-                  onClick={toggleCurrentTime}
-                  size="sm"
-                  variant="outline"
-                  className="text-xs"
-                  data-testid="button-show-current-time"
-                >
-                  <Clock className="w-3 h-3 mr-1" />
-                  Show Current Time
-                </Button>
-              </div>
-            )}
+            {/* Show Current Time Toggle */}
+            <div className="flex justify-end mb-6">
+              <Button
+                onClick={toggleCurrentTime}
+                size="sm"
+                variant="ghost"
+                className="text-secondary-500 hover:text-secondary-700"
+                data-testid="button-show-current-time"
+              >
+                <Clock className="w-4 h-4 mr-2" />
+                {showCurrentTime ? 'Hide' : 'Show'} Current Time
+              </Button>
+            </div>
 
             {/* Timer Display */}
-            <div className="text-center mb-6">
-              <div className={`text-6xl font-mono font-bold mb-2 ${getStatusColor()}`}>
+            <div className="text-center mb-8">
+              <div className={`text-8xl font-mono font-bold mb-4 ${getStatusColor()}`}>
                 {formatTime(time)}
               </div>
               <div className="flex items-center justify-center space-x-2">
-                <User className="w-4 h-4 text-secondary-400" />
-                <p className="text-secondary-400 text-sm">
+                <User className="w-5 h-5 text-secondary-400" />
+                <p className="text-secondary-500 text-lg">
                   {presenter}
                 </p>
               </div>
             </div>
 
             {/* Progress Bar with Time Markers */}
-            <div className="mb-6">
+            <div className="mb-8">
               <div className="relative">
                 {/* Time markers */}
-                <div className="flex justify-between mb-2 text-xs text-secondary-400">
+                <div className="flex justify-between mb-3 text-sm text-secondary-400 font-medium">
                   {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(minute => (
                     <span key={minute}>{minute}:00</span>
                   ))}
                 </div>
                 
                 {/* Progress bar background */}
-                <div className="w-full h-2 bg-secondary-200 rounded-full">
+                <div className="w-full h-3 bg-gray-200 dark:bg-gray-700 rounded-full shadow-inner">
                   {/* Progress bar fill */}
                   <div 
-                    className={`h-2 rounded-full transition-all duration-1000 ${
-                      isRunning ? 'bg-green-500' : 'bg-secondary-400'
+                    className={`h-3 rounded-full transition-all duration-1000 shadow-sm ${
+                      isRunning 
+                        ? (isPaused ? 'bg-amber-400' : 'bg-green-500') 
+                        : 'bg-gray-400'
                     }`}
                     style={{ 
-                      width: `${Math.min((time / 600) * 100, 100)}%` // 10 minutes max for demo
+                      width: `${Math.min((time / 600) * 100, 100)}%` // 10 minutes max
                     }}
                   />
                 </div>
                 
                 {/* Time markers ticks */}
-                <div className="flex justify-between mt-1">
+                <div className="flex justify-between mt-2">
                   {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(minute => (
-                    <div key={minute} className="w-px h-2 bg-secondary-300" />
+                    <div key={minute} className="w-px h-4 bg-gray-300 dark:bg-gray-600" />
                   ))}
                 </div>
               </div>
             </div>
 
             {/* Enhanced Timer Controls */}
-            <div className="flex justify-center items-center space-x-3 mb-6">
+            <div className="flex justify-center items-center space-x-4 mb-8">
               <Button
-                onClick={() => adjustTimer(-1)}
+                onClick={() => handleAdjustTime(-1)}
                 variant="outline"
-                size="sm"
+                size="lg"
+                className="px-6 py-3 text-lg border-2"
                 data-testid="button-decrease-timer"
               >
-                <Minus className="w-4 h-4" />
+                <Minus className="w-4 h-4 mr-2" />
                 1m
               </Button>
               
               {!isRunning ? (
                 <Button
                   onClick={startTimer}
-                  className="bg-green-500 hover:bg-green-600 text-white px-8"
+                  size="lg"
+                  className="bg-green-500 hover:bg-green-600 text-white px-12 py-3 text-lg font-medium"
                   data-testid="button-start-timer"
                 >
-                  <Play className="w-4 h-4 mr-2" />
+                  <Play className="w-5 h-5 mr-2" />
                   Start
                 </Button>
               ) : (
@@ -529,41 +526,44 @@ export function Timer({ className }: TimerProps) {
                   {isPaused ? (
                     <Button
                       onClick={resumeTimer}
-                      className="bg-green-500 hover:bg-green-600 text-white px-8"
+                      size="lg"
+                      className="bg-green-500 hover:bg-green-600 text-white px-12 py-3 text-lg font-medium"
                       data-testid="button-resume-timer"
                     >
-                      <Play className="w-4 h-4 mr-2" />
+                      <Play className="w-5 h-5 mr-2" />
                       Resume
                     </Button>
                   ) : (
                     <Button
                       onClick={pauseTimer}
-                      className="bg-yellow-500 hover:bg-yellow-600 text-white px-8"
+                      size="lg"
+                      className="bg-amber-500 hover:bg-amber-600 text-white px-12 py-3 text-lg font-medium"
                       data-testid="button-pause-timer"
                     >
-                      <Pause className="w-4 h-4 mr-2" />
+                      <Pause className="w-5 h-5 mr-2" />
                       Pause
                     </Button>
                   )}
                   <Button
                     onClick={handleStopTimer}
-                    variant="destructive"
-                    className="px-8"
+                    size="lg"
+                    className="bg-red-500 hover:bg-red-600 text-white px-12 py-3 text-lg font-medium"
                     data-testid="button-stop-timer"
                   >
-                    <Square className="w-4 h-4 mr-2" />
+                    <Square className="w-5 h-5 mr-2" />
                     Stop
                   </Button>
                 </>
               )}
               
               <Button
-                onClick={() => adjustTimer(1)}
+                onClick={() => handleAdjustTime(1)}
                 variant="outline"
-                size="sm"
+                size="lg"
+                className="px-6 py-3 text-lg border-2"
                 data-testid="button-increase-timer"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 mr-2" />
                 1m
               </Button>
             </div>
