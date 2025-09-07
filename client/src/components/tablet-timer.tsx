@@ -23,11 +23,14 @@ export function TabletTimer() {
     isRunning,
     isPaused,
     time,
+    targetDuration,
     startTimer,
     pauseTimer,
     resumeTimer,
     stopTimer,
-    formatTime
+    formatTime,
+    getRemainingTime,
+    getProgress
   } = useTimer();
   
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -289,6 +292,24 @@ export function TabletTimer() {
             {formatTime(time)}
           </div>
           
+          {/* Target Duration Info */}
+          {targetDuration && (
+            <div className="flex items-center justify-center space-x-8 mb-6">
+              <div className="text-center">
+                <div className="text-2xl font-semibold" style={{ color: '#3b82f6' }}>Target</div>
+                <div className="text-3xl font-mono" style={{ color: '#3b82f6' }}>{formatTime(targetDuration)}</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-semibold" style={{ color: '#10b981' }}>Remaining</div>
+                <div className="text-3xl font-mono" style={{ color: '#10b981' }}>{formatTime(getRemainingTime())}</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-semibold" style={{ color: '#8b5cf6' }}>Progress</div>
+                <div className="text-3xl font-mono" style={{ color: '#8b5cf6' }}>{getProgress().toFixed(1)}%</div>
+              </div>
+            </div>
+          )}
+          
           {/* Presenter Info */}
           <div className="flex items-center justify-center space-x-3 mb-8">
             <User className="w-8 h-8" style={{ color: `${customTextColor}CC` }} />
@@ -312,8 +333,13 @@ export function TabletTimer() {
               <div 
                 className="h-4 rounded-full transition-all duration-1000"
                 style={{ 
-                  backgroundColor: isRunning ? (isPaused ? '#fbbf24' : '#10b981') : customTextColor,
-                  width: `${Math.min((time / (timerScale.max * 60)) * 100, 100)}%`
+                  backgroundColor: targetDuration 
+                    ? (getRemainingTime() === 0 ? '#ef4444' : 
+                       isRunning ? (isPaused ? '#fbbf24' : '#10b981') : '#3b82f6')
+                    : (isRunning ? (isPaused ? '#fbbf24' : '#10b981') : customTextColor),
+                  width: targetDuration 
+                    ? `${getProgress()}%` 
+                    : `${Math.min((time / (timerScale.max * 60)) * 100, 100)}%`
                 }}
               />
             </div>
