@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { useTimer } from "@/hooks/useTimer";
 import { Button } from "@/components/ui/button";
-import { X, Clock } from "lucide-react";
+import { X, Clock, Target, Timer, TrendingUp, BarChart3 } from "lucide-react";
 
 export function TabletTimer() {
-  const { time, isRunning, isPaused, formatTime } = useTimer();
+  const { time, isRunning, isPaused, formatTime, targetDuration } = useTimer();
   
   const [currentTime, setCurrentTime] = useState(new Date());
   const [showCurrentTime, setShowCurrentTime] = useState(() => {
@@ -26,6 +26,30 @@ export function TabletTimer() {
   });
   const [customTextColor, setCustomTextColor] = useState(() => {
     return localStorage.getItem('timerTextColor') || '#ffffff';
+  });
+  const [showScaler, setShowScaler] = useState(() => {
+    return localStorage.getItem('showScaler') !== 'false';
+  });
+  const [showTarget, setShowTarget] = useState(() => {
+    return localStorage.getItem('showTarget') !== 'false';
+  });
+  const [showRemaining, setShowRemaining] = useState(() => {
+    return localStorage.getItem('showRemaining') !== 'false';
+  });
+  const [showProgress, setShowProgress] = useState(() => {
+    return localStorage.getItem('showProgress') !== 'false';
+  });
+  const [targetColor, setTargetColor] = useState(() => {
+    return localStorage.getItem('targetColor') || '#3b82f6';
+  });
+  const [remainingColor, setRemainingColor] = useState(() => {
+    return localStorage.getItem('remainingColor') || '#10b981';
+  });
+  const [progressColor, setProgressColor] = useState(() => {
+    return localStorage.getItem('progressColor') || '#8b5cf6';
+  });
+  const [scalerColor, setScalerColor] = useState(() => {
+    return localStorage.getItem('scalerColor') || '#10b981';
   });
 
   // Update current time every second
@@ -91,6 +115,40 @@ export function TabletTimer() {
     return "Stopped";
   };
 
+  const calculateProgress = () => {
+    if (!targetDuration || targetDuration === 0) return 0;
+    return Math.min((time / targetDuration) * 100, 100);
+  };
+
+  const calculateRemaining = () => {
+    if (!targetDuration) return 0;
+    return Math.max(targetDuration - time, 0);
+  };
+
+  const toggleScaler = () => {
+    const newShow = !showScaler;
+    setShowScaler(newShow);
+    localStorage.setItem('showScaler', newShow.toString());
+  };
+
+  const toggleTarget = () => {
+    const newShow = !showTarget;
+    setShowTarget(newShow);
+    localStorage.setItem('showTarget', newShow.toString());
+  };
+
+  const toggleRemaining = () => {
+    const newShow = !showRemaining;
+    setShowRemaining(newShow);
+    localStorage.setItem('showRemaining', newShow.toString());
+  };
+
+  const toggleProgress = () => {
+    const newShow = !showProgress;
+    setShowProgress(newShow);
+    localStorage.setItem('showProgress', newShow.toString());
+  };
+
   return (
     <div 
       className="min-h-screen flex flex-col items-center justify-center text-white relative"
@@ -99,8 +157,80 @@ export function TabletTimer() {
       {/* Auto-hide overlay */}
       {showOverlay && (
         <div className="absolute top-4 right-4 text-right transition-opacity duration-500" style={{ color: `${customTextColor}BB` }}>
-          <div className="text-sm font-medium mb-1">Scale: 60 min (Auto)</div>
+          <div className="flex items-center justify-end space-x-4 mb-2">
+            <Button
+              onClick={toggleTarget}
+              size="sm"
+              variant="ghost"
+              className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+              data-testid="tablet-toggle-target"
+              title={showTarget ? "Hide target" : "Show target"}
+            >
+              <Target className="w-4 h-4" />
+            </Button>
+            <Button
+              onClick={toggleRemaining}
+              size="sm"
+              variant="ghost"
+              className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+              data-testid="tablet-toggle-remaining"
+              title={showRemaining ? "Hide remaining" : "Show remaining"}
+            >
+              <Timer className="w-4 h-4" />
+            </Button>
+            <Button
+              onClick={toggleProgress}
+              size="sm"
+              variant="ghost"
+              className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+              data-testid="tablet-toggle-progress"
+              title={showProgress ? "Hide progress" : "Show progress"}
+            >
+              <TrendingUp className="w-4 h-4" />
+            </Button>
+            <Button
+              onClick={toggleScaler}
+              size="sm"
+              variant="ghost"
+              className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+              data-testid="tablet-toggle-scaler"
+              title={showScaler ? "Hide scaler" : "Show scaler"}
+            >
+              <BarChart3 className="w-4 h-4" />
+            </Button>
+          </div>
+          <div className="text-sm font-medium mb-1">Scale: {targetDuration ? `${Math.ceil(targetDuration/60)} min` : 'Auto'}</div>
           <div className="text-xs opacity-80">Tablet Timer Display • Full Screen Mode</div>
+        </div>
+      )}
+
+      {/* Target/Progress/Remaining Display */}
+      {(showTarget || showRemaining || showProgress) && (
+        <div className="flex justify-center items-center space-x-8 mb-6">
+          {showTarget && targetDuration && (
+            <div className="text-center">
+              <div className="text-sm opacity-80" style={{ color: `${customTextColor}BB` }}>Target:</div>
+              <div className="text-lg font-semibold" style={{ color: targetColor }}>
+                {formatTime(targetDuration)}
+              </div>
+            </div>
+          )}
+          {showRemaining && targetDuration && (
+            <div className="text-center">
+              <div className="text-sm opacity-80" style={{ color: `${customTextColor}BB` }}>Remaining:</div>
+              <div className="text-lg font-semibold" style={{ color: remainingColor }}>
+                {formatTime(calculateRemaining())}
+              </div>
+            </div>
+          )}
+          {showProgress && targetDuration && (
+            <div className="text-center">
+              <div className="text-sm opacity-80" style={{ color: `${customTextColor}BB` }}>Progress:</div>
+              <div className="text-lg font-semibold" style={{ color: progressColor }}>
+                {calculateProgress().toFixed(1)}%
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -255,6 +385,43 @@ export function TabletTimer() {
           </div>
         )}
       </div>
+
+      {/* Progress Scaler */}
+      {showScaler && targetDuration && (
+        <div className="absolute bottom-16 left-8 right-8">
+          <div className="relative">
+            {/* Time markers */}
+            <div className="flex justify-between text-xs mb-2" style={{ color: `${customTextColor}88` }}>
+              {Array.from({ length: 11 }, (_, i) => {
+                const minutes = (targetDuration / 60) * (i / 10);
+                const totalSeconds = Math.floor(minutes * 60);
+                return (
+                  <span key={i}>{formatTime(totalSeconds)}</span>
+                );
+              })}
+            </div>
+            
+            {/* Progress bar */}
+            <div className="relative h-3 rounded-full" style={{ backgroundColor: `${customTextColor}22` }}>
+              <div 
+                className="absolute top-0 left-0 h-full rounded-full transition-all duration-300"
+                style={{ 
+                  backgroundColor: scalerColor,
+                  width: `${calculateProgress()}%`
+                }}
+              />
+              {/* Progress indicator dot */}
+              <div 
+                className="absolute top-1/2 transform -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white shadow-lg transition-all duration-300"
+                style={{ 
+                  backgroundColor: scalerColor,
+                  left: `calc(${calculateProgress()}% - 8px)`
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Mirror Info */}
       {showMirrorInfo && (
