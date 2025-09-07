@@ -47,6 +47,10 @@ export function TabletTimer() {
   const [showCurrentTime, setShowCurrentTime] = useState(() => {
     return localStorage.getItem('showCurrentTime') !== 'false';
   });
+  const [isAnalogTime, setIsAnalogTime] = useState(() => {
+    return localStorage.getItem('analogTime') === 'true';
+  });
+  const [showOverlay, setShowOverlay] = useState(true);
   const [manualScale, setManualScale] = useState(() => {
     const saved = localStorage.getItem('timerManualScale');
     return saved ? parseInt(saved) : null; // null means auto-scale
@@ -64,6 +68,15 @@ export function TabletTimer() {
       setCurrentTime(new Date());
     }, 1000);
     return () => clearInterval(interval);
+  }, []);
+  
+  // Auto-hide overlay after 4 seconds
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowOverlay(false);
+    }, 4000);
+    
+    return () => clearTimeout(timer);
   }, []);
   
   // Force sync on component mount for tablet view
@@ -169,6 +182,12 @@ export function TabletTimer() {
     setShowCurrentTime(newShowTime);
     localStorage.setItem('showCurrentTime', newShowTime.toString());
   };
+  
+  const toggleAnalogTime = () => {
+    const newIsAnalog = !isAnalogTime;
+    setIsAnalogTime(newIsAnalog);
+    localStorage.setItem('analogTime', newIsAnalog.toString());
+  };
 
   const handleBackgroundChange = (color: string) => {
     setCustomBackground(color);
@@ -242,22 +261,98 @@ export function TabletTimer() {
       <div className="flex justify-between items-start mb-8">
         {showCurrentTime ? (
           <div className="text-left relative">
-            <div className="text-6xl font-bold font-mono mb-2">
-              {formatCurrentTime()}
-            </div>
+            {/* Digital/Analog Clock Display */}
+            {isAnalogTime ? (
+              <div className="flex flex-col items-start">
+                <div className="relative w-48 h-48 mb-4">
+                  {/* Analog Clock */}
+                  <svg viewBox="0 0 200 200" className="w-full h-full">
+                    {/* Clock face */}
+                    <circle cx="100" cy="100" r="90" fill="none" stroke={customTextColor} strokeWidth="4" opacity="0.3" />
+                    
+                    {/* Hour markers */}
+                    {[...Array(12)].map((_, i) => {
+                      const angle = (i * 30) * (Math.PI / 180);
+                      const x1 = 100 + 75 * Math.sin(angle);
+                      const y1 = 100 - 75 * Math.cos(angle);
+                      const x2 = 100 + 85 * Math.sin(angle);
+                      const y2 = 100 - 85 * Math.cos(angle);
+                      return (
+                        <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={customTextColor} strokeWidth="3" opacity="0.8" />
+                      );
+                    })}
+                    
+                    {/* Hour hand */}
+                    <line
+                      x1="100"
+                      y1="100"
+                      x2={100 + 50 * Math.sin((currentTime.getHours() % 12 + currentTime.getMinutes() / 60) * 30 * (Math.PI / 180))}
+                      y2={100 - 50 * Math.cos((currentTime.getHours() % 12 + currentTime.getMinutes() / 60) * 30 * (Math.PI / 180))}
+                      stroke={customTextColor}
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                    />
+                    
+                    {/* Minute hand */}
+                    <line
+                      x1="100"
+                      y1="100"
+                      x2={100 + 70 * Math.sin(currentTime.getMinutes() * 6 * (Math.PI / 180))}
+                      y2={100 - 70 * Math.cos(currentTime.getMinutes() * 6 * (Math.PI / 180))}
+                      stroke={customTextColor}
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                    />
+                    
+                    {/* Second hand */}
+                    <line
+                      x1="100"
+                      y1="100"
+                      x2={100 + 75 * Math.sin(currentTime.getSeconds() * 6 * (Math.PI / 180))}
+                      y2={100 - 75 * Math.cos(currentTime.getSeconds() * 6 * (Math.PI / 180))}
+                      stroke="#ef4444"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                    
+                    {/* Center dot */}
+                    <circle cx="100" cy="100" r="5" fill={customTextColor} />
+                  </svg>
+                </div>
+              </div>
+            ) : (
+              <div className="text-6xl font-bold font-mono mb-2">
+                {formatCurrentTime()}
+              </div>
+            )}
+            
             <div className="text-xl mb-2" style={{ color: `${customTextColor}CC` }}>
               {formatCurrentDate()}
             </div>
-            <Button
-              onClick={toggleCurrentTime}
-              size="sm"
-              variant="ghost"
-              className="absolute top-0 right-0 text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
-              data-testid="tablet-close-current-time"
-              title="Hide current time"
-            >
-              <X className="w-4 h-4" />
-            </Button>
+            
+            {/* Control buttons */}
+            <div className="absolute top-0 right-0 flex space-x-2">
+              <Button
+                onClick={toggleAnalogTime}
+                size="sm"
+                variant="ghost"
+                className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+                data-testid="tablet-toggle-time-format"
+                title={isAnalogTime ? "Switch to digital" : "Switch to analog"}
+              >
+                {isAnalogTime ? <Clock className="w-4 h-4" /> : <div className="w-4 h-4 border-2 border-current rounded-full" />}
+              </Button>
+              <Button
+                onClick={toggleCurrentTime}
+                size="sm"
+                variant="ghost"
+                className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+                data-testid="tablet-close-current-time"
+                title="Hide current time"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="text-left">
@@ -397,19 +492,19 @@ export function TabletTimer() {
         </div>
       </div>
 
-      {/* Scale Display Only */}
-      <div className="flex justify-center mb-4">
-        <div className="text-center">
-          <div className="text-lg" style={{ color: `${customTextColor}CC` }}>
-            Scale: {timerScale.max} min {manualScale === null && '(Auto)'}
+      {/* Auto-hide overlay information */}
+      {showOverlay && (
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-black/20 backdrop-blur-sm transition-opacity duration-500">
+          <div className="text-center">
+            <div className="text-lg mb-2" style={{ color: `${customTextColor}CC` }}>
+              Scale: {timerScale.max} min {manualScale === null && '(Auto)'}
+            </div>
+            <div className="text-lg" style={{ color: `${customTextColor}99` }}>
+              Tablet Timer Display • Full Screen Mode
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* Footer */}
-      <div className="text-center text-lg" style={{ color: `${customTextColor}99` }}>
-        Tablet Timer Display • Full Screen Mode
-      </div>
+      )}
     </div>
   );
 }
