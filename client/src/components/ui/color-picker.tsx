@@ -71,7 +71,7 @@ export function ColorPicker({ onBackgroundChange, onTextChange, currentBackgroun
         onClick={() => setIsOpen(!isOpen)}
         variant="ghost"
         size="lg"
-        className="text-white hover:bg-white/20 px-4 py-2"
+        className="text-white bg-black/20 hover:bg-black/40 px-4 py-2 border border-white/30"
         data-testid="color-picker-toggle"
         title="Customize colors"
       >
