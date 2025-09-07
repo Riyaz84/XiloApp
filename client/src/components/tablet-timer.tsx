@@ -307,8 +307,24 @@ export function TabletTimer() {
           <div 
             className="text-9xl font-black tracking-tighter mb-6 drop-shadow-2xl" 
             style={{ 
-              color: customTextColor,
-              textShadow: `0 8px 32px rgba(0,0,0,0.4), 0 4px 16px ${customTextColor}40`,
+              color: (() => {
+                if (targetDuration) {
+                  const progress = calculateProgress();
+                  if (calculateRemaining() === 0) return '#ef4444'; // Red when complete
+                  if (progress >= 75) return '#ef4444'; // Red after 75%
+                  if (progress >= 50) return '#f59e0b'; // Yellow after 50%
+                }
+                return customTextColor;
+              })(),
+              textShadow: `0 8px 32px rgba(0,0,0,0.4), 0 4px 16px ${(() => {
+                if (targetDuration) {
+                  const progress = calculateProgress();
+                  if (calculateRemaining() === 0) return '#ef444440';
+                  if (progress >= 75) return '#ef444440';
+                  if (progress >= 50) return '#f59e0b40';
+                }
+                return `${customTextColor}40`;
+              })()}`,
               fontFeatureSettings: '"tnum"',
               letterSpacing: '-0.05em'
             }}
@@ -371,10 +387,26 @@ export function TabletTimer() {
                     <div 
                       className="h-4 rounded-full transition-all duration-1000 shadow-lg relative overflow-hidden"
                       style={{ 
-                        background: targetDuration
-                          ? (calculateRemaining() === 0 ? 'linear-gradient(90deg, #ef4444 0%, #dc2626 100%)' : 
-                             isRunning ? (isPaused ? 'linear-gradient(90deg, #f59e0b 0%, #d97706 100%)' : `linear-gradient(90deg, ${scalerColor} 0%, ${scalerColor}CC 100%)`) : 'linear-gradient(90deg, #3b82f6 0%, #2563eb 100%)')
-                          : (isRunning ? (isPaused ? 'linear-gradient(90deg, #f59e0b 0%, #d97706 100%)' : `linear-gradient(90deg, ${scalerColor} 0%, ${scalerColor}CC 100%)`) : 'linear-gradient(90deg, #6b7280 0%, #4b5563 100%)'),
+                        background: (() => {
+                          if (targetDuration) {
+                            const progress = calculateProgress();
+                            if (calculateRemaining() === 0) {
+                              return 'linear-gradient(90deg, #ef4444 0%, #dc2626 100%)'; // Red when time exceeded
+                            } else if (progress >= 75) {
+                              return 'linear-gradient(90deg, #ef4444 0%, #f87171 100%)'; // Red after 75%
+                            } else if (progress >= 50) {
+                              return 'linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%)'; // Yellow after 50%
+                            } else {
+                              return isRunning 
+                                ? (isPaused ? 'linear-gradient(90deg, #f59e0b 0%, #d97706 100%)' : `linear-gradient(90deg, ${scalerColor} 0%, ${scalerColor}CC 100%)`)
+                                : 'linear-gradient(90deg, #3b82f6 0%, #2563eb 100%)';
+                            }
+                          } else {
+                            return isRunning 
+                              ? (isPaused ? 'linear-gradient(90deg, #f59e0b 0%, #d97706 100%)' : `linear-gradient(90deg, ${scalerColor} 0%, ${scalerColor}CC 100%)`)
+                              : 'linear-gradient(90deg, #6b7280 0%, #4b5563 100%)';
+                          }
+                        })(),
                         width: targetDuration 
                           ? `${calculateProgress()}%` 
                           : `${Math.min((time / (intervals * 60)) * 100, 100)}%`,

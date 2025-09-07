@@ -222,24 +222,42 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Timer tick effect with periodic sync
+  // Timer tick effect with periodic sync and auto-stop
   useEffect(() => {
     if (timerState.isRunning && !timerState.isPaused) {
       intervalRef.current = setInterval(() => {
         setTimerState(prev => {
+          let newTime = prev.time;
+          
           // Calculate accurate time based on start time rather than incrementing
           if (prev.startTime) {
             const now = Date.now();
             const elapsedSinceStart = Math.floor((now - prev.startTime) / 1000);
+            newTime = Math.max(0, elapsedSinceStart);
+          } else {
+            // Fallback to increment if no start time
+            newTime = prev.time + 1;
+          }
+
+          // Check if target duration is reached and auto-stop
+          if (prev.targetDuration && newTime >= prev.targetDuration) {
+            // Stop the timer automatically
+            toast({
+              title: "Timer Complete!",
+              description: `Target time of ${Math.floor(prev.targetDuration / 60)}:${(prev.targetDuration % 60).toString().padStart(2, '0')} reached`,
+            });
+            
             return {
               ...prev,
-              time: Math.max(0, elapsedSinceStart)
+              isRunning: false,
+              isPaused: false,
+              time: prev.targetDuration // Set to exact target time
             };
           }
-          // Fallback to increment if no start time
+          
           return {
             ...prev,
-            time: prev.time + 1
+            time: newTime
           };
         });
       }, 1000);
@@ -255,7 +273,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
         clearInterval(intervalRef.current);
       }
     };
-  }, [timerState.isRunning, timerState.isPaused]);
+  }, [timerState.isRunning, timerState.isPaused, toast]);
 
   const formatTime = (seconds: number) => {
     const hours = Math.floor(seconds / 3600);
