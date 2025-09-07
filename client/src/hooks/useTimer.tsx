@@ -96,7 +96,63 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(timerState.sessions));
+    
+    // Dispatch custom event for cross-tab synchronization
+    window.dispatchEvent(new CustomEvent('timer-state-changed', {
+      detail: { state: stateToSave, sessions: timerState.sessions }
+    }));
   }, [timerState]);
+
+  // Listen for cross-tab timer state changes
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const newState = JSON.parse(e.newValue);
+          const sessionsData = localStorage.getItem(SESSIONS_KEY);
+          const sessions = sessionsData ? JSON.parse(sessionsData) : [];
+          
+          // Only update if this is a different tab
+          if (e.storageArea === localStorage) {
+            setTimerState(prev => ({
+              ...newState,
+              sessions
+            }));
+          }
+        } catch (error) {
+          console.error('Failed to sync timer state from storage:', error);
+        }
+      }
+    };
+
+    const handleCustomTimerEvent = (e: CustomEvent) => {
+      // Don't sync if this event was triggered by this same tab
+      if (e.detail && typeof e.detail === 'object') {
+        // Add a small delay to prevent race conditions
+        setTimeout(() => {
+          setTimerState(prev => {
+            const newState = e.detail.state;
+            const sessions = e.detail.sessions || [];
+            
+            // Only update if state actually changed
+            if (JSON.stringify(prev) !== JSON.stringify({ ...newState, sessions })) {
+              return { ...newState, sessions };
+            }
+            return prev;
+          });
+        }, 50);
+      }
+    };
+
+    // Listen for storage events (cross-tab) and custom events (same page)
+    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('timer-state-changed', handleCustomTimerEvent as EventListener);
+    
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('timer-state-changed', handleCustomTimerEvent as EventListener);
+    };
+  }, []);
 
   // Timer tick effect
   useEffect(() => {
