@@ -281,8 +281,14 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       isRunning: false,
       isPaused: false,
       time: 0,
-      startTime: null
+      startTime: null,
+      targetDuration: null
     }));
+    
+    toast({
+      title: "Timer Reset",
+      description: "Timer has been reset to 00:00",
+    });
   };
 
   const saveTimerSession = (
