@@ -152,173 +152,204 @@ export function TabletTimer() {
 
   return (
     <div 
-      className="min-h-screen flex flex-col items-center justify-center text-white relative"
+      className="min-h-screen flex flex-col items-center justify-center text-white relative overflow-hidden"
       style={{ background: customBackground }}
     >
+      {/* Premium Glass Background Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent backdrop-blur-3xl" />
+      
       {/* Auto-hide overlay */}
       {showOverlay && (
-        <div className="absolute top-4 right-4 text-right transition-opacity duration-500" style={{ color: `${customTextColor}BB` }}>
-          <div className="flex items-center justify-end space-x-4 mb-2">
+        <div className="absolute top-6 right-6 text-right transition-all duration-500 z-20 backdrop-blur-md bg-white/10 rounded-2xl p-4 shadow-2xl border border-white/20" style={{ color: `${customTextColor}BB` }}>
+          <div className="flex items-center justify-end space-x-3 mb-3">
             <Button
               onClick={toggleTarget}
               size="sm"
               variant="ghost"
-              className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+              className="text-white/70 hover:text-white hover:bg-white/20 h-10 w-10 p-0 rounded-xl transition-all duration-200"
               data-testid="tablet-toggle-target"
               title={showTarget ? "Hide target" : "Show target"}
             >
-              <Target className="w-4 h-4" />
+              <Target className="w-5 h-5" />
             </Button>
             <Button
               onClick={toggleRemaining}
               size="sm"
               variant="ghost"
-              className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+              className="text-white/70 hover:text-white hover:bg-white/20 h-10 w-10 p-0 rounded-xl transition-all duration-200"
               data-testid="tablet-toggle-remaining"
               title={showRemaining ? "Hide remaining" : "Show remaining"}
             >
-              <Timer className="w-4 h-4" />
+              <Timer className="w-5 h-5" />
             </Button>
             <Button
               onClick={toggleProgress}
               size="sm"
               variant="ghost"
-              className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+              className="text-white/70 hover:text-white hover:bg-white/20 h-10 w-10 p-0 rounded-xl transition-all duration-200"
               data-testid="tablet-toggle-progress"
               title={showProgress ? "Hide progress" : "Show progress"}
             >
-              <TrendingUp className="w-4 h-4" />
+              <TrendingUp className="w-5 h-5" />
             </Button>
             <Button
               onClick={toggleScaler}
               size="sm"
               variant="ghost"
-              className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+              className="text-white/70 hover:text-white hover:bg-white/20 h-10 w-10 p-0 rounded-xl transition-all duration-200"
               data-testid="tablet-toggle-scaler"
               title={showScaler ? "Hide scaler" : "Show scaler"}
             >
-              <BarChart3 className="w-4 h-4" />
+              <BarChart3 className="w-5 h-5" />
             </Button>
           </div>
-          <div className="text-sm font-medium mb-1">Scale: {Math.ceil((targetDuration || 3600)/60)} min</div>
-          <div className="text-xs opacity-80">Tablet Timer Display • Full Screen Mode</div>
+          <div className="text-sm font-semibold mb-1 opacity-90">Scale: {Math.ceil((targetDuration || 3600)/60)} min</div>
+          <div className="text-xs opacity-70 tracking-wide">Premium Timer Display</div>
         </div>
       )}
 
-      {/* Target/Progress/Remaining Display */}
-      {(showTarget || showRemaining || showProgress) && (
-        <div className="flex justify-center items-center space-x-8 mb-6">
-          {showTarget && (
-            <div className="text-center">
-              <div className="text-sm opacity-80" style={{ color: `${customTextColor}BB` }}>Target:</div>
-              <div className="text-lg font-semibold" style={{ color: targetColor }}>
-                {formatTime(targetDuration || 3600)}
+      {/* Premium Content Container */}
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-8 py-12">
+        
+        {/* Target/Progress/Remaining Display - Enhanced */}
+        {(showTarget || showRemaining || showProgress) && (
+          <div className="flex justify-center items-center space-x-12 mb-16">
+            {showTarget && (
+              <div className="text-center backdrop-blur-md bg-white/10 rounded-3xl px-8 py-6 shadow-2xl border border-white/20">
+                <div className="text-base font-medium mb-2 opacity-80 tracking-widest uppercase" style={{ color: `${customTextColor}CC` }}>Target</div>
+                <div className="text-3xl font-bold tracking-tight" style={{ color: targetColor, textShadow: '0 4px 12px rgba(0,0,0,0.3)' }}>
+                  {formatTime(targetDuration || 3600)}
+                </div>
               </div>
-            </div>
-          )}
-          {showRemaining && (
-            <div className="text-center">
-              <div className="text-sm opacity-80" style={{ color: `${customTextColor}BB` }}>Remaining:</div>
-              <div className="text-lg font-semibold" style={{ color: remainingColor }}>
-                {formatTime(calculateRemaining())}
+            )}
+            {showRemaining && (
+              <div className="text-center backdrop-blur-md bg-white/10 rounded-3xl px-8 py-6 shadow-2xl border border-white/20">
+                <div className="text-base font-medium mb-2 opacity-80 tracking-widest uppercase" style={{ color: `${customTextColor}CC` }}>Remaining</div>
+                <div className="text-3xl font-bold tracking-tight" style={{ color: remainingColor, textShadow: '0 4px 12px rgba(0,0,0,0.3)' }}>
+                  {formatTime(calculateRemaining())}
+                </div>
               </div>
-            </div>
-          )}
-          {showProgress && (
-            <div className="text-center">
-              <div className="text-sm opacity-80" style={{ color: `${customTextColor}BB` }}>Progress:</div>
-              <div className="text-lg font-semibold" style={{ color: progressColor }}>
-                {calculateProgress().toFixed(1)}%
+            )}
+            {showProgress && (
+              <div className="text-center backdrop-blur-md bg-white/10 rounded-3xl px-8 py-6 shadow-2xl border border-white/20">
+                <div className="text-base font-medium mb-2 opacity-80 tracking-widest uppercase" style={{ color: `${customTextColor}CC` }}>Progress</div>
+                <div className="text-3xl font-bold tracking-tight" style={{ color: progressColor, textShadow: '0 4px 12px rgba(0,0,0,0.3)' }}>
+                  {calculateProgress().toFixed(1)}%
+                </div>
               </div>
-            </div>
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        )}
 
-      {/* Timer Display */}
-      <div className="text-center mb-8">
-        <div className="text-8xl font-mono font-bold mb-4" style={{ color: customTextColor }}>
-          {formatTime(time)}
+        {/* Main Timer Display - Ultra Premium */}
+        <div className="text-center mb-20">
+          <div 
+            className="text-9xl font-black tracking-tighter mb-6 drop-shadow-2xl" 
+            style={{ 
+              color: customTextColor,
+              textShadow: `0 8px 32px rgba(0,0,0,0.4), 0 4px 16px ${customTextColor}40`,
+              fontFeatureSettings: '"tnum"',
+              letterSpacing: '-0.05em'
+            }}
+          >
+            {formatTime(time)}
+          </div>
+          
+          <div className="backdrop-blur-md bg-white/10 rounded-2xl px-8 py-4 mx-auto w-fit shadow-2xl border border-white/20 mb-6">
+            <div className="text-2xl font-semibold tracking-wide" style={{ color: `${customTextColor}DD` }}>
+              {getTimerStatus()}
+            </div>
+          </div>
+          
+          <div className="backdrop-blur-md bg-white/5 rounded-xl px-6 py-3 mx-auto w-fit shadow-xl border border-white/10">
+            <div className="text-xl font-medium opacity-90 tracking-wider" style={{ color: `${customTextColor}BB` }}>
+              Meeting Presenter
+            </div>
+          </div>
         </div>
-        <div className="text-xl mb-2" style={{ color: `${customTextColor}DD` }}>
-          {getTimerStatus()}
-        </div>
-        <div className="text-lg opacity-75" style={{ color: `${customTextColor}BB` }}>
-          Meeting Presenter
+
+        {/* Premium Progress Bar */}
+        <div className="mb-16 px-4">
+          <div className="relative backdrop-blur-md bg-white/5 rounded-3xl p-8 shadow-2xl border border-white/20">
+            {(() => {
+              // Calculate dynamic scale based on target duration or current time
+              const target = targetDuration || 3600; // Default 1 hour
+              const maxDuration = targetDuration ? Math.ceil(targetDuration / 60) : Math.max(10, Math.ceil(time / 60) + 2);
+              const intervals = maxDuration <= 10 ? 10 : 
+                             maxDuration <= 20 ? 20 : 
+                             maxDuration <= 30 ? 30 : 
+                             maxDuration <= 60 ? 60 : 
+                             Math.ceil(maxDuration / 10) * 10;
+              const stepSize = intervals / 10;
+              const markers = Array.from({ length: 11 }, (_, i) => i * stepSize);
+              
+              return (
+                <>
+                  {/* Time markers */}
+                  <div className="flex justify-between mb-4 text-sm font-semibold tracking-wider opacity-90" style={{ color: `${customTextColor}DD` }}>
+                    {markers.map(minute => (
+                      <span key={minute} className="drop-shadow-lg">{Math.floor(minute)}:{(minute % 1 * 60).toString().padStart(2, '0')}</span>
+                    ))}
+                  </div>
+                  
+                  {/* Progress bar background */}
+                  <div className="w-full h-4 rounded-full shadow-inner relative overflow-hidden" style={{ backgroundColor: `${customTextColor}15`, border: `1px solid ${customTextColor}20` }}>
+                    {/* Progress bar fill with gradient */}
+                    <div 
+                      className="h-4 rounded-full transition-all duration-1000 shadow-lg relative overflow-hidden"
+                      style={{ 
+                        background: targetDuration
+                          ? (calculateRemaining() === 0 ? 'linear-gradient(90deg, #ef4444 0%, #dc2626 100%)' : 
+                             isRunning ? (isPaused ? 'linear-gradient(90deg, #f59e0b 0%, #d97706 100%)' : `linear-gradient(90deg, ${scalerColor} 0%, ${scalerColor}CC 100%)`) : 'linear-gradient(90deg, #3b82f6 0%, #2563eb 100%)')
+                          : (isRunning ? (isPaused ? 'linear-gradient(90deg, #f59e0b 0%, #d97706 100%)' : `linear-gradient(90deg, ${scalerColor} 0%, ${scalerColor}CC 100%)`) : 'linear-gradient(90deg, #6b7280 0%, #4b5563 100%)'),
+                        width: targetDuration 
+                          ? `${calculateProgress()}%` 
+                          : `${Math.min((time / (intervals * 60)) * 100, 100)}%`,
+                        boxShadow: `0 4px 12px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.2)`
+                      }}
+                    >
+                      {/* Shimmer effect */}
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 animate-shimmer" />
+                    </div>
+                  </div>
+                  
+                  {/* Time markers ticks */}
+                  <div className="flex justify-between mt-3">
+                    {markers.map(minute => (
+                      <div key={minute} className="w-0.5 h-6 rounded-full shadow-sm" style={{ backgroundColor: `${customTextColor}60` }} />
+                    ))}
+                  </div>
+                </>
+              );
+            })()}
+          </div>
         </div>
       </div>
 
-      {/* Progress Bar (Always Visible) */}
-      <div className="mb-8 px-8">
-        <div className="relative">
-          {(() => {
-            // Calculate dynamic scale based on target duration or current time
-            const target = targetDuration || 3600; // Default 1 hour
-            const maxDuration = targetDuration ? Math.ceil(targetDuration / 60) : Math.max(10, Math.ceil(time / 60) + 2);
-            const intervals = maxDuration <= 10 ? 10 : 
-                           maxDuration <= 20 ? 20 : 
-                           maxDuration <= 30 ? 30 : 
-                           maxDuration <= 60 ? 60 : 
-                           Math.ceil(maxDuration / 10) * 10;
-            const stepSize = intervals / 10;
-            const markers = Array.from({ length: 11 }, (_, i) => i * stepSize);
-            
-            return (
-              <>
-                {/* Time markers */}
-                <div className="flex justify-between mb-3 text-sm font-medium" style={{ color: `${customTextColor}CC` }}>
-                  {markers.map(minute => (
-                    <span key={minute}>{Math.floor(minute)}:{(minute % 1 * 60).toString().padStart(2, '0')}</span>
-                  ))}
-                </div>
-                
-                {/* Progress bar background */}
-                <div className="w-full h-3 rounded-full shadow-inner" style={{ backgroundColor: `${customTextColor}22` }}>
-                  {/* Progress bar fill */}
-                  <div 
-                    className="h-3 rounded-full transition-all duration-1000 shadow-sm"
-                    style={{ 
-                      backgroundColor: targetDuration
-                        ? (calculateRemaining() === 0 ? '#ef4444' : 
-                           isRunning ? (isPaused ? '#f59e0b' : scalerColor) : '#3b82f6')
-                        : (isRunning ? (isPaused ? '#f59e0b' : scalerColor) : '#6b7280'),
-                      width: targetDuration 
-                        ? `${calculateProgress()}%` 
-                        : `${Math.min((time / (intervals * 60)) * 100, 100)}%`
-                    }}
-                  />
-                </div>
-                
-                {/* Time markers ticks */}
-                <div className="flex justify-between mt-2">
-                  {markers.map(minute => (
-                    <div key={minute} className="w-px h-4" style={{ backgroundColor: `${customTextColor}44` }} />
-                  ))}
-                </div>
-              </>
-            );
-          })()}
-        </div>
-      </div>
-
-      {/* Current Time Display */}
-      <div className="mt-8">
+      {/* Premium Current Time Display */}
+      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-10">
         {showCurrentTime ? (
-          <div className="relative">
+          <div className="relative backdrop-blur-md bg-white/10 rounded-3xl p-6 shadow-2xl border border-white/20">
             {isAnalogTime ? (
-              // Analog Clock
+              // Premium Analog Clock
               <div className="flex flex-col items-center">
-                <svg width="200" height="200" className="mb-4">
-                  {/* Clock face */}
-                  <circle cx="100" cy="100" r="95" fill="none" stroke={`${customTextColor}44`} strokeWidth="2"/>
+                <svg width="160" height="160" className="mb-2 drop-shadow-2xl">
+                  {/* Clock face with gradient */}
+                  <defs>
+                    <radialGradient id="clockFace" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" style={{ stopColor: `${customTextColor}20` }} />
+                      <stop offset="100%" style={{ stopColor: `${customTextColor}10` }} />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="80" cy="80" r="75" fill="url(#clockFace)" stroke={`${customTextColor}60`} strokeWidth="3" className="shadow-inner"/>
                   
                   {/* Hour markers */}
                   {Array.from({ length: is24HourAnalog ? 24 : 12 }, (_, i) => {
                     const angle = (i * (is24HourAnalog ? 15 : 30)) * (Math.PI / 180);
-                    const x1 = 100 + 85 * Math.sin(angle);
-                    const y1 = 100 - 85 * Math.cos(angle);
-                    const x2 = 100 + 90 * Math.sin(angle);
-                    const y2 = 100 - 90 * Math.cos(angle);
+                    const x1 = 80 + 65 * Math.sin(angle);
+                    const y1 = 80 - 65 * Math.cos(angle);
+                    const x2 = 80 + 70 * Math.sin(angle);
+                    const y2 = 80 - 70 * Math.cos(angle);
                     return (
                       <line
                         key={i}
@@ -326,78 +357,91 @@ export function TabletTimer() {
                         y1={y1}
                         x2={x2}
                         y2={y2}
-                        stroke={`${customTextColor}88`}
-                        strokeWidth="2"
+                        stroke={`${customTextColor}AA`}
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        className="drop-shadow-sm"
                       />
                     );
                   })}
 
                   {/* Hour hand */}
                   <line
-                    x1="100"
-                    y1="100"
-                    x2={100 + 50 * Math.sin(((is24HourAnalog ? currentTime.getHours() : currentTime.getHours() % 12) + currentTime.getMinutes() / 60) * (is24HourAnalog ? 15 : 30) * (Math.PI / 180))}
-                    y2={100 - 50 * Math.cos(((is24HourAnalog ? currentTime.getHours() : currentTime.getHours() % 12) + currentTime.getMinutes() / 60) * (is24HourAnalog ? 15 : 30) * (Math.PI / 180))}
+                    x1="80"
+                    y1="80"
+                    x2={80 + 40 * Math.sin(((is24HourAnalog ? currentTime.getHours() : currentTime.getHours() % 12) + currentTime.getMinutes() / 60) * (is24HourAnalog ? 15 : 30) * (Math.PI / 180))}
+                    y2={80 - 40 * Math.cos(((is24HourAnalog ? currentTime.getHours() : currentTime.getHours() % 12) + currentTime.getMinutes() / 60) * (is24HourAnalog ? 15 : 30) * (Math.PI / 180))}
                     stroke={customTextColor}
-                    strokeWidth="6"
+                    strokeWidth="8"
                     strokeLinecap="round"
+                    className="drop-shadow-lg"
                   />
 
                   {/* Minute hand */}
                   <line
-                    x1="100"
-                    y1="100"
-                    x2={100 + 70 * Math.sin((currentTime.getMinutes() + currentTime.getSeconds() / 60) * 6 * (Math.PI / 180))}
-                    y2={100 - 70 * Math.cos((currentTime.getMinutes() + currentTime.getSeconds() / 60) * 6 * (Math.PI / 180))}
+                    x1="80"
+                    y1="80"
+                    x2={80 + 55 * Math.sin((currentTime.getMinutes() + currentTime.getSeconds() / 60) * 6 * (Math.PI / 180))}
+                    y2={80 - 55 * Math.cos((currentTime.getMinutes() + currentTime.getSeconds() / 60) * 6 * (Math.PI / 180))}
                     stroke={customTextColor}
-                    strokeWidth="4"
+                    strokeWidth="6"
                     strokeLinecap="round"
+                    className="drop-shadow-lg"
                   />
 
                   {/* Second hand */}
                   <line
-                    x1="100"
-                    y1="100"
-                    x2={100 + 80 * Math.sin(currentTime.getSeconds() * 6 * (Math.PI / 180))}
-                    y2={100 - 80 * Math.cos(currentTime.getSeconds() * 6 * (Math.PI / 180))}
+                    x1="80"
+                    y1="80"
+                    x2={80 + 60 * Math.sin(currentTime.getSeconds() * 6 * (Math.PI / 180))}
+                    y2={80 - 60 * Math.cos(currentTime.getSeconds() * 6 * (Math.PI / 180))}
                     stroke="#ef4444"
                     strokeWidth="2"
                     strokeLinecap="round"
+                    className="drop-shadow-lg"
                   />
 
                   {/* Center dot */}
-                  <circle cx="100" cy="100" r="4" fill={customTextColor} />
+                  <circle cx="80" cy="80" r="6" fill={customTextColor} className="drop-shadow-lg" />
+                  <circle cx="80" cy="80" r="3" fill="white" />
                 </svg>
               </div>
             ) : (
-              // Digital Clock
-              <div className="text-4xl font-mono font-bold mb-4" style={{ color: customTextColor }}>
+              // Premium Digital Clock
+              <div 
+                className="text-5xl font-black tracking-tight drop-shadow-2xl" 
+                style={{ 
+                  color: customTextColor,
+                  textShadow: `0 4px 16px rgba(0,0,0,0.3)`,
+                  fontFeatureSettings: '"tnum"'
+                }}
+              >
                 {formatCurrentTime()}
               </div>
             )}
 
-            {/* Control buttons */}
-            <div className="absolute top-0 right-0 flex space-x-2">
+            {/* Premium Control buttons */}
+            <div className="absolute -top-3 -right-3 flex space-x-2">
               <Button
                 onClick={toggleAnalogTime}
                 size="sm"
                 variant="ghost"
-                className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+                className="text-white/70 hover:text-white hover:bg-white/30 h-10 w-10 p-0 rounded-xl backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg transition-all duration-200"
                 data-testid="tablet-toggle-time-format"
                 title={isAnalogTime ? "Switch to digital" : "Switch to analog"}
               >
-                {isAnalogTime ? <Clock className="w-4 h-4" /> : <div className="w-4 h-4 border-2 border-current rounded-full" />}
+                {isAnalogTime ? <Clock className="w-5 h-5" /> : <div className="w-5 h-5 border-2 border-current rounded-full" />}
               </Button>
               {isAnalogTime && (
                 <Button
                   onClick={toggle24HourAnalog}
                   size="sm"
                   variant="ghost"
-                  className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+                  className="text-white/70 hover:text-white hover:bg-white/30 h-10 w-10 p-0 rounded-xl backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg transition-all duration-200"
                   data-testid="tablet-toggle-24hour-analog"
                   title={is24HourAnalog ? "Switch to 12-hour" : "Switch to 24-hour"}
                 >
-                  <span className="text-xs font-bold">{is24HourAnalog ? '24' : '12'}</span>
+                  <span className="text-sm font-bold">{is24HourAnalog ? '24' : '12'}</span>
                 </Button>
               )}
               {!isAnalogTime && (
@@ -405,48 +449,45 @@ export function TabletTimer() {
                   onClick={toggle24HourDigital}
                   size="sm"
                   variant="ghost"
-                  className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+                  className="text-white/70 hover:text-white hover:bg-white/30 h-10 w-10 p-0 rounded-xl backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg transition-all duration-200"
                   data-testid="tablet-toggle-24hour-digital"
                   title={is24HourDigital ? "Switch to 12-hour" : "Switch to 24-hour"}
                 >
-                  <span className="text-xs font-bold">{is24HourDigital ? '24' : '12'}</span>
+                  <span className="text-sm font-bold">{is24HourDigital ? '24' : '12'}</span>
                 </Button>
               )}
               <Button
                 onClick={toggleCurrentTime}
                 size="sm"
                 variant="ghost"
-                className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+                className="text-white/70 hover:text-white hover:bg-white/30 h-10 w-10 p-0 rounded-xl backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg transition-all duration-200"
                 data-testid="tablet-close-current-time"
                 title="Hide current time"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </Button>
             </div>
           </div>
         ) : (
-          <div className="text-left">
-            <Button
-              onClick={toggleCurrentTime}
-              size="lg"
-              variant="ghost"
-              className="text-white/60 hover:text-white hover:bg-white/20 w-16 h-16 rounded-full"
-              data-testid="tablet-show-current-time"
-              title="Show current time"
-            >
-              <Clock className="w-8 h-8" />
-            </Button>
-          </div>
+          <Button
+            onClick={toggleCurrentTime}
+            size="lg"
+            variant="ghost"
+            className="text-white/60 hover:text-white hover:bg-white/20 w-20 h-20 rounded-full backdrop-blur-md bg-white/10 border border-white/20 shadow-2xl transition-all duration-300 hover:scale-110"
+            data-testid="tablet-show-current-time"
+            title="Show current time"
+          >
+            <Clock className="w-10 h-10" />
+          </Button>
         )}
       </div>
 
-
-      {/* Mirror Info */}
+      {/* Premium Mirror Info */}
       {showMirrorInfo && (
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 transition-opacity duration-500">
-          <div className="text-center px-6 py-4 rounded-lg" style={{ backgroundColor: `${customTextColor}20` }}>
-            <div className="text-lg font-semibold mb-1" style={{ color: `${customTextColor}DD` }}>Mirror Display</div>
-            <div className="text-sm" style={{ color: `${customTextColor}CC` }}>Controlled from Dashboard Timer</div>
+        <div className="absolute bottom-32 left-1/2 transform -translate-x-1/2 transition-all duration-500 z-5">
+          <div className="text-center px-8 py-4 rounded-2xl backdrop-blur-md bg-white/5 shadow-xl border border-white/10">
+            <div className="text-lg font-bold mb-1 tracking-wide" style={{ color: `${customTextColor}EE` }}>Premium Display</div>
+            <div className="text-sm opacity-80 tracking-wider" style={{ color: `${customTextColor}CC` }}>Synced from Dashboard</div>
           </div>
         </div>
       )}
