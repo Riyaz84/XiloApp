@@ -108,31 +108,57 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     console.log('Timer state updated:', stateToSave);
   }, [timerState]);
 
-  // Simplified cross-tab synchronization
+  // Enhanced cross-tab synchronization with forced reset handling
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
+      if (e.key === STORAGE_KEY) {
         try {
-          const newState = JSON.parse(e.newValue);
-          const sessionsData = localStorage.getItem(SESSIONS_KEY);
-          const sessions = sessionsData ? JSON.parse(sessionsData) : [];
-          
-          console.log('Storage event detected, syncing timer state:', newState);
-          
-          // Update state from other tab
-          setTimerState(prev => {
-            // If timer was running, recalculate current time based on startTime
-            if (newState.isRunning && !newState.isPaused && newState.startTime) {
-              const now = Date.now();
-              const elapsedSinceStart = Math.floor((now - newState.startTime) / 1000);
-              newState.time = Math.max(0, elapsedSinceStart);
+          // Handle complete reset (when newValue exists and shows reset state)
+          if (e.newValue) {
+            const newState = JSON.parse(e.newValue);
+            const sessionsData = localStorage.getItem(SESSIONS_KEY);
+            const sessions = sessionsData ? JSON.parse(sessionsData) : [];
+            
+            console.log('Storage sync - new state:', newState);
+            
+            // Clear any running intervals if reset
+            if (!newState.isRunning && intervalRef.current) {
+              clearInterval(intervalRef.current);
+              intervalRef.current = null;
             }
             
-            return {
-              ...newState,
-              sessions
-            };
-          });
+            // Update state from other tab
+            setTimerState(() => {
+              // If timer was running, recalculate current time based on startTime
+              if (newState.isRunning && !newState.isPaused && newState.startTime) {
+                const now = Date.now();
+                const elapsedSinceStart = Math.floor((now - newState.startTime) / 1000);
+                newState.time = Math.max(0, elapsedSinceStart);
+              }
+              
+              return {
+                ...newState,
+                sessions
+              };
+            });
+          } else if (e.newValue === null) {
+            // Handle localStorage clear (complete reset)
+            console.log('Storage cleared - forcing reset');
+            
+            if (intervalRef.current) {
+              clearInterval(intervalRef.current);
+              intervalRef.current = null;
+            }
+            
+            setTimerState({
+              isRunning: false,
+              isPaused: false,
+              time: 0,
+              startTime: null,
+              targetDuration: null,
+              sessions: []
+            });
+          }
         } catch (error) {
           console.error('Failed to sync timer state from storage:', error);
         }
@@ -276,9 +302,14 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   };
 
   const resetTimer = () => {
-    // Clear localStorage immediately before updating state
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(SESSIONS_KEY);
+    // Clear any existing interval immediately
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    
+    // Clear all timer-related localStorage
+    localStorage.clear();
     
     const resetState = {
       isRunning: false,
@@ -288,26 +319,38 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       targetDuration: null
     };
     
-    // Update local state
-    setTimerState(prev => ({
+    console.log('Force reset timer to:', resetState);
+    
+    // Update local state immediately
+    setTimerState({
       ...resetState,
       sessions: []
-    }));
+    });
     
-    // Force update localStorage with reset state
+    // Update localStorage with fresh state
     localStorage.setItem(STORAGE_KEY, JSON.stringify(resetState));
     localStorage.setItem(SESSIONS_KEY, JSON.stringify([]));
     
-    // Force a storage event to sync other tabs
-    window.dispatchEvent(new StorageEvent('storage', {
-      key: STORAGE_KEY,
-      newValue: JSON.stringify(resetState),
-      storageArea: localStorage
-    }));
+    // Force multiple storage events with slight delays to ensure propagation
+    setTimeout(() => {
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: STORAGE_KEY,
+        newValue: JSON.stringify(resetState),
+        storageArea: localStorage
+      }));
+    }, 50);
+    
+    setTimeout(() => {
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: STORAGE_KEY,
+        newValue: JSON.stringify(resetState),
+        storageArea: localStorage
+      }));
+    }, 100);
     
     toast({
       title: "Timer Reset",
-      description: "Timer has been reset to 00:00",
+      description: "Timer has been reset to 00:00 - refresh tablet view if needed",
     });
   };
 
