@@ -34,8 +34,8 @@ export function TabletTimer() {
     resetKey
   } = useTimer();
   
-  // Force component re-render when reset key changes
-  const displayTime = resetKey ? Math.max(0, time) : 0;
+  // Show correct time: 0 only when just reset, otherwise show actual time
+  const displayTime = isRunning || isPaused || time > 0 ? Math.max(0, time) : 0;
   
   const [currentTime, setCurrentTime] = useState(new Date());
   const [presenter] = useState("Meeting Presenter");
