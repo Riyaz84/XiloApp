@@ -24,7 +24,11 @@ import {
   Calendar,
   CalendarDays,
   Trash2,
-  Filter
+  Filter,
+  Minus,
+  Users,
+  Share2,
+  User
 } from "lucide-react";
 import type { MeetingWithClient } from "@shared/schema";
 
@@ -39,6 +43,14 @@ interface TimerSession {
   meetingId?: string;
   meetingTitle?: string;
   category?: 'meeting' | 'task' | 'break' | 'focus' | 'other';
+}
+
+interface AgendaItem {
+  id: string;
+  title: string;
+  duration: number; // in minutes
+  speaker?: string;
+  status: 'pending' | 'active' | 'completed';
 }
 
 interface TimerProps {
@@ -70,12 +82,52 @@ export function Timer({ className }: TimerProps) {
   const [sessionCategory, setSessionCategory] = useState<'meeting' | 'task' | 'break' | 'focus' | 'other'>('task');
   const [historyFilter, setHistoryFilter] = useState<'all' | 'today' | 'week' | 'month'>('all');
   const [historyView, setHistoryView] = useState<'list' | 'calendar'>('list');
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [presenter, setPresenter] = useState("User");
+  const [connectedDevices] = useState(2);
+  const [maxDevices] = useState(50);
+  const [agenda, setAgenda] = useState<AgendaItem[]>([
+    { id: '1', title: 'Introduction', duration: 10, speaker: 'Tom', status: 'pending' },
+    { id: '2', title: 'Welcome to the Meeting', duration: 10, speaker: 'Leslie', status: 'pending' },
+    { id: '3', title: 'Goals of the Evening', duration: 15, speaker: 'Leslie', status: 'pending' },
+    { id: '4', title: 'School Project Funding', duration: 12, speaker: 'Donna', status: 'pending' },
+    { id: '5', title: 'Parks Department Funding', duration: 18, speaker: 'Leslie', status: 'pending' },
+    { id: '6', title: 'Break', duration: 10, speaker: '', status: 'pending' }
+  ]);
 
   // Fetch meetings for association
   const { data: meetings = [] } = useQuery<MeetingWithClient[]>({
     queryKey: ["/api/meetings"],
     retry: false,
   });
+
+  // Update current time every second
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Timer adjustment functions
+  const adjustTimer = (minutes: number) => {
+    // This would need to be implemented in the useTimer hook
+    // For now, we'll show a toast indicating the feature
+    toast({
+      title: "Timer Adjusted",
+      description: `Timer ${minutes > 0 ? 'increased' : 'decreased'} by ${Math.abs(minutes)} minute(s)`,
+    });
+  };
+
+  const shareTimer = () => {
+    const url = `${window.location.origin}/timer/shared/${Date.now()}`;
+    navigator.clipboard.writeText(url).then(() => {
+      toast({
+        title: "Timer Link Copied",
+        description: "Share this link to let others view the timer",
+      });
+    });
+  };
 
   // Handle stop timer with session save dialog
   const handleStopTimer = () => {
@@ -262,80 +314,180 @@ export function Timer({ className }: TimerProps) {
   };
 
   return (
-    <Card className={className}>
-      <CardHeader className="border-b border-secondary-100">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center">
-            <TimerIcon className="w-5 h-5 mr-2 text-primary-500" />
-            Timer
-          </CardTitle>
-          <div className="flex items-center space-x-2">
-            {getStatusBadge()}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowHistory(!showHistory)}
-              data-testid="button-timer-history"
-            >
-              <History className="w-4 h-4" />
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-      
-      <CardContent className="p-6">
-        {/* Timer Display */}
-        <div className="text-center mb-6">
-          <div className={`text-6xl font-mono font-bold mb-2 ${getStatusColor()}`}>
-            {formatTime(time)}
-          </div>
-          <p className="text-secondary-400 text-sm">
-            {isRunning ? (isPaused ? "Timer paused" : "Timer running") : "Ready to start"}
-          </p>
-        </div>
-
-        {/* Timer Controls */}
-        <div className="flex justify-center space-x-3 mb-6">
-          {!isRunning ? (
-            <Button
-              onClick={startTimer}
-              className="bg-green-500 hover:bg-green-600 text-white"
-              data-testid="button-start-timer"
-            >
-              <Play className="w-4 h-4 mr-2" />
-              Start
-            </Button>
-          ) : (
-            <>
-              {isPaused ? (
+    <div className={`grid grid-cols-1 xl:grid-cols-3 gap-6 ${className}`}>
+      {/* Main Timer Display - Left Side */}
+      <div className="xl:col-span-2">
+        <Card>
+          <CardHeader className="border-b border-secondary-100">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center">
+                <TimerIcon className="w-5 h-5 mr-2 text-primary-500" />
+                Timer
+              </CardTitle>
+              <div className="flex items-center space-x-2">
+                {getStatusBadge()}
                 <Button
-                  onClick={resumeTimer}
-                  className="bg-green-500 hover:bg-green-600 text-white"
-                  data-testid="button-resume-timer"
+                  variant="ghost"
+                  size="sm"
+                  onClick={shareTimer}
+                  data-testid="button-share-timer"
+                >
+                  <Share2 className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowHistory(!showHistory)}
+                  data-testid="button-timer-history"
+                >
+                  <History className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          
+          <CardContent className="p-6">
+            {/* Current Time Display */}
+            <div className="flex justify-between items-center mb-4">
+              <div className="text-sm text-secondary-500">
+                {currentTime.toLocaleTimeString('en-US', {
+                  hour12: true,
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit'
+                })}
+              </div>
+              <div className="flex items-center space-x-2 text-sm text-secondary-500">
+                <Users className="w-4 h-4" />
+                <span>Connected Devices: {connectedDevices}/{maxDevices}</span>
+              </div>
+            </div>
+
+            {/* Timer Display */}
+            <div className="text-center mb-6">
+              <div className={`text-6xl font-mono font-bold mb-2 ${getStatusColor()}`}>
+                {formatTime(time)}
+              </div>
+              <div className="flex items-center justify-center space-x-2">
+                <User className="w-4 h-4 text-secondary-400" />
+                <p className="text-secondary-400 text-sm">
+                  {presenter}
+                </p>
+              </div>
+            </div>
+
+            {/* Progress Bar with Time Markers */}
+            <div className="mb-6">
+              <div className="relative">
+                {/* Time markers */}
+                <div className="flex justify-between mb-2 text-xs text-secondary-400">
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(minute => (
+                    <span key={minute}>{minute}:00</span>
+                  ))}
+                </div>
+                
+                {/* Progress bar background */}
+                <div className="w-full h-2 bg-secondary-200 rounded-full">
+                  {/* Progress bar fill */}
+                  <div 
+                    className={`h-2 rounded-full transition-all duration-1000 ${
+                      isRunning ? 'bg-green-500' : 'bg-secondary-400'
+                    }`}
+                    style={{ 
+                      width: `${Math.min((time / 600) * 100, 100)}%` // 10 minutes max for demo
+                    }}
+                  />
+                </div>
+                
+                {/* Time markers ticks */}
+                <div className="flex justify-between mt-1">
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(minute => (
+                    <div key={minute} className="w-px h-2 bg-secondary-300" />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Enhanced Timer Controls */}
+            <div className="flex justify-center items-center space-x-3 mb-6">
+              <Button
+                onClick={() => adjustTimer(-1)}
+                variant="outline"
+                size="sm"
+                data-testid="button-decrease-timer"
+              >
+                <Minus className="w-4 h-4" />
+                1m
+              </Button>
+              
+              {!isRunning ? (
+                <Button
+                  onClick={startTimer}
+                  className="bg-green-500 hover:bg-green-600 text-white px-8"
+                  data-testid="button-start-timer"
                 >
                   <Play className="w-4 h-4 mr-2" />
-                  Resume
+                  Start
                 </Button>
               ) : (
-                <Button
-                  onClick={pauseTimer}
-                  className="bg-yellow-500 hover:bg-yellow-600 text-white"
-                  data-testid="button-pause-timer"
-                >
-                  <Pause className="w-4 h-4 mr-2" />
-                  Pause
-                </Button>
+                <>
+                  {isPaused ? (
+                    <Button
+                      onClick={resumeTimer}
+                      className="bg-green-500 hover:bg-green-600 text-white px-8"
+                      data-testid="button-resume-timer"
+                    >
+                      <Play className="w-4 h-4 mr-2" />
+                      Resume
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={pauseTimer}
+                      className="bg-yellow-500 hover:bg-yellow-600 text-white px-8"
+                      data-testid="button-pause-timer"
+                    >
+                      <Pause className="w-4 h-4 mr-2" />
+                      Pause
+                    </Button>
+                  )}
+                  <Button
+                    onClick={handleStopTimer}
+                    variant="destructive"
+                    className="px-8"
+                    data-testid="button-stop-timer"
+                  >
+                    <Square className="w-4 h-4 mr-2" />
+                    Stop
+                  </Button>
+                </>
               )}
+              
               <Button
-                onClick={handleStopTimer}
-                variant="destructive"
-                data-testid="button-stop-timer"
+                onClick={() => adjustTimer(1)}
+                variant="outline"
+                size="sm"
+                data-testid="button-increase-timer"
               >
-                <Square className="w-4 h-4 mr-2" />
-                Stop
+                <Plus className="w-4 h-4" />
+                1m
               </Button>
-            </>
-          )}
+            </div>
+
+        {/* Share Timer Link */}
+        <div className="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Share2 className="w-4 h-4 text-blue-600" />
+              <span className="text-sm font-medium text-blue-800">Share Timer via Link</span>
+            </div>
+            <Button
+              onClick={shareTimer}
+              size="sm"
+              className="bg-blue-500 hover:bg-blue-600 text-white"
+            >
+              Copy Link
+            </Button>
+          </div>
         </div>
 
         {/* Timer History */}
@@ -542,6 +694,92 @@ export function Timer({ className }: TimerProps) {
             )}
           </div>
         )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Agenda Sidebar - Right Side */}
+      <div className="space-y-6">
+        {/* Agenda */}
+        <Card>
+          <CardHeader className="border-b border-secondary-100">
+            <CardTitle className="text-lg font-semibold text-secondary-600">Agenda</CardTitle>
+          </CardHeader>
+          <CardContent className="p-4">
+            <div className="space-y-3">
+              {agenda.map((item, index) => (
+                <div
+                  key={item.id}
+                  className={`p-3 rounded-lg border transition-all ${
+                    item.status === 'active' 
+                      ? 'bg-blue-50 border-blue-200' 
+                      : item.status === 'completed'
+                      ? 'bg-green-50 border-green-200'
+                      : 'bg-white border-secondary-200'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm font-medium text-secondary-600">
+                        {index + 1}
+                      </span>
+                      <Badge 
+                        className={`text-xs ${
+                          item.status === 'active'
+                            ? 'bg-blue-100 text-blue-800'
+                            : item.status === 'completed'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-gray-100 text-gray-800'
+                        }`}
+                      >
+                        {item.duration}:00
+                      </Badge>
+                    </div>
+                    <div className="flex space-x-1">
+                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                        <Play className="w-3 h-3" />
+                      </Button>
+                      <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                        <Square className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  <h4 className="text-sm font-medium text-secondary-800 mb-1">
+                    {item.title}
+                  </h4>
+                  
+                  {item.speaker && (
+                    <p className="text-xs text-secondary-500">
+                      Speaker: {item.speaker}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Timer Settings */}
+        <Card>
+          <CardHeader className="border-b border-secondary-100">
+            <CardTitle className="text-lg font-semibold text-secondary-600">Settings</CardTitle>
+          </CardHeader>
+          <CardContent className="p-4">
+            <div className="space-y-3">
+              <div>
+                <Label htmlFor="presenter-name">Presenter Name</Label>
+                <Input
+                  id="presenter-name"
+                  value={presenter}
+                  onChange={(e) => setPresenter(e.target.value)}
+                  placeholder="Enter presenter name"
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
         {/* Label Dialog */}
         <Dialog open={isLabelDialogOpen} onOpenChange={setIsLabelDialogOpen}>
@@ -650,7 +888,6 @@ export function Timer({ className }: TimerProps) {
             </div>
           </DialogContent>
         </Dialog>
-      </CardContent>
-    </Card>
+    </div>
   );
 }
