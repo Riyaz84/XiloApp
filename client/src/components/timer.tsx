@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useTimer } from "@/hooks/useTimer";
+import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import { 
   Play, 
@@ -67,6 +68,7 @@ export function Timer({ className }: TimerProps) {
     isRunning,
     isPaused,
     time,
+    targetDuration,
     sessions,
     startTimer,
     pauseTimer,
@@ -74,9 +76,12 @@ export function Timer({ className }: TimerProps) {
     stopTimer,
     resetTimer,
     adjustTimer,
+    setTargetDuration,
     saveTimerSession,
     deleteSession,
-    formatTime
+    formatTime,
+    getRemainingTime,
+    getProgress
   } = useTimer();
   
   const { toast } = useToast();
@@ -113,6 +118,8 @@ export function Timer({ className }: TimerProps) {
   const [customTextColor, setCustomTextColor] = useState(() => {
     return localStorage.getItem('timerTextColor') || '#ffffff';
   });
+  const [customDuration, setCustomDuration] = useState<string>('');
+  const [showDurationInput, setShowDurationInput] = useState<boolean>(false);
 
   // Fetch meetings for association
   const { data: meetings = [] } = useQuery<MeetingWithClient[]>({
@@ -188,6 +195,31 @@ export function Timer({ className }: TimerProps) {
 
   const handleAdjustTime = (minutes: number) => {
     adjustTimer(minutes);
+  };
+
+  const handleSetDuration = (minutes: number) => {
+    setTargetDuration(minutes * 60);
+    toast({
+      title: "Target Duration Set",
+      description: `Timer target set to ${minutes} minutes`,
+    });
+  };
+
+  const handleCustomDuration = () => {
+    const minutes = parseInt(customDuration);
+    if (minutes > 0) {
+      handleSetDuration(minutes);
+      setCustomDuration('');
+      setShowDurationInput(false);
+    }
+  };
+
+  const clearTargetDuration = () => {
+    setTargetDuration(null);
+    toast({
+      title: "Target Duration Cleared",
+      description: "Timer will run without a target",
+    });
   };
 
   // Handle stop timer with session save dialog
@@ -437,6 +469,71 @@ export function Timer({ className }: TimerProps) {
               </div>
             )}
             
+            {/* Duration Setting Controls */}
+            {!isRunning && (
+              <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-3">Set Timer Duration</h3>
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {[5, 10, 15, 20, 25, 30, 45, 60].map(minutes => (
+                    <Button
+                      key={minutes}
+                      onClick={() => handleSetDuration(minutes)}
+                      size="sm"
+                      variant={targetDuration === minutes * 60 ? "default" : "outline"}
+                      className="text-xs"
+                      data-testid={`button-set-duration-${minutes}m`}
+                    >
+                      {minutes}m
+                    </Button>
+                  ))}
+                  <Button
+                    onClick={() => setShowDurationInput(!showDurationInput)}
+                    size="sm"
+                    variant="outline"
+                    className="text-xs"
+                    data-testid="button-custom-duration"
+                  >
+                    Custom
+                  </Button>
+                  {targetDuration && (
+                    <Button
+                      onClick={clearTargetDuration}
+                      size="sm"
+                      variant="ghost"
+                      className="text-xs text-red-600 hover:text-red-700"
+                      data-testid="button-clear-duration"
+                    >
+                      Clear
+                    </Button>
+                  )}
+                </div>
+                {showDurationInput && (
+                  <div className="flex items-center space-x-2">
+                    <Input
+                      type="number"
+                      placeholder="Minutes"
+                      value={customDuration}
+                      onChange={(e) => setCustomDuration(e.target.value)}
+                      className="w-24"
+                      data-testid="input-custom-duration"
+                    />
+                    <Button
+                      onClick={handleCustomDuration}
+                      size="sm"
+                      data-testid="button-apply-custom-duration"
+                    >
+                      Set
+                    </Button>
+                  </div>
+                )}
+                {targetDuration && (
+                  <div className="mt-2 text-sm text-blue-700 dark:text-blue-300">
+                    Target: {formatTime(targetDuration)}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Show Current Time Toggle */}
             <div className="flex justify-end mb-6">
               <Button
@@ -456,6 +553,19 @@ export function Timer({ className }: TimerProps) {
               <div className={`text-8xl font-mono font-bold mb-4 ${getStatusColor()}`}>
                 {formatTime(time)}
               </div>
+              {targetDuration && (
+                <div className="flex items-center justify-center space-x-6 mb-3">
+                  <div className="text-lg font-medium text-blue-600 dark:text-blue-400">
+                    Target: {formatTime(targetDuration)}
+                  </div>
+                  <div className="text-lg font-medium text-green-600 dark:text-green-400">
+                    Remaining: {formatTime(getRemainingTime())}
+                  </div>
+                  <div className="text-lg font-medium text-purple-600 dark:text-purple-400">
+                    Progress: {getProgress().toFixed(1)}%
+                  </div>
+                </div>
+              )}
               <div className="flex items-center justify-center space-x-2">
                 <User className="w-5 h-5 text-secondary-400" />
                 <p className="text-secondary-500 text-lg">
@@ -479,12 +589,15 @@ export function Timer({ className }: TimerProps) {
                   {/* Progress bar fill */}
                   <div 
                     className={`h-3 rounded-full transition-all duration-1000 shadow-sm ${
-                      isRunning 
-                        ? (isPaused ? 'bg-amber-400' : 'bg-green-500') 
-                        : 'bg-gray-400'
+                      targetDuration
+                        ? (getRemainingTime() === 0 ? 'bg-red-500' : 
+                           isRunning ? (isPaused ? 'bg-amber-400' : 'bg-green-500') : 'bg-blue-400')
+                        : (isRunning ? (isPaused ? 'bg-amber-400' : 'bg-green-500') : 'bg-gray-400')
                     }`}
                     style={{ 
-                      width: `${Math.min((time / 600) * 100, 100)}%` // 10 minutes max
+                      width: targetDuration 
+                        ? `${getProgress()}%` 
+                        : `${Math.min((time / 600) * 100, 100)}%` // 10 minutes max for no target
                     }}
                   />
                 </div>
