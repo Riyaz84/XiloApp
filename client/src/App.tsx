@@ -11,6 +11,7 @@ import Landing from "@/pages/landing";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import TimerPage from "@/pages/timer-page";
+import TabletTimerPage from "@/pages/tablet-timer-page";
 import DocumentsPage from "@/pages/documents-page";
 import Clients from "@/pages/clients";
 import Meetings from "@/pages/meetings";
@@ -86,6 +87,10 @@ function AuthWrapper() {
             <ChatbotWidget />
           </div>
         );
+      }} />
+      <Route path="/timer/tablet" component={() => {
+        if (!isAuthenticated) return <Login />;
+        return <TabletTimerPage />;
       }} />
       <Route path="/documents" component={() => {
         if (!isAuthenticated) return <Login />;

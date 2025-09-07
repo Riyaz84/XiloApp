@@ -483,9 +483,16 @@ export function Timer({ className }: TimerProps) {
             <Button
               onClick={shareTimer}
               size="sm"
-              className="bg-blue-500 hover:bg-blue-600 text-white"
+              className="bg-blue-500 hover:bg-blue-600 text-white mr-2"
             >
               Copy Link
+            </Button>
+            <Button
+              onClick={() => window.open('/timer/tablet', '_blank')}
+              size="sm"
+              className="bg-purple-500 hover:bg-purple-600 text-white"
+            >
+              Tablet View
             </Button>
           </div>
         </div>
