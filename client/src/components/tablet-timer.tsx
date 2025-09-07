@@ -92,23 +92,46 @@ export function TabletTimer() {
     return () => clearTimeout(timer);
   }, []);
   
-  // Force sync on component mount for tablet view
+  // Enhanced tablet sync - listen to storage changes and force refresh
   useEffect(() => {
-    // Add a small delay to ensure TimerProvider is ready
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'persistent-timer-state' && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          console.log('Tablet received storage sync:', parsed);
+          // Force a page refresh to sync timer state
+          window.location.reload();
+        } catch (error) {
+          console.error('Tablet storage sync error:', error);
+        }
+      }
+    };
+    
+    // Listen for storage changes from other tabs
+    window.addEventListener('storage', handleStorageChange);
+    
+    // Force sync on mount
     const syncTimer = setTimeout(() => {
       try {
         const savedState = localStorage.getItem('persistent-timer-state');
         if (savedState) {
           const parsed = JSON.parse(savedState);
-          console.log('Tablet view force sync on mount:', parsed);
+          console.log('Tablet mount sync:', parsed);
+          if (parsed.isRunning && !isRunning) {
+            // Timer is running on dashboard but not on tablet - force refresh
+            window.location.reload();
+          }
         }
       } catch (error) {
         console.error('Tablet sync error:', error);
       }
-    }, 100);
+    }, 500);
     
-    return () => clearTimeout(syncTimer);
-  }, []);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      clearTimeout(syncTimer);
+    };
+  }, [isRunning]);
 
   // Keyboard controls for scale adjustment
   useEffect(() => {
