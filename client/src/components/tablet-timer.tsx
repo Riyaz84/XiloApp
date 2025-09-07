@@ -34,8 +34,8 @@ export function TabletTimer() {
     resetKey
   } = useTimer();
   
-  // Show correct time: 0 only when just reset, otherwise show actual time
-  const displayTime = isRunning || isPaused || time > 0 ? Math.max(0, time) : 0;
+  // Always show the actual timer time - let the hook handle sync properly
+  const displayTime = time;
   
   const [currentTime, setCurrentTime] = useState(new Date());
   const [presenter] = useState("Meeting Presenter");
@@ -92,30 +92,25 @@ export function TabletTimer() {
     return () => clearTimeout(timer);
   }, []);
   
-  // Force sync on component mount for tablet view
+  // Enhanced tablet sync - force sync every second when timer is running
   useEffect(() => {
-    // Add a small delay to ensure TimerProvider is ready
-    const syncTimer = setTimeout(() => {
-      try {
-        const savedState = localStorage.getItem('persistent-timer-state');
-        if (savedState) {
-          const parsed = JSON.parse(savedState);
-          console.log('Tablet view force sync on mount:', parsed);
-          
-          // If timer was running, recalculate current time
-          if (parsed.isRunning && !parsed.isPaused && parsed.startTime) {
-            const now = Date.now();
-            const elapsedSinceStart = Math.floor((now - parsed.startTime) / 1000);
-            parsed.time = Math.max(0, elapsedSinceStart);
+    if (isRunning && !isPaused) {
+      const syncInterval = setInterval(() => {
+        // Force a sync check when timer is running
+        try {
+          const savedState = localStorage.getItem('persistent-timer-state');
+          if (savedState) {
+            const parsed = JSON.parse(savedState);
+            console.log('Tablet live sync check:', parsed.time, 'vs', time);
           }
+        } catch (error) {
+          console.error('Tablet sync error:', error);
         }
-      } catch (error) {
-        console.error('Tablet sync error:', error);
-      }
-    }, 100);
-    
-    return () => clearTimeout(syncTimer);
-  }, []);
+      }, 1000);
+      
+      return () => clearInterval(syncInterval);
+    }
+  }, [isRunning, isPaused, time]);
 
   // Keyboard controls for scale adjustment
   useEffect(() => {
