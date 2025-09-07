@@ -248,6 +248,59 @@ export function TabletTimer() {
         </div>
       </div>
 
+      {/* Progress Bar (Always Visible) */}
+      <div className="mb-8 px-8">
+        <div className="relative">
+          {(() => {
+            // Calculate dynamic scale based on target duration or current time
+            const target = targetDuration || 3600; // Default 1 hour
+            const maxDuration = targetDuration ? Math.ceil(targetDuration / 60) : Math.max(10, Math.ceil(time / 60) + 2);
+            const intervals = maxDuration <= 10 ? 10 : 
+                           maxDuration <= 20 ? 20 : 
+                           maxDuration <= 30 ? 30 : 
+                           maxDuration <= 60 ? 60 : 
+                           Math.ceil(maxDuration / 10) * 10;
+            const stepSize = intervals / 10;
+            const markers = Array.from({ length: 11 }, (_, i) => i * stepSize);
+            
+            return (
+              <>
+                {/* Time markers */}
+                <div className="flex justify-between mb-3 text-sm font-medium" style={{ color: `${customTextColor}CC` }}>
+                  {markers.map(minute => (
+                    <span key={minute}>{Math.floor(minute)}:{(minute % 1 * 60).toString().padStart(2, '0')}</span>
+                  ))}
+                </div>
+                
+                {/* Progress bar background */}
+                <div className="w-full h-3 rounded-full shadow-inner" style={{ backgroundColor: `${customTextColor}22` }}>
+                  {/* Progress bar fill */}
+                  <div 
+                    className="h-3 rounded-full transition-all duration-1000 shadow-sm"
+                    style={{ 
+                      backgroundColor: targetDuration
+                        ? (calculateRemaining() === 0 ? '#ef4444' : 
+                           isRunning ? (isPaused ? '#f59e0b' : scalerColor) : '#3b82f6')
+                        : (isRunning ? (isPaused ? '#f59e0b' : scalerColor) : '#6b7280'),
+                      width: targetDuration 
+                        ? `${calculateProgress()}%` 
+                        : `${Math.min((time / (intervals * 60)) * 100, 100)}%`
+                    }}
+                  />
+                </div>
+                
+                {/* Time markers ticks */}
+                <div className="flex justify-between mt-2">
+                  {markers.map(minute => (
+                    <div key={minute} className="w-px h-4" style={{ backgroundColor: `${customTextColor}44` }} />
+                  ))}
+                </div>
+              </>
+            );
+          })()}
+        </div>
+      </div>
+
       {/* Current Time Display */}
       <div className="mt-8">
         {showCurrentTime ? (
@@ -387,60 +440,6 @@ export function TabletTimer() {
         )}
       </div>
 
-      {/* Progress Bar from Dashboard */}
-      {showScaler && (
-        <div className="absolute bottom-16 left-8 right-8">
-          <div className="relative">
-            {(() => {
-              // Calculate dynamic scale based on target duration or current time
-              const target = targetDuration || 3600; // Default 1 hour
-              const maxDuration = targetDuration ? Math.ceil(targetDuration / 60) : Math.max(10, Math.ceil(time / 60) + 2);
-              const intervals = maxDuration <= 10 ? 10 : 
-                             maxDuration <= 20 ? 20 : 
-                             maxDuration <= 30 ? 30 : 
-                             maxDuration <= 60 ? 60 : 
-                             Math.ceil(maxDuration / 10) * 10;
-              const stepSize = intervals / 10;
-              const markers = Array.from({ length: 11 }, (_, i) => i * stepSize);
-              
-              return (
-                <>
-                  {/* Time markers */}
-                  <div className="flex justify-between mb-3 text-sm font-medium" style={{ color: `${customTextColor}CC` }}>
-                    {markers.map(minute => (
-                      <span key={minute}>{Math.floor(minute)}:{(minute % 1 * 60).toString().padStart(2, '0')}</span>
-                    ))}
-                  </div>
-                  
-                  {/* Progress bar background */}
-                  <div className="w-full h-3 rounded-full shadow-inner" style={{ backgroundColor: `${customTextColor}22` }}>
-                    {/* Progress bar fill */}
-                    <div 
-                      className="h-3 rounded-full transition-all duration-1000 shadow-sm"
-                      style={{ 
-                        backgroundColor: targetDuration
-                          ? (calculateRemaining() === 0 ? '#ef4444' : 
-                             isRunning ? (isPaused ? '#f59e0b' : scalerColor) : '#3b82f6')
-                          : (isRunning ? (isPaused ? '#f59e0b' : scalerColor) : '#6b7280'),
-                        width: targetDuration 
-                          ? `${calculateProgress()}%` 
-                          : `${Math.min((time / (intervals * 60)) * 100, 100)}%`
-                      }}
-                    />
-                  </div>
-                  
-                  {/* Time markers ticks */}
-                  <div className="flex justify-between mt-2">
-                    {markers.map(minute => (
-                      <div key={minute} className="w-px h-4" style={{ backgroundColor: `${customTextColor}44` }} />
-                    ))}
-                  </div>
-                </>
-              );
-            })()}
-          </div>
-        </div>
-      )}
 
       {/* Mirror Info */}
       {showMirrorInfo && (
