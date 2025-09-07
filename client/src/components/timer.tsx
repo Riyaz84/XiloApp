@@ -36,6 +36,7 @@ import {
   RotateCcw
 } from "lucide-react";
 import type { MeetingWithClient } from "@shared/schema";
+import { useLanguage } from "@/lib/i18n";
 
 interface TimerSession {
   id: string;
@@ -84,6 +85,7 @@ export function Timer({ className }: TimerProps) {
     getProgress
   } = useTimer();
   
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [isLabelDialogOpen, setIsLabelDialogOpen] = useState(false);
   const [sessionLabel, setSessionLabel] = useState("");
@@ -99,6 +101,7 @@ export function Timer({ className }: TimerProps) {
   });
   const [connectedDevices] = useState(2);
   const [maxDevices] = useState(50);
+  const [hasPlayedRedAlert, setHasPlayedRedAlert] = useState(false);
   const [notes, setNotes] = useState<NotesItem[]>([
     { id: '1', title: 'Introduction', duration: 10, speaker: 'Tom', status: 'pending' },
     { id: '2', title: 'Welcome to the Meeting', duration: 10, speaker: 'Leslie', status: 'pending' },
@@ -136,6 +139,44 @@ export function Timer({ className }: TimerProps) {
     }, 1000);
     return () => clearInterval(interval);
   }, []);
+
+  // Sound alert effect when timer turns red (75% progress or completion)
+  useEffect(() => {
+    if (!isRunning || !targetDuration) {
+      setHasPlayedRedAlert(false);
+      return;
+    }
+
+    const progress = calculateProgress();
+    const shouldPlayAlert = progress >= 75 && !hasPlayedRedAlert;
+    
+    if (shouldPlayAlert) {
+      setHasPlayedRedAlert(true);
+      // Play alert sound
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const beepTone = (frequency: number, duration: number) => {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+        oscillator.type = 'sine';
+        
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + duration);
+      };
+      
+      // Play a three-tone alert
+      beepTone(800, 0.2);
+      setTimeout(() => beepTone(1000, 0.2), 200);
+      setTimeout(() => beepTone(800, 0.4), 400);
+    }
+  }, [time, isRunning, targetDuration, hasPlayedRedAlert]);
 
 
   const shareTimer = () => {
@@ -687,7 +728,7 @@ export function Timer({ className }: TimerProps) {
                     data-testid="button-start-timer"
                   >
                     <Play className="w-5 h-5 mr-2" />
-                    Start
+  {t('timer.start')}
                   </Button>
                   <Button
                     onClick={resetTimer}
@@ -696,7 +737,7 @@ export function Timer({ className }: TimerProps) {
                     data-testid="button-reset-timer-idle"
                   >
                     <RotateCcw className="w-5 h-5 mr-2" />
-                    Reset
+{t('timer.reset')}
                   </Button>
                 </>
               ) : (
@@ -709,7 +750,7 @@ export function Timer({ className }: TimerProps) {
                       data-testid="button-resume-timer"
                     >
                       <Play className="w-5 h-5 mr-2" />
-                      Resume
+{t('timer.resume')}
                     </Button>
                   ) : (
                     <Button
@@ -719,7 +760,7 @@ export function Timer({ className }: TimerProps) {
                       data-testid="button-pause-timer"
                     >
                       <Pause className="w-5 h-5 mr-2" />
-                      Pause
+{t('timer.pause')}
                     </Button>
                   )}
                   <Button
@@ -729,7 +770,7 @@ export function Timer({ className }: TimerProps) {
                     data-testid="button-stop-timer"
                   >
                     <Square className="w-5 h-5 mr-2" />
-                    Stop
+{t('timer.stop')}
                   </Button>
                   <Button
                     onClick={resetTimer}
@@ -738,7 +779,7 @@ export function Timer({ className }: TimerProps) {
                     data-testid="button-reset-timer"
                   >
                     <RotateCcw className="w-5 h-5 mr-2" />
-                    Reset
+{t('timer.reset')}
                   </Button>
                 </>
               )}
