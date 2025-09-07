@@ -6,6 +6,9 @@ import { X, Clock, Target, Timer, TrendingUp, BarChart3 } from "lucide-react";
 export function TabletTimer() {
   const { time, isRunning, isPaused, formatTime, targetDuration } = useTimer();
   
+  // Debug logging to see if timer values are being received
+  console.log('🔄 TabletTimer render:', { time, isRunning, isPaused, targetDuration });
+  
   const [currentTime, setCurrentTime] = useState(new Date());
   const [showCurrentTime, setShowCurrentTime] = useState(() => {
     return localStorage.getItem('showCurrentTime') !== 'false';
