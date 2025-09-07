@@ -44,6 +44,7 @@ interface TimerContextType {
   setTargetDuration: (seconds: number | null) => void;
   saveTimerSession: (label: string, description?: string, meetingId?: string, category?: 'meeting' | 'task' | 'break' | 'focus' | 'other') => void;
   deleteSession: (sessionId: string) => void;
+  forceSync: () => void;
   
   // Utility
   formatTime: (seconds: number) => string;
@@ -434,6 +435,44 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       targetDuration: seconds
     }));
   };
+  
+  const forceSync = () => {
+    try {
+      const currentState = {
+        isRunning: timerState.isRunning,
+        isPaused: timerState.isPaused,
+        time: timerState.time,
+        startTime: timerState.startTime,
+        targetDuration: timerState.targetDuration,
+        resetKey: timerState.resetKey
+      };
+      
+      console.log('Manual sync triggered:', currentState);
+      
+      // Update localStorage
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(currentState));
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify(timerState.sessions));
+      
+      // Force storage event to all tabs
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: STORAGE_KEY,
+        newValue: JSON.stringify(currentState),
+        storageArea: localStorage
+      }));
+      
+      toast({
+        title: "Manual Sync",
+        description: "Timer synchronized across all tabs",
+      });
+    } catch (error) {
+      console.error('Manual sync failed:', error);
+      toast({
+        title: "Sync Error",
+        description: "Failed to sync timer",
+        variant: "destructive"
+      });
+    }
+  };
 
   const getRemainingTime = () => {
     if (!timerState.targetDuration) return 0;
@@ -462,6 +501,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     setTargetDuration,
     saveTimerSession,
     deleteSession,
+    forceSync,
     formatTime,
     getRemainingTime,
     getProgress

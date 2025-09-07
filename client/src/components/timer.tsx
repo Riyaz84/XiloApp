@@ -78,6 +78,7 @@ export function Timer({ className }: TimerProps) {
     setTargetDuration,
     saveTimerSession,
     deleteSession,
+    forceSync,
     formatTime,
     getRemainingTime,
     getProgress
@@ -725,6 +726,16 @@ export function Timer({ className }: TimerProps) {
               className="bg-purple-500 hover:bg-purple-600 text-white"
             >
               Tablet View
+            </Button>
+            <Button
+              onClick={forceSync}
+              size="sm"
+              variant="outline"
+              className="border-blue-500 text-blue-600 hover:bg-blue-50"
+              title="Force sync timer across all tabs"
+              data-testid="button-manual-sync"
+            >
+              🔄 Sync
             </Button>
           </div>
         </div>
