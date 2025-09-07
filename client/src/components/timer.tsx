@@ -68,6 +68,7 @@ export function Timer({ className }: TimerProps) {
     resumeTimer,
     stopTimer,
     resetTimer,
+    adjustTimer,
     saveTimerSession,
     deleteSession,
     formatTime
@@ -109,15 +110,6 @@ export function Timer({ className }: TimerProps) {
     return () => clearInterval(interval);
   }, []);
 
-  // Timer adjustment functions
-  const adjustTimer = (minutes: number) => {
-    // This would need to be implemented in the useTimer hook
-    // For now, we'll show a toast indicating the feature
-    toast({
-      title: "Timer Adjusted",
-      description: `Timer ${minutes > 0 ? 'increased' : 'decreased'} by ${Math.abs(minutes)} minute(s)`,
-    });
-  };
 
   const shareTimer = () => {
     const url = `${window.location.origin}/timer/shared/${Date.now()}`;

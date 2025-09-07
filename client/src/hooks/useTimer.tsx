@@ -36,6 +36,7 @@ interface TimerContextType {
   resumeTimer: () => void;
   stopTimer: () => void;
   resetTimer: () => void;
+  adjustTimer: (minutes: number) => void;
   saveTimerSession: (label: string, description?: string, meetingId?: string, category?: 'meeting' | 'task' | 'break' | 'focus' | 'other') => void;
   deleteSession: (sessionId: string) => void;
   
@@ -228,6 +229,31 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const adjustTimer = (minutes: number) => {
+    const secondsToAdd = minutes * 60;
+    
+    setTimerState(prev => {
+      const newTime = Math.max(0, prev.time + secondsToAdd);
+      
+      // If timer is running, we need to adjust the start time to maintain consistency
+      let newStartTime = prev.startTime;
+      if (prev.isRunning && prev.startTime) {
+        newStartTime = prev.startTime - (secondsToAdd * 1000);
+      }
+      
+      return {
+        ...prev,
+        time: newTime,
+        startTime: newStartTime
+      };
+    });
+
+    toast({
+      title: "Timer Adjusted",
+      description: `Timer ${minutes > 0 ? 'increased' : 'decreased'} by ${Math.abs(minutes)} minute(s)`,
+    });
+  };
+
   const contextValue: TimerContextType = {
     isRunning: timerState.isRunning,
     isPaused: timerState.isPaused,
@@ -239,6 +265,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     resumeTimer,
     stopTimer,
     resetTimer,
+    adjustTimer,
     saveTimerSession,
     deleteSession,
     formatTime
