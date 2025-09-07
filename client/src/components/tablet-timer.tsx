@@ -179,7 +179,7 @@ export function TabletTimer() {
   };
 
   const timerScale = getTimerScale();
-  const scaleOptions = [30, 60, 120, 180];
+  const scaleOptions = [10, 20, 30, 60, 120, 180];
   
   const adjustScale = (direction: 'left' | 'right') => {
     const currentIndex = scaleOptions.indexOf(timerScale.max);
