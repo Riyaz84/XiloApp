@@ -95,10 +95,10 @@ export function TabletTimer() {
     return () => clearTimeout(timer);
   }, []);
   
-  // Simple tablet sync - let the useTimer hook handle everything
+  // Debug: log timer values to check if context is working
   useEffect(() => {
-    console.log('Tablet timer mounted, relying on useTimer hook for sync');
-  }, []);
+    console.log('Tablet timer state:', { time, isRunning, isPaused, displayTime });
+  }, [time, isRunning, isPaused, displayTime]);
 
   // Keyboard controls for scale adjustment
   useEffect(() => {
