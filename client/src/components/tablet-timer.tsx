@@ -127,14 +127,13 @@ export function TabletTimer() {
   };
 
   const calculateProgress = () => {
-    const target = targetDuration || 3600; // Default 1 hour
-    if (target === 0) return 0;
-    return Math.min((time / target) * 100, 100);
+    if (!targetDuration || targetDuration === 0) return 0;
+    return Math.min((time / targetDuration) * 100, 100);
   };
 
   const calculateRemaining = () => {
-    const target = targetDuration || 3600; // Default 1 hour
-    return Math.max(target - time, 0);
+    if (!targetDuration) return 0;
+    return Math.max(targetDuration - time, 0);
   };
 
   const toggleScaler = () => {
@@ -334,23 +333,35 @@ export function TabletTimer() {
         <div className="mb-16 px-4">
           <div className="relative backdrop-blur-md bg-white/5 rounded-3xl p-8 shadow-2xl border border-white/20">
             {(() => {
-              // Calculate dynamic scale based on target duration or current time
-              const target = targetDuration || 3600; // Default 1 hour
-              const maxDuration = targetDuration ? Math.ceil(targetDuration / 60) : Math.max(10, Math.ceil(time / 60) + 2);
-              const intervals = maxDuration <= 10 ? 10 : 
-                             maxDuration <= 20 ? 20 : 
-                             maxDuration <= 30 ? 30 : 
-                             maxDuration <= 60 ? 60 : 
-                             Math.ceil(maxDuration / 10) * 10;
-              const stepSize = intervals / 10;
-              const markers = Array.from({ length: 11 }, (_, i) => i * stepSize);
+              // Calculate scale based on target duration when available, otherwise dynamic
+              let maxDurationMinutes: number, intervals: number, stepSize: number, markers: number[];
+              
+              if (targetDuration) {
+                // Use exact target duration for scaling
+                maxDurationMinutes = Math.ceil(targetDuration / 60);
+                intervals = maxDurationMinutes;
+                stepSize = intervals / 10;
+                markers = Array.from({ length: 11 }, (_, i) => i * stepSize);
+              } else {
+                // Dynamic scaling when no target is set
+                maxDurationMinutes = Math.max(10, Math.ceil(time / 60) + 2);
+                intervals = maxDurationMinutes <= 10 ? 10 : 
+                           maxDurationMinutes <= 20 ? 20 : 
+                           maxDurationMinutes <= 30 ? 30 : 
+                           maxDurationMinutes <= 60 ? 60 : 
+                           Math.ceil(maxDurationMinutes / 10) * 10;
+                stepSize = intervals / 10;
+                markers = Array.from({ length: 11 }, (_, i) => i * stepSize);
+              }
               
               return (
                 <>
                   {/* Time markers */}
                   <div className="flex justify-between mb-4 text-sm font-semibold tracking-wider opacity-90" style={{ color: `${customTextColor}DD` }}>
-                    {markers.map(minute => (
-                      <span key={minute} className="drop-shadow-lg">{Math.floor(minute)}:{(minute % 1 * 60).toString().padStart(2, '0')}</span>
+                    {markers.map((minute, i) => (
+                      <span key={i} className="drop-shadow-lg">
+                        {Math.floor(minute)}:{(minute % 1 * 60).toString().padStart(2, '0')}
+                      </span>
                     ))}
                   </div>
                   
@@ -377,8 +388,8 @@ export function TabletTimer() {
                   
                   {/* Time markers ticks */}
                   <div className="flex justify-between mt-3">
-                    {markers.map(minute => (
-                      <div key={minute} className="w-0.5 h-6 rounded-full shadow-sm" style={{ backgroundColor: `${customTextColor}60` }} />
+                    {markers.map((minute, i) => (
+                      <div key={i} className="w-0.5 h-6 rounded-full shadow-sm" style={{ backgroundColor: `${customTextColor}60` }} />
                     ))}
                   </div>
                 </>
