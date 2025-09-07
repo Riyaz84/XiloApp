@@ -33,6 +33,15 @@ export function TabletTimer() {
   });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  
+  // Resizable timer window
+  const [timerWindowSize, setTimerWindowSize] = useState(() => {
+    const saved = localStorage.getItem('timerWindowSize');
+    return saved ? JSON.parse(saved) : { width: 450, height: 300 };
+  });
+  const [isResizing, setIsResizing] = useState(false);
+  const [resizeDirection, setResizeDirection] = useState('');
+  const [resizeStart, setResizeStart] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const [customBackground, setCustomBackground] = useState(() => {
     return localStorage.getItem('timerBackground') || 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
   });
@@ -241,6 +250,57 @@ export function TabletTimer() {
     };
   }, [presenter]);
 
+  // Resize handlers for timer window
+  const handleResizeStart = (e: React.MouseEvent, direction: string) => {
+    e.stopPropagation();
+    setIsResizing(true);
+    setResizeDirection(direction);
+    setResizeStart({
+      x: e.clientX,
+      y: e.clientY,
+      width: timerWindowSize.width,
+      height: timerWindowSize.height
+    });
+  };
+
+  // Global resize handlers
+  useEffect(() => {
+    if (isResizing) {
+      const handleGlobalResizeMove = (e: MouseEvent) => {
+        const deltaX = e.clientX - resizeStart.x;
+        const deltaY = e.clientY - resizeStart.y;
+        let newWidth = resizeStart.width;
+        let newHeight = resizeStart.height;
+
+        if (resizeDirection.includes('right')) newWidth += deltaX;
+        if (resizeDirection.includes('left')) newWidth -= deltaX;
+        if (resizeDirection.includes('bottom')) newHeight += deltaY;
+        if (resizeDirection.includes('top')) newHeight -= deltaY;
+
+        // Enforce minimum and maximum sizes
+        newWidth = Math.max(300, Math.min(800, newWidth));
+        newHeight = Math.max(200, Math.min(600, newHeight));
+
+        const newSize = { width: newWidth, height: newHeight };
+        setTimerWindowSize(newSize);
+        localStorage.setItem('timerWindowSize', JSON.stringify(newSize));
+      };
+
+      const handleGlobalResizeUp = () => {
+        setIsResizing(false);
+        setResizeDirection('');
+      };
+
+      document.addEventListener('mousemove', handleGlobalResizeMove);
+      document.addEventListener('mouseup', handleGlobalResizeUp);
+
+      return () => {
+        document.removeEventListener('mousemove', handleGlobalResizeMove);
+        document.removeEventListener('mouseup', handleGlobalResizeUp);
+      };
+    }
+  }, [isResizing, resizeDirection, resizeStart]);
+
   return (
     <div 
       className="min-h-screen flex flex-col items-center justify-center text-white relative overflow-hidden"
@@ -332,55 +392,149 @@ export function TabletTimer() {
           </div>
         )}
 
-        {/* Main Timer Display - Ultra Premium */}
-        <div className="text-center mb-20">
+        {/* Resizable Main Timer Display - Ultra Premium */}
+        <div className="text-center mb-20 relative">
           <div 
-            className="text-9xl font-black tracking-tighter mb-6 drop-shadow-2xl" 
+            className="relative backdrop-blur-md bg-white/5 rounded-3xl shadow-2xl border border-white/20 mx-auto select-none"
             style={{ 
-              color: (() => {
-                if (targetDuration) {
-                  const progress = calculateProgress();
-                  if (calculateRemaining() === 0) return '#ef4444'; // Red when complete
-                  if (progress >= 75) return '#ef4444'; // Red after 75%
-                  if (progress >= 50) return '#f59e0b'; // Yellow after 50%
-                }
-                return customTextColor;
-              })(),
-              textShadow: `0 8px 32px rgba(0,0,0,0.4), 0 4px 16px ${(() => {
-                if (targetDuration) {
-                  const progress = calculateProgress();
-                  if (calculateRemaining() === 0) return '#ef444440';
-                  if (progress >= 75) return '#ef444440';
-                  if (progress >= 50) return '#f59e0b40';
-                }
-                return `${customTextColor}40`;
-              })()}`,
-              fontFeatureSettings: '"tnum"',
-              letterSpacing: '-0.05em'
+              width: `${timerWindowSize.width}px`, 
+              height: `${timerWindowSize.height}px`,
+              minWidth: '300px',
+              minHeight: '200px',
+              maxWidth: '800px',
+              maxHeight: '600px'
             }}
           >
-            {formatTime(time)}
-          </div>
-          
-          <div className="backdrop-blur-md bg-white/10 rounded-2xl px-8 py-4 mx-auto w-fit shadow-2xl border border-white/20 mb-6">
-            <div className="text-2xl font-semibold tracking-wide" style={{ color: `${customTextColor}DD` }}>
-              {getTimerStatus()}
-            </div>
-          </div>
-          
-          {/* Animated Presenter Display */}
-          {showPresenter && presenter && (
-            <div className="animate-fade-in-up backdrop-blur-md bg-white/10 rounded-2xl px-8 py-4 mx-auto w-fit shadow-xl border border-white/20 transition-all duration-300">
-              <div className="text-center">
-                <div className="text-lg font-medium opacity-80 tracking-wider mb-2" style={{ color: `${customTextColor}99` }}>
-                  Meeting Presenter
-                </div>
-                <div className="text-2xl font-bold opacity-95 tracking-wide animate-pulse-slow" style={{ color: `${customTextColor}DD` }}>
-                  {presenter}
+            {/* Timer Content */}
+            <div className="flex flex-col items-center justify-center h-full p-8">
+              <div 
+                className="font-black tracking-tighter mb-6 drop-shadow-2xl transition-all duration-300"
+                style={{ 
+                  fontSize: `${Math.max(2, Math.min(8, timerWindowSize.width / 80))}rem`,
+                  color: (() => {
+                    if (targetDuration) {
+                      const progress = calculateProgress();
+                      if (calculateRemaining() === 0) return '#ef4444'; // Red when complete
+                      if (progress >= 75) return '#ef4444'; // Red after 75%
+                      if (progress >= 50) return '#f59e0b'; // Yellow after 50%
+                    }
+                    return customTextColor;
+                  })(),
+                  textShadow: `0 8px 32px rgba(0,0,0,0.4), 0 4px 16px ${(() => {
+                    if (targetDuration) {
+                      const progress = calculateProgress();
+                      if (calculateRemaining() === 0) return '#ef444440';
+                      if (progress >= 75) return '#ef444440';
+                      if (progress >= 50) return '#f59e0b40';
+                    }
+                    return `${customTextColor}40`;
+                  })()}`,
+                  fontFeatureSettings: '"tnum"',
+                  letterSpacing: '-0.05em'
+                }}
+              >
+                {formatTime(time)}
+              </div>
+              
+              <div className="backdrop-blur-md bg-white/10 rounded-2xl px-6 py-3 mx-auto w-fit shadow-xl border border-white/20 mb-4">
+                <div 
+                  className="font-semibold tracking-wide"
+                  style={{ 
+                    fontSize: `${Math.max(1, Math.min(1.5, timerWindowSize.width / 300))}rem`,
+                    color: `${customTextColor}DD` 
+                  }}
+                >
+                  {getTimerStatus()}
                 </div>
               </div>
+              
+              {/* Animated Presenter Display */}
+              {showPresenter && presenter && (
+                <div className="animate-fade-in-up backdrop-blur-md bg-white/10 rounded-2xl px-6 py-3 mx-auto w-fit shadow-xl border border-white/20 transition-all duration-300">
+                  <div className="text-center">
+                    <div 
+                      className="font-medium opacity-80 tracking-wider mb-1" 
+                      style={{ 
+                        fontSize: `${Math.max(0.8, Math.min(1.2, timerWindowSize.width / 400))}rem`,
+                        color: `${customTextColor}99` 
+                      }}
+                    >
+                      Meeting Presenter
+                    </div>
+                    <div 
+                      className="font-bold opacity-95 tracking-wide animate-pulse-slow" 
+                      style={{ 
+                        fontSize: `${Math.max(1, Math.min(1.8, timerWindowSize.width / 250))}rem`,
+                        color: `${customTextColor}DD` 
+                      }}
+                    >
+                      {presenter}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+
+            {/* Resize Handles */}
+            <div className="absolute inset-0 pointer-events-none">
+              {/* Corner handles */}
+              <div 
+                className="absolute top-0 left-0 w-4 h-4 cursor-nw-resize pointer-events-auto opacity-0 hover:opacity-60 transition-opacity duration-200"
+                style={{ background: `${customTextColor}80` }}
+                onMouseDown={(e) => handleResizeStart(e, 'top-left')}
+                title="Resize corner"
+              />
+              <div 
+                className="absolute top-0 right-0 w-4 h-4 cursor-ne-resize pointer-events-auto opacity-0 hover:opacity-60 transition-opacity duration-200"
+                style={{ background: `${customTextColor}80` }}
+                onMouseDown={(e) => handleResizeStart(e, 'top-right')}
+                title="Resize corner"
+              />
+              <div 
+                className="absolute bottom-0 left-0 w-4 h-4 cursor-sw-resize pointer-events-auto opacity-0 hover:opacity-60 transition-opacity duration-200"
+                style={{ background: `${customTextColor}80` }}
+                onMouseDown={(e) => handleResizeStart(e, 'bottom-left')}
+                title="Resize corner"
+              />
+              <div 
+                className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize pointer-events-auto opacity-0 hover:opacity-60 transition-opacity duration-200"
+                style={{ background: `${customTextColor}80` }}
+                onMouseDown={(e) => handleResizeStart(e, 'bottom-right')}
+                title="Resize corner"
+              />
+
+              {/* Edge handles */}
+              <div 
+                className="absolute top-0 left-4 right-4 h-2 cursor-n-resize pointer-events-auto opacity-0 hover:opacity-40 transition-opacity duration-200"
+                style={{ background: `${customTextColor}60` }}
+                onMouseDown={(e) => handleResizeStart(e, 'top')}
+                title="Resize edge"
+              />
+              <div 
+                className="absolute bottom-0 left-4 right-4 h-2 cursor-s-resize pointer-events-auto opacity-0 hover:opacity-40 transition-opacity duration-200"
+                style={{ background: `${customTextColor}60` }}
+                onMouseDown={(e) => handleResizeStart(e, 'bottom')}
+                title="Resize edge"
+              />
+              <div 
+                className="absolute left-0 top-4 bottom-4 w-2 cursor-w-resize pointer-events-auto opacity-0 hover:opacity-40 transition-opacity duration-200"
+                style={{ background: `${customTextColor}60` }}
+                onMouseDown={(e) => handleResizeStart(e, 'left')}
+                title="Resize edge"
+              />
+              <div 
+                className="absolute right-0 top-4 bottom-4 w-2 cursor-e-resize pointer-events-auto opacity-0 hover:opacity-40 transition-opacity duration-200"
+                style={{ background: `${customTextColor}60` }}
+                onMouseDown={(e) => handleResizeStart(e, 'right')}
+                title="Resize edge"
+              />
+            </div>
+
+            {/* Resize indicator */}
+            <div className="absolute bottom-2 right-2 text-xs opacity-30 pointer-events-none" style={{ color: customTextColor }}>
+              {timerWindowSize.width} × {timerWindowSize.height}
+            </div>
+          </div>
         </div>
 
         {/* Premium Progress Bar */}
