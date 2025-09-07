@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 
 export function TabletTimer() {
+  console.log('TabletTimer component mounting...');
+  
   const {
     isRunning,
     isPaused,
@@ -33,6 +35,8 @@ export function TabletTimer() {
     getProgress,
     resetKey
   } = useTimer();
+  
+  console.log('TabletTimer useTimer values:', { time, isRunning, isPaused });
   
   // Always use the actual timer time - let useTimer hook handle sync
   const displayTime = time;
