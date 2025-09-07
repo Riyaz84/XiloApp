@@ -28,7 +28,9 @@ import {
   Minus,
   Users,
   Share2,
-  User
+  User,
+  Moon,
+  Sun
 } from "lucide-react";
 import type { MeetingWithClient } from "@shared/schema";
 
@@ -95,6 +97,10 @@ export function Timer({ className }: TimerProps) {
     { id: '5', title: 'Parks Department Funding', duration: 18, speaker: 'Leslie', status: 'pending' },
     { id: '6', title: 'Break', duration: 10, speaker: '', status: 'pending' }
   ]);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    return localStorage.getItem('darkMode') === 'true' || 
+           (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  });
 
   // Fetch meetings for association
   const { data: meetings = [] } = useQuery<MeetingWithClient[]>({
@@ -118,6 +124,24 @@ export function Timer({ className }: TimerProps) {
         title: "Timer Link Copied",
         description: "Share this link to let others view the timer",
       });
+    });
+  };
+
+  const toggleDarkMode = () => {
+    const newDarkMode = !isDarkMode;
+    setIsDarkMode(newDarkMode);
+    
+    if (newDarkMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('darkMode', 'true');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('darkMode', 'false');
+    }
+    
+    toast({
+      title: `${newDarkMode ? 'Dark' : 'Light'} Mode Enabled`,
+      description: `Switched to ${newDarkMode ? 'dark' : 'light'} theme`,
     });
   };
 
@@ -318,6 +342,15 @@ export function Timer({ className }: TimerProps) {
               </CardTitle>
               <div className="flex items-center space-x-2">
                 {getStatusBadge()}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={toggleDarkMode}
+                  data-testid="button-toggle-dark-mode"
+                  title={`Switch to ${isDarkMode ? 'light' : 'dark'} mode`}
+                >
+                  {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </Button>
                 <Button
                   variant="ghost"
                   size="sm"

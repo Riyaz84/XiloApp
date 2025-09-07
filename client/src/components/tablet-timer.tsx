@@ -8,7 +8,9 @@ import {
   Square, 
   Users,
   User,
-  Wifi
+  Wifi,
+  Moon,
+  Sun
 } from "lucide-react";
 
 export function TabletTimer() {
@@ -26,6 +28,10 @@ export function TabletTimer() {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [presenter] = useState("Meeting Presenter");
   const [connectedDevices] = useState(2);
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    return localStorage.getItem('darkMode') === 'true' || 
+           (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  });
 
   // Update current time every second
   useEffect(() => {
@@ -65,8 +71,25 @@ export function TabletTimer() {
     });
   };
 
+  const toggleDarkMode = () => {
+    const newDarkMode = !isDarkMode;
+    setIsDarkMode(newDarkMode);
+    
+    if (newDarkMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('darkMode', 'true');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('darkMode', 'false');
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white p-8 flex flex-col">
+    <div className={`min-h-screen p-8 flex flex-col transition-colors duration-300 ${
+      isDarkMode 
+        ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white'
+        : 'bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white'
+    }`}>
       {/* Header with Current Time and Status */}
       <div className="flex justify-between items-start mb-8">
         <div className="text-left">
@@ -80,6 +103,15 @@ export function TabletTimer() {
         
         <div className="text-right">
           <div className="flex items-center space-x-3 mb-4">
+            <Button
+              onClick={toggleDarkMode}
+              size="lg"
+              variant="ghost"
+              className="text-white hover:bg-white/20 px-4 py-2"
+              data-testid="tablet-toggle-dark-mode"
+            >
+              {isDarkMode ? <Sun className="w-6 h-6" /> : <Moon className="w-6 h-6" />}
+            </Button>
             <Badge className={`text-lg px-4 py-2 ${
               isRunning ? 'bg-green-500' : isPaused ? 'bg-yellow-500' : 'bg-gray-500'
             }`}>
