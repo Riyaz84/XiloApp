@@ -92,46 +92,31 @@ export function TabletTimer() {
     return () => clearTimeout(timer);
   }, []);
   
-  // Enhanced tablet sync - listen to storage changes and force refresh
+  // Tablet sync - poll localStorage every second for updates
   useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'persistent-timer-state' && e.newValue) {
-        try {
-          const parsed = JSON.parse(e.newValue);
-          console.log('Tablet received storage sync:', parsed);
-          // Force a page refresh to sync timer state
-          window.location.reload();
-        } catch (error) {
-          console.error('Tablet storage sync error:', error);
-        }
-      }
-    };
-    
-    // Listen for storage changes from other tabs
-    window.addEventListener('storage', handleStorageChange);
-    
-    // Force sync on mount
-    const syncTimer = setTimeout(() => {
+    const syncInterval = setInterval(() => {
       try {
         const savedState = localStorage.getItem('persistent-timer-state');
         if (savedState) {
           const parsed = JSON.parse(savedState);
-          console.log('Tablet mount sync:', parsed);
-          if (parsed.isRunning && !isRunning) {
-            // Timer is running on dashboard but not on tablet - force refresh
-            window.location.reload();
+          
+          // Check if there's a significant difference between stored state and current state
+          const timeDiff = Math.abs(parsed.time - time);
+          const statusDiff = parsed.isRunning !== isRunning || parsed.isPaused !== isPaused;
+          
+          if (timeDiff > 2 || statusDiff) {
+            console.log('Tablet sync: updating state from', time, 'to', parsed.time);
+            // Force a window focus event to trigger the timer hook sync
+            window.dispatchEvent(new Event('focus'));
           }
         }
       } catch (error) {
         console.error('Tablet sync error:', error);
       }
-    }, 500);
+    }, 1000);
     
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      clearTimeout(syncTimer);
-    };
-  }, [isRunning]);
+    return () => clearInterval(syncInterval);
+  }, [time, isRunning, isPaused]);
 
   // Keyboard controls for scale adjustment
   useEffect(() => {
