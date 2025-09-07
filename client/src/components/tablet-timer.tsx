@@ -13,7 +13,9 @@ import {
   Moon,
   Sun,
   X,
-  Clock
+  Clock,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 
 export function TabletTimer() {
@@ -37,6 +39,10 @@ export function TabletTimer() {
   });
   const [showCurrentTime, setShowCurrentTime] = useState(() => {
     return localStorage.getItem('showCurrentTime') !== 'false';
+  });
+  const [manualScale, setManualScale] = useState(() => {
+    const saved = localStorage.getItem('timerManualScale');
+    return saved ? parseInt(saved) : null; // null means auto-scale
   });
   const [customBackground, setCustomBackground] = useState(() => {
     return localStorage.getItem('timerBackground') || 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
@@ -112,8 +118,20 @@ export function TabletTimer() {
     localStorage.setItem('timerTextColor', color);
   };
 
-  // Auto-adjust timer scale based on duration
+  // Auto-adjust timer scale based on duration or use manual scale
   const getTimerScale = () => {
+    if (manualScale !== null) {
+      // Use manual scale
+      switch (manualScale) {
+        case 30: return { max: 30, intervals: [0, 5, 10, 15, 20, 25, 30] };
+        case 60: return { max: 60, intervals: [0, 10, 20, 30, 40, 50, 60] };
+        case 120: return { max: 120, intervals: [0, 20, 40, 60, 80, 100, 120] };
+        case 180: return { max: 180, intervals: [0, 30, 60, 90, 120, 150, 180] };
+        default: return { max: 30, intervals: [0, 5, 10, 15, 20, 25, 30] };
+      }
+    }
+    
+    // Auto-scale based on current time
     const minutes = Math.floor(time / 60);
     if (minutes <= 30) return { max: 30, intervals: [0, 5, 10, 15, 20, 25, 30] };
     if (minutes <= 60) return { max: 60, intervals: [0, 10, 20, 30, 40, 50, 60] };
@@ -122,6 +140,27 @@ export function TabletTimer() {
   };
 
   const timerScale = getTimerScale();
+  const scaleOptions = [30, 60, 120, 180];
+  
+  const adjustScale = (direction: 'left' | 'right') => {
+    const currentIndex = scaleOptions.indexOf(timerScale.max);
+    let newIndex;
+    
+    if (direction === 'left') {
+      newIndex = currentIndex > 0 ? currentIndex - 1 : scaleOptions.length - 1;
+    } else {
+      newIndex = currentIndex < scaleOptions.length - 1 ? currentIndex + 1 : 0;
+    }
+    
+    const newScale = scaleOptions[newIndex];
+    setManualScale(newScale);
+    localStorage.setItem('timerManualScale', newScale.toString());
+  };
+  
+  const resetToAutoScale = () => {
+    setManualScale(null);
+    localStorage.removeItem('timerManualScale');
+  };
 
   return (
     <div 
@@ -307,9 +346,51 @@ export function TabletTimer() {
         </div>
       </div>
 
+      {/* Scale Controls */}
+      <div className="flex justify-center items-center space-x-4 mb-4">
+        <Button
+          onClick={() => adjustScale('left')}
+          size="lg"
+          variant="ghost"
+          className="text-white hover:bg-white/20 px-4 py-2"
+          data-testid="scale-left"
+          title="Decrease scale"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </Button>
+        
+        <div className="text-center">
+          <div className="text-lg" style={{ color: `${customTextColor}CC` }}>
+            Scale: {timerScale.max} min {manualScale === null && '(Auto)'}
+          </div>
+          {manualScale !== null && (
+            <Button
+              onClick={resetToAutoScale}
+              size="sm"
+              variant="ghost"
+              className="text-white/70 hover:text-white hover:bg-white/20 text-xs mt-1"
+              data-testid="reset-auto-scale"
+            >
+              Reset to Auto
+            </Button>
+          )}
+        </div>
+        
+        <Button
+          onClick={() => adjustScale('right')}
+          size="lg"
+          variant="ghost"
+          className="text-white hover:bg-white/20 px-4 py-2"
+          data-testid="scale-right"
+          title="Increase scale"
+        >
+          <ChevronRight className="w-6 h-6" />
+        </Button>
+      </div>
+
       {/* Footer */}
       <div className="text-center text-lg" style={{ color: `${customTextColor}99` }}>
-        Tablet Timer Display • Full Screen Mode • Scale: {timerScale.max} min
+        Tablet Timer Display • Full Screen Mode
       </div>
     </div>
   );

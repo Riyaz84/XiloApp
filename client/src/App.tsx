@@ -92,6 +92,7 @@ function AuthWrapper() {
         if (!isAuthenticated) return <Login />;
         return <TabletTimerPage />;
       }} />
+      <Route path="/timer/shared/:id" component={TabletTimerPage} />
       <Route path="/documents" component={() => {
         if (!isAuthenticated) return <Login />;
         return (
