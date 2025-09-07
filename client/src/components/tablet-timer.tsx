@@ -53,6 +53,9 @@ export function TabletTimer() {
   const [is24HourAnalog, setIs24HourAnalog] = useState(() => {
     return localStorage.getItem('analog24Hour') === 'true';
   });
+  const [is24HourDigital, setIs24HourDigital] = useState(() => {
+    return localStorage.getItem('digital24Hour') === 'true';
+  });
   const [showOverlay, setShowOverlay] = useState(true);
   const [showMirrorInfo, setShowMirrorInfo] = useState(true);
   const [manualScale, setManualScale] = useState(() => {
@@ -162,7 +165,7 @@ export function TabletTimer() {
 
   const formatCurrentTime = () => {
     return currentTime.toLocaleTimeString('en-US', {
-      hour12: true,
+      hour12: !is24HourDigital,
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit'
@@ -207,6 +210,12 @@ export function TabletTimer() {
     const new24Hour = !is24HourAnalog;
     setIs24HourAnalog(new24Hour);
     localStorage.setItem('analog24Hour', new24Hour.toString());
+  };
+  
+  const toggle24HourDigital = () => {
+    const new24Hour = !is24HourDigital;
+    setIs24HourDigital(new24Hour);
+    localStorage.setItem('digital24Hour', new24Hour.toString());
   };
 
   const handleBackgroundChange = (color: string) => {
@@ -368,10 +377,22 @@ export function TabletTimer() {
                   size="sm"
                   variant="ghost"
                   className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
-                  data-testid="tablet-toggle-24hour"
+                  data-testid="tablet-toggle-24hour-analog"
                   title={is24HourAnalog ? "Switch to 12-hour" : "Switch to 24-hour"}
                 >
                   <span className="text-xs font-bold">{is24HourAnalog ? '24' : '12'}</span>
+                </Button>
+              )}
+              {!isAnalogTime && (
+                <Button
+                  onClick={toggle24HourDigital}
+                  size="sm"
+                  variant="ghost"
+                  className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+                  data-testid="tablet-toggle-24hour-digital"
+                  title={is24HourDigital ? "Switch to 12-hour" : "Switch to 24-hour"}
+                >
+                  <span className="text-xs font-bold">{is24HourDigital ? '24' : '12'}</span>
                 </Button>
               )}
               <Button
