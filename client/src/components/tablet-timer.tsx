@@ -283,7 +283,7 @@ export function TabletTimer() {
     }
   }, [isDragging, dragStart]);
 
-  // Hide presenter name after 4 minutes and sync from localStorage
+  // Hide presenter name after 1 minute and sync from localStorage
   useEffect(() => {
     // Sync presenter name from localStorage on focus/load
     const syncPresenterName = () => {
@@ -300,10 +300,10 @@ export function TabletTimer() {
     window.addEventListener('storage', syncPresenterName);
     window.addEventListener('focus', syncPresenterName);
 
-    // Hide presenter after 4 minutes (240 seconds)
+    // Hide presenter after 1 minute (60 seconds)
     const hideTimer = setTimeout(() => {
       setShowPresenter(false);
-    }, 240000);
+    }, 60000);
 
     return () => {
       window.removeEventListener('storage', syncPresenterName);
