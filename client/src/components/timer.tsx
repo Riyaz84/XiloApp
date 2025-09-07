@@ -94,7 +94,9 @@ export function Timer({ className }: TimerProps) {
   const [historyFilter, setHistoryFilter] = useState<'all' | 'today' | 'week' | 'month'>('all');
   const [historyView, setHistoryView] = useState<'list' | 'calendar'>('list');
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [presenter, setPresenter] = useState("User");
+  const [presenter, setPresenter] = useState(() => {
+    return localStorage.getItem('presenterName') || "User";
+  });
   const [connectedDevices] = useState(2);
   const [maxDevices] = useState(50);
   const [notes, setNotes] = useState<NotesItem[]>([
@@ -1022,7 +1024,10 @@ export function Timer({ className }: TimerProps) {
                 <Input
                   id="presenter-name"
                   value={presenter}
-                  onChange={(e) => setPresenter(e.target.value)}
+                  onChange={(e) => {
+                    setPresenter(e.target.value);
+                    localStorage.setItem('presenterName', e.target.value);
+                  }}
                   placeholder="Enter presenter name"
                 />
               </div>

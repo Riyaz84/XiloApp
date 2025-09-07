@@ -22,8 +22,9 @@ export function TabletTimer() {
   const [showOverlay, setShowOverlay] = useState(true);
   const [showMirrorInfo, setShowMirrorInfo] = useState(true);
   const [presenter, setPresenter] = useState(() => {
-    return localStorage.getItem('presenterName') || "Meeting Presenter";
+    return localStorage.getItem('presenterName') || "";
   });
+  const [showPresenter, setShowPresenter] = useState(true);
   
   // Draggable time position
   const [timePosition, setTimePosition] = useState(() => {
@@ -211,6 +212,35 @@ export function TabletTimer() {
     }
   }, [isDragging, dragStart]);
 
+  // Hide presenter name after 4 minutes and sync from localStorage
+  useEffect(() => {
+    // Sync presenter name from localStorage on focus/load
+    const syncPresenterName = () => {
+      const storedPresenter = localStorage.getItem('presenterName');
+      if (storedPresenter && storedPresenter !== presenter) {
+        setPresenter(storedPresenter);
+      }
+    };
+
+    // Initial sync
+    syncPresenterName();
+    
+    // Listen for storage changes (when name is updated from dashboard)
+    window.addEventListener('storage', syncPresenterName);
+    window.addEventListener('focus', syncPresenterName);
+
+    // Hide presenter after 4 minutes (240 seconds)
+    const hideTimer = setTimeout(() => {
+      setShowPresenter(false);
+    }, 240000);
+
+    return () => {
+      window.removeEventListener('storage', syncPresenterName);
+      window.removeEventListener('focus', syncPresenterName);
+      clearTimeout(hideTimer);
+    };
+  }, [presenter]);
+
   return (
     <div 
       className="min-h-screen flex flex-col items-center justify-center text-white relative overflow-hidden"
@@ -338,11 +368,19 @@ export function TabletTimer() {
             </div>
           </div>
           
-          <div className="backdrop-blur-md bg-white/5 rounded-xl px-6 py-3 mx-auto w-fit shadow-xl border border-white/10">
-            <div className="text-xl font-medium opacity-90 tracking-wider" style={{ color: `${customTextColor}BB` }}>
-              {presenter}
+          {/* Animated Presenter Display */}
+          {showPresenter && presenter && (
+            <div className="animate-fade-in-up backdrop-blur-md bg-white/10 rounded-2xl px-8 py-4 mx-auto w-fit shadow-xl border border-white/20 transition-all duration-300">
+              <div className="text-center">
+                <div className="text-lg font-medium opacity-80 tracking-wider mb-2" style={{ color: `${customTextColor}99` }}>
+                  Meeting Presenter
+                </div>
+                <div className="text-2xl font-bold opacity-95 tracking-wide animate-pulse-slow" style={{ color: `${customTextColor}DD` }}>
+                  {presenter}
+                </div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Premium Progress Bar */}
