@@ -104,13 +104,11 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(timerState.sessions));
     
-    // Dispatch custom event for cross-tab synchronization
-    window.dispatchEvent(new CustomEvent('timer-state-changed', {
-      detail: { state: stateToSave, sessions: timerState.sessions }
-    }));
+    // Log state changes for debugging
+    console.log('Timer state updated:', stateToSave);
   }, [timerState]);
 
-  // Listen for cross-tab timer state changes
+  // Simplified cross-tab synchronization
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY && e.newValue) {
@@ -119,56 +117,99 @@ export function TimerProvider({ children }: { children: ReactNode }) {
           const sessionsData = localStorage.getItem(SESSIONS_KEY);
           const sessions = sessionsData ? JSON.parse(sessionsData) : [];
           
-          // Only update if this is a different tab
-          if (e.storageArea === localStorage) {
-            setTimerState(prev => ({
+          console.log('Storage event detected, syncing timer state:', newState);
+          
+          // Update state from other tab
+          setTimerState(prev => {
+            // If timer was running, recalculate current time based on startTime
+            if (newState.isRunning && !newState.isPaused && newState.startTime) {
+              const now = Date.now();
+              const elapsedSinceStart = Math.floor((now - newState.startTime) / 1000);
+              newState.time = Math.max(0, elapsedSinceStart);
+            }
+            
+            return {
               ...newState,
               sessions
-            }));
-          }
+            };
+          });
         } catch (error) {
           console.error('Failed to sync timer state from storage:', error);
         }
       }
     };
 
-    const handleCustomTimerEvent = (e: CustomEvent) => {
-      // Don't sync if this event was triggered by this same tab
-      if (e.detail && typeof e.detail === 'object') {
-        // Add a small delay to prevent race conditions
-        setTimeout(() => {
-          setTimerState(prev => {
-            const newState = e.detail.state;
-            const sessions = e.detail.sessions || [];
-            
-            // Only update if state actually changed
-            if (JSON.stringify(prev) !== JSON.stringify({ ...newState, sessions })) {
-              return { ...newState, sessions };
-            }
-            return prev;
-          });
-        }, 50);
-      }
-    };
-
-    // Listen for storage events (cross-tab) and custom events (same page)
+    // Listen for storage events (cross-tab synchronization)
     window.addEventListener('storage', handleStorageChange);
-    window.addEventListener('timer-state-changed', handleCustomTimerEvent as EventListener);
     
     return () => {
       window.removeEventListener('storage', handleStorageChange);
-      window.removeEventListener('timer-state-changed', handleCustomTimerEvent as EventListener);
+    };
+  }, []);
+  
+  // Force state sync on window focus (when switching between tabs)
+  useEffect(() => {
+    const handleFocus = () => {
+      try {
+        const savedState = localStorage.getItem(STORAGE_KEY);
+        const savedSessions = localStorage.getItem(SESSIONS_KEY);
+        
+        if (savedState) {
+          const parsed = JSON.parse(savedState);
+          const sessions = savedSessions ? JSON.parse(savedSessions) : [];
+          
+          // If timer was running, recalculate current time
+          if (parsed.isRunning && !parsed.isPaused && parsed.startTime) {
+            const now = Date.now();
+            const elapsedSinceStart = Math.floor((now - parsed.startTime) / 1000);
+            parsed.time = Math.max(0, elapsedSinceStart);
+          }
+          
+          console.log('Window focus, syncing timer state:', parsed);
+          
+          setTimerState(prev => {
+            // Only update if there's actually a difference
+            const currentStateJson = JSON.stringify(prev);
+            const newStateJson = JSON.stringify({ ...parsed, sessions });
+            
+            if (currentStateJson !== newStateJson) {
+              return { ...parsed, sessions };
+            }
+            return prev;
+          });
+        }
+      } catch (error) {
+        console.error('Failed to sync on focus:', error);
+      }
+    };
+    
+    window.addEventListener('focus', handleFocus);
+    
+    return () => {
+      window.removeEventListener('focus', handleFocus);
     };
   }, []);
 
-  // Timer tick effect
+  // Timer tick effect with periodic sync
   useEffect(() => {
     if (timerState.isRunning && !timerState.isPaused) {
       intervalRef.current = setInterval(() => {
-        setTimerState(prev => ({
-          ...prev,
-          time: prev.time + 1
-        }));
+        setTimerState(prev => {
+          // Calculate accurate time based on start time rather than incrementing
+          if (prev.startTime) {
+            const now = Date.now();
+            const elapsedSinceStart = Math.floor((now - prev.startTime) / 1000);
+            return {
+              ...prev,
+              time: Math.max(0, elapsedSinceStart)
+            };
+          }
+          // Fallback to increment if no start time
+          return {
+            ...prev,
+            time: prev.time + 1
+          };
+        });
       }, 1000);
     } else {
       if (intervalRef.current) {
