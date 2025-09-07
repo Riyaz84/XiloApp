@@ -59,6 +59,36 @@ export function TabletTimer() {
     return () => clearInterval(interval);
   }, []);
 
+  // Keyboard controls for scale adjustment
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      
+      switch (e.key) {
+        case 'ArrowLeft':
+        case 'a':
+        case 'A':
+          e.preventDefault();
+          adjustScale('left');
+          break;
+        case 'ArrowRight':
+        case 'd':
+        case 'D':
+          e.preventDefault();
+          adjustScale('right');
+          break;
+        case 'r':
+        case 'R':
+          e.preventDefault();
+          resetToAutoScale();
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, []);
+
   const getStatusColor = () => {
     if (!isRunning) return "text-gray-600";
     if (isPaused) return "text-yellow-500";
