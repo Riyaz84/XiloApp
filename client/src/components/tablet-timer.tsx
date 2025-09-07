@@ -34,8 +34,8 @@ export function TabletTimer() {
     resetKey
   } = useTimer();
   
-  // Show correct time: 0 only when just reset, otherwise show actual time
-  const displayTime = isRunning || isPaused || time > 0 ? Math.max(0, time) : 0;
+  // Always use the actual timer time - let useTimer hook handle sync
+  const displayTime = time;
   
   const [currentTime, setCurrentTime] = useState(new Date());
   const [presenter] = useState("Meeting Presenter");
@@ -95,31 +95,10 @@ export function TabletTimer() {
     return () => clearTimeout(timer);
   }, []);
   
-  // Tablet sync - poll localStorage every second for updates
+  // Simple tablet sync - let the useTimer hook handle everything
   useEffect(() => {
-    const syncInterval = setInterval(() => {
-      try {
-        const savedState = localStorage.getItem('persistent-timer-state');
-        if (savedState) {
-          const parsed = JSON.parse(savedState);
-          
-          // Check if there's a significant difference between stored state and current state
-          const timeDiff = Math.abs(parsed.time - time);
-          const statusDiff = parsed.isRunning !== isRunning || parsed.isPaused !== isPaused;
-          
-          if (timeDiff > 2 || statusDiff) {
-            console.log('Tablet sync: updating state from', time, 'to', parsed.time);
-            // Force a window focus event to trigger the timer hook sync
-            window.dispatchEvent(new Event('focus'));
-          }
-        }
-      } catch (error) {
-        console.error('Tablet sync error:', error);
-      }
-    }, 1000);
-    
-    return () => clearInterval(syncInterval);
-  }, [time, isRunning, isPaused]);
+    console.log('Tablet timer mounted, relying on useTimer hook for sync');
+  }, []);
 
   // Keyboard controls for scale adjustment
   useEffect(() => {
