@@ -151,25 +151,31 @@ export function TabletTimer() {
     localStorage.setItem('timerTextColor', color);
   };
 
-  // Auto-adjust timer scale based on duration or use manual scale
+  // Auto-adjust timer scale based on target duration or current time, or use manual scale
   const getTimerScale = () => {
     if (manualScale !== null) {
-      // Use manual scale
-      switch (manualScale) {
-        case 30: return { max: 30, intervals: [0, 5, 10, 15, 20, 25, 30] };
-        case 60: return { max: 60, intervals: [0, 10, 20, 30, 40, 50, 60] };
-        case 120: return { max: 120, intervals: [0, 20, 40, 60, 80, 100, 120] };
-        case 180: return { max: 180, intervals: [0, 30, 60, 90, 120, 150, 180] };
-        default: return { max: 30, intervals: [0, 5, 10, 15, 20, 25, 30] };
-      }
+      // Use manual scale with dynamic intervals
+      const stepSize = manualScale / 10;
+      const intervals = Array.from({ length: 11 }, (_, i) => i * stepSize);
+      return { max: manualScale, intervals };
     }
     
-    // Auto-scale based on current time
-    const minutes = Math.floor(time / 60);
-    if (minutes <= 30) return { max: 30, intervals: [0, 5, 10, 15, 20, 25, 30] };
-    if (minutes <= 60) return { max: 60, intervals: [0, 10, 20, 30, 40, 50, 60] };
-    if (minutes <= 120) return { max: 120, intervals: [0, 20, 40, 60, 80, 100, 120] };
-    return { max: 180, intervals: [0, 30, 60, 90, 120, 150, 180] };
+    // Auto-scale based on target duration first, then current time
+    const baseDuration = targetDuration ? Math.ceil(targetDuration / 60) : Math.max(10, Math.ceil(time / 60) + 2);
+    
+    let max;
+    if (baseDuration <= 10) max = 10;
+    else if (baseDuration <= 20) max = 20;
+    else if (baseDuration <= 30) max = 30;
+    else if (baseDuration <= 60) max = 60;
+    else if (baseDuration <= 120) max = 120;
+    else max = 180;
+    
+    // Generate dynamic intervals based on max duration
+    const stepSize = max / 10;
+    const intervals = Array.from({ length: 11 }, (_, i) => i * stepSize);
+    
+    return { max, intervals };
   };
 
   const timerScale = getTimerScale();
