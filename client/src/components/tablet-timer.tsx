@@ -61,6 +61,31 @@ export function TabletTimer() {
     }, 1000);
     return () => clearInterval(interval);
   }, []);
+  
+  // Force sync on component mount for tablet view
+  useEffect(() => {
+    // Add a small delay to ensure TimerProvider is ready
+    const syncTimer = setTimeout(() => {
+      try {
+        const savedState = localStorage.getItem('persistent-timer-state');
+        if (savedState) {
+          const parsed = JSON.parse(savedState);
+          console.log('Tablet view force sync on mount:', parsed);
+          
+          // If timer was running, recalculate current time
+          if (parsed.isRunning && !parsed.isPaused && parsed.startTime) {
+            const now = Date.now();
+            const elapsedSinceStart = Math.floor((now - parsed.startTime) / 1000);
+            parsed.time = Math.max(0, elapsedSinceStart);
+          }
+        }
+      } catch (error) {
+        console.error('Tablet sync error:', error);
+      }
+    }, 100);
+    
+    return () => clearTimeout(syncTimer);
+  }, []);
 
   // Keyboard controls for scale adjustment
   useEffect(() => {

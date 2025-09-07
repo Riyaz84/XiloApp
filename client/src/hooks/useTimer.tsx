@@ -276,13 +276,33 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   };
 
   const resetTimer = () => {
-    setTimerState(prev => ({
-      ...prev,
+    // Clear localStorage immediately before updating state
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(SESSIONS_KEY);
+    
+    const resetState = {
       isRunning: false,
       isPaused: false,
       time: 0,
       startTime: null,
       targetDuration: null
+    };
+    
+    // Update local state
+    setTimerState(prev => ({
+      ...resetState,
+      sessions: []
+    }));
+    
+    // Force update localStorage with reset state
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(resetState));
+    localStorage.setItem(SESSIONS_KEY, JSON.stringify([]));
+    
+    // Force a storage event to sync other tabs
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: STORAGE_KEY,
+      newValue: JSON.stringify(resetState),
+      storageArea: localStorage
     }));
     
     toast({
