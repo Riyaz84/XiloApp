@@ -534,7 +534,7 @@ export function Timer({ className }: TimerProps) {
             {/* Duration Setting Controls */}
             {!isRunning && (
               <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-3">Set Timer Duration</h3>
+                <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-3">{t('timer.setDuration')}</h3>
                 <div className="flex flex-wrap gap-2 mb-3">
                   {[5, 10, 15, 20, 25, 30, 45, 60].map(minutes => (
                     <Button
@@ -555,7 +555,7 @@ export function Timer({ className }: TimerProps) {
                     className="text-xs"
                     data-testid="button-custom-duration"
                   >
-                    Custom
+{t('timer.custom')}
                   </Button>
                   {targetDuration && (
                     <Button

@@ -2,9 +2,11 @@ import { useState, useEffect } from "react";
 import { useTimer } from "@/hooks/useTimer";
 import { Button } from "@/components/ui/button";
 import { X, Clock, Target, Timer, TrendingUp, BarChart3 } from "lucide-react";
+import { useLanguage } from "@/lib/i18n";
 
 export function TabletTimer() {
   const { time, isRunning, isPaused, formatTime, targetDuration } = useTimer();
+  const { t } = useLanguage();
   
   // Sync logging for debugging
   console.log('🔄 TabletTimer sync:', { 
@@ -33,6 +35,7 @@ export function TabletTimer() {
     return localStorage.getItem('presenterName') || "";
   });
   const [showPresenter, setShowPresenter] = useState(true);
+  const [hasPlayedRedAlert, setHasPlayedRedAlert] = useState(false);
   
   // Draggable time position
   const [timePosition, setTimePosition] = useState(() => {
@@ -88,6 +91,44 @@ export function TabletTimer() {
     }, 1000);
     return () => clearInterval(interval);
   }, []);
+
+  // Sound alert effect when timer turns red (75% progress or completion)
+  useEffect(() => {
+    if (!isRunning || !targetDuration) {
+      setHasPlayedRedAlert(false);
+      return;
+    }
+
+    const progress = calculateProgress();
+    const shouldPlayAlert = progress >= 75 && !hasPlayedRedAlert;
+    
+    if (shouldPlayAlert) {
+      setHasPlayedRedAlert(true);
+      // Play alert sound
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const beepTone = (frequency: number, duration: number) => {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+        oscillator.type = 'sine';
+        
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + duration);
+      };
+      
+      // Play a three-tone alert
+      beepTone(800, 0.2);
+      setTimeout(() => beepTone(1000, 0.2), 200);
+      setTimeout(() => beepTone(800, 0.4), 400);
+    }
+  }, [time, isRunning, targetDuration, hasPlayedRedAlert]);
   
   // Auto-hide overlay after 4 seconds
   useEffect(() => {
