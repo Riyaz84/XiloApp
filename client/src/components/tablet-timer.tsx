@@ -387,40 +387,57 @@ export function TabletTimer() {
         )}
       </div>
 
-      {/* Progress Scaler */}
+      {/* Progress Bar from Dashboard */}
       {showScaler && (
         <div className="absolute bottom-16 left-8 right-8">
           <div className="relative">
-            {/* Time markers */}
-            <div className="flex justify-between text-xs mb-2" style={{ color: `${customTextColor}88` }}>
-              {Array.from({ length: 11 }, (_, i) => {
-                const target = targetDuration || 3600; // Default 1 hour
-                const minutes = (target / 60) * (i / 10);
-                const totalSeconds = Math.floor(minutes * 60);
-                return (
-                  <span key={i}>{formatTime(totalSeconds)}</span>
-                );
-              })}
-            </div>
-            
-            {/* Progress bar */}
-            <div className="relative h-3 rounded-full" style={{ backgroundColor: `${customTextColor}22` }}>
-              <div 
-                className="absolute top-0 left-0 h-full rounded-full transition-all duration-300"
-                style={{ 
-                  backgroundColor: scalerColor,
-                  width: `${calculateProgress()}%`
-                }}
-              />
-              {/* Progress indicator dot */}
-              <div 
-                className="absolute top-1/2 transform -translate-y-1/2 w-4 h-4 rounded-full border-2 border-white shadow-lg transition-all duration-300"
-                style={{ 
-                  backgroundColor: scalerColor,
-                  left: `calc(${calculateProgress()}% - 8px)`
-                }}
-              />
-            </div>
+            {(() => {
+              // Calculate dynamic scale based on target duration or current time
+              const target = targetDuration || 3600; // Default 1 hour
+              const maxDuration = targetDuration ? Math.ceil(targetDuration / 60) : Math.max(10, Math.ceil(time / 60) + 2);
+              const intervals = maxDuration <= 10 ? 10 : 
+                             maxDuration <= 20 ? 20 : 
+                             maxDuration <= 30 ? 30 : 
+                             maxDuration <= 60 ? 60 : 
+                             Math.ceil(maxDuration / 10) * 10;
+              const stepSize = intervals / 10;
+              const markers = Array.from({ length: 11 }, (_, i) => i * stepSize);
+              
+              return (
+                <>
+                  {/* Time markers */}
+                  <div className="flex justify-between mb-3 text-sm font-medium" style={{ color: `${customTextColor}CC` }}>
+                    {markers.map(minute => (
+                      <span key={minute}>{Math.floor(minute)}:{(minute % 1 * 60).toString().padStart(2, '0')}</span>
+                    ))}
+                  </div>
+                  
+                  {/* Progress bar background */}
+                  <div className="w-full h-3 rounded-full shadow-inner" style={{ backgroundColor: `${customTextColor}22` }}>
+                    {/* Progress bar fill */}
+                    <div 
+                      className="h-3 rounded-full transition-all duration-1000 shadow-sm"
+                      style={{ 
+                        backgroundColor: targetDuration
+                          ? (calculateRemaining() === 0 ? '#ef4444' : 
+                             isRunning ? (isPaused ? '#f59e0b' : scalerColor) : '#3b82f6')
+                          : (isRunning ? (isPaused ? '#f59e0b' : scalerColor) : '#6b7280'),
+                        width: targetDuration 
+                          ? `${calculateProgress()}%` 
+                          : `${Math.min((time / (intervals * 60)) * 100, 100)}%`
+                      }}
+                    />
+                  </div>
+                  
+                  {/* Time markers ticks */}
+                  <div className="flex justify-between mt-2">
+                    {markers.map(minute => (
+                      <div key={minute} className="w-px h-4" style={{ backgroundColor: `${customTextColor}44` }} />
+                    ))}
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       )}
