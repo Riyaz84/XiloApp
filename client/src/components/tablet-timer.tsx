@@ -36,6 +36,8 @@ export function TabletTimer() {
   });
   const [showPresenter, setShowPresenter] = useState(true);
   const [hasPlayedRedAlert, setHasPlayedRedAlert] = useState(false);
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [hasTriggeredCelebration, setHasTriggeredCelebration] = useState(false);
   
   // Draggable time position
   const [timePosition, setTimePosition] = useState(() => {
@@ -129,6 +131,27 @@ export function TabletTimer() {
       setTimeout(() => beepTone(800, 0.4), 400);
     }
   }, [time, isRunning, targetDuration, hasPlayedRedAlert]);
+
+  // Celebration effect when timer target finishes
+  useEffect(() => {
+    if (!targetDuration) {
+      setHasTriggeredCelebration(false);
+      return;
+    }
+
+    const remaining = calculateRemaining();
+    const isComplete = remaining === 0 && time >= targetDuration;
+    
+    if (isComplete && !hasTriggeredCelebration) {
+      setHasTriggeredCelebration(true);
+      setShowCelebration(true);
+    }
+    
+    // Reset celebration flag when timer is reset
+    if (!isRunning && time === 0) {
+      setHasTriggeredCelebration(false);
+    }
+  }, [time, isRunning, targetDuration, hasTriggeredCelebration]);
   
   // Auto-hide overlay after 4 seconds
   useEffect(() => {
@@ -882,6 +905,70 @@ export function TabletTimer() {
           <div className="text-center px-8 py-4 rounded-2xl backdrop-blur-md bg-white/5 shadow-xl border border-white/10">
             <div className="text-lg font-bold mb-1 tracking-wide" style={{ color: `${customTextColor}EE` }}>Premium Display</div>
             <div className="text-sm opacity-80 tracking-wider" style={{ color: `${customTextColor}CC` }}>Synced from Dashboard</div>
+          </div>
+        </div>
+      )}
+
+      {/* Balloon Celebration Effect */}
+      {showCelebration && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 pointer-events-auto">
+          {/* Balloons Container */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            {[...Array(12)].map((_, i) => (
+              <div
+                key={i}
+                className="balloon absolute bottom-0 animate-bounce"
+                style={{
+                  left: `${10 + Math.random() * 80}%`,
+                  animationDelay: `${Math.random() * 2}s`,
+                  animationDuration: `${2 + Math.random() * 2}s`,
+                  transform: `translateY(${100 + Math.random() * 50}vh)`,
+                }}
+              >
+                <div 
+                  className={`w-6 h-8 rounded-full shadow-lg ${
+                    i % 4 === 0 ? 'bg-red-500' :
+                    i % 4 === 1 ? 'bg-blue-500' :
+                    i % 4 === 2 ? 'bg-green-500' : 'bg-yellow-500'
+                  }`} 
+                />
+                <div className="w-px h-12 bg-gray-600 mx-auto" />
+              </div>
+            ))}
+          </div>
+          
+          {/* Confetti Effect */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            {[...Array(20)].map((_, i) => (
+              <div
+                key={`confetti-${i}`}
+                className="absolute w-2 h-2 rounded-full animate-ping"
+                style={{
+                  left: `${Math.random() * 100}%`,
+                  top: `${Math.random() * 100}%`,
+                  backgroundColor: ['#ff4444', '#44ff44', '#4444ff', '#ffff44', '#ff44ff'][Math.floor(Math.random() * 5)],
+                  animationDelay: `${Math.random() * 3}s`,
+                  animationDuration: `${1 + Math.random() * 2}s`,
+                }}
+              />
+            ))}
+          </div>
+          
+          {/* Celebration Message */}
+          <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 shadow-2xl text-center max-w-md mx-4 relative z-10 border border-green-200 dark:border-green-700">
+            <div className="text-7xl mb-4">🎉</div>
+            <h2 className="text-4xl font-bold text-green-600 dark:text-green-400 mb-3">
+              {t('timer.complete')}!
+            </h2>
+            <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
+              🎊 Timer finished successfully! 🎊
+            </p>
+            <Button
+              onClick={() => setShowCelebration(false)}
+              className="bg-green-500 hover:bg-green-600 text-white px-10 py-4 text-xl font-bold rounded-xl shadow-lg hover:scale-105 transition-all duration-200"
+            >
+              ✨ Close Celebration ✨
+            </Button>
           </div>
         </div>
       )}
