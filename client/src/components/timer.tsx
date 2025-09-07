@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -105,6 +106,12 @@ export function Timer({ className }: TimerProps) {
   const [showCurrentTime, setShowCurrentTime] = useState(() => {
     return localStorage.getItem('showCurrentTime') !== 'false';
   });
+  const [customBackground, setCustomBackground] = useState(() => {
+    return localStorage.getItem('timerBackground') || 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+  });
+  const [customTextColor, setCustomTextColor] = useState(() => {
+    return localStorage.getItem('timerTextColor') || '#ffffff';
+  });
 
   // Fetch meetings for association
   const { data: meetings = [] } = useQuery<MeetingWithClient[]>({
@@ -158,6 +165,16 @@ export function Timer({ className }: TimerProps) {
       title: newShowTime ? 'Current Time Shown' : 'Current Time Hidden',
       description: `Current time display is now ${newShowTime ? 'visible' : 'hidden'}`,
     });
+  };
+
+  const handleBackgroundChange = (color: string) => {
+    setCustomBackground(color);
+    localStorage.setItem('timerBackground', color);
+  };
+
+  const handleTextChange = (color: string) => {
+    setCustomTextColor(color);
+    localStorage.setItem('timerTextColor', color);
   };
 
   // Handle stop timer with session save dialog
@@ -357,6 +374,12 @@ export function Timer({ className }: TimerProps) {
               </CardTitle>
               <div className="flex items-center space-x-2">
                 {getStatusBadge()}
+                <ColorPicker
+                  onBackgroundChange={handleBackgroundChange}
+                  onTextChange={handleTextChange}
+                  currentBackground={customBackground}
+                  currentText={customTextColor}
+                />
                 <Button
                   variant="ghost"
                   size="sm"
