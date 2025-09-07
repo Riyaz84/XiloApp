@@ -21,6 +21,7 @@ interface TimerState {
   startTime: number | null;
   targetDuration: number | null; // Target duration in seconds
   sessions: TimerSession[];
+  resetKey: number; // Force re-render key
 }
 
 interface TimerContextType {
@@ -31,6 +32,7 @@ interface TimerContextType {
   startTime: number | null;
   targetDuration: number | null;
   sessions: TimerSession[];
+  resetKey: number;
   
   // Timer actions
   startTimer: () => void;
@@ -75,7 +77,8 @@ export function TimerProvider({ children }: { children: ReactNode }) {
         
         return {
           ...parsed,
-          sessions: savedSessions ? JSON.parse(savedSessions) : []
+          sessions: savedSessions ? JSON.parse(savedSessions) : [],
+          resetKey: parsed.resetKey || Date.now()
         };
       }
     } catch (error) {
@@ -88,7 +91,8 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       time: 0,
       startTime: null,
       targetDuration: null,
-      sessions: []
+      sessions: [],
+      resetKey: Date.now()
     };
   });
 
@@ -156,7 +160,8 @@ export function TimerProvider({ children }: { children: ReactNode }) {
               time: 0,
               startTime: null,
               targetDuration: null,
-              sessions: []
+              sessions: [],
+              resetKey: Date.now()
             });
           }
         } catch (error) {
@@ -308,20 +313,26 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       intervalRef.current = null;
     }
     
-    // Clear all timer-related localStorage
-    localStorage.clear();
+    // Generate new reset key to force complete re-render
+    const resetKey = Date.now();
+    
+    // Clear all timer-related localStorage - be more selective
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(SESSIONS_KEY);
+    localStorage.removeItem('timerManualScale');
     
     const resetState = {
       isRunning: false,
       isPaused: false,
       time: 0,
       startTime: null,
-      targetDuration: null
+      targetDuration: null,
+      resetKey
     };
     
-    console.log('Force reset timer to:', resetState);
+    console.log('FORCE RESET TIMER - Complete reset with key:', resetKey);
     
-    // Update local state immediately
+    // Force immediate state update with reset key
     setTimerState({
       ...resetState,
       sessions: []
@@ -331,26 +342,16 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(resetState));
     localStorage.setItem(SESSIONS_KEY, JSON.stringify([]));
     
-    // Force multiple storage events with slight delays to ensure propagation
-    setTimeout(() => {
-      window.dispatchEvent(new StorageEvent('storage', {
-        key: STORAGE_KEY,
-        newValue: JSON.stringify(resetState),
-        storageArea: localStorage
-      }));
-    }, 50);
-    
-    setTimeout(() => {
-      window.dispatchEvent(new StorageEvent('storage', {
-        key: STORAGE_KEY,
-        newValue: JSON.stringify(resetState),
-        storageArea: localStorage
-      }));
-    }, 100);
+    // Force storage event to sync all tabs
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: STORAGE_KEY,
+      newValue: JSON.stringify(resetState),
+      storageArea: localStorage
+    }));
     
     toast({
       title: "Timer Reset",
-      description: "Timer has been reset to 00:00 - refresh tablet view if needed",
+      description: "Timer completely reset to 00:00",
     });
   };
 
@@ -451,6 +452,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     startTime: timerState.startTime,
     targetDuration: timerState.targetDuration,
     sessions: timerState.sessions,
+    resetKey: timerState.resetKey,
     startTimer,
     pauseTimer,
     resumeTimer,

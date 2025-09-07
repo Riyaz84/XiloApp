@@ -30,8 +30,12 @@ export function TabletTimer() {
     stopTimer,
     formatTime,
     getRemainingTime,
-    getProgress
+    getProgress,
+    resetKey
   } = useTimer();
+  
+  // Force component re-render when reset key changes
+  const displayTime = resetKey ? Math.max(0, time) : 0;
   
   const [currentTime, setCurrentTime] = useState(new Date());
   const [presenter] = useState("Meeting Presenter");
@@ -320,7 +324,7 @@ export function TabletTimer() {
               color: isRunning ? (isPaused ? '#fbbf24' : '#10b981') : customTextColor 
             }}
           >
-            {formatTime(time)}
+            {formatTime(displayTime)}
           </div>
           
           {/* Target Duration Info */}
