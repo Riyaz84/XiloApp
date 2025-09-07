@@ -50,7 +50,11 @@ export function TabletTimer() {
   const [isAnalogTime, setIsAnalogTime] = useState(() => {
     return localStorage.getItem('analogTime') === 'true';
   });
+  const [is24HourAnalog, setIs24HourAnalog] = useState(() => {
+    return localStorage.getItem('analog24Hour') === 'true';
+  });
   const [showOverlay, setShowOverlay] = useState(true);
+  const [showMirrorInfo, setShowMirrorInfo] = useState(true);
   const [manualScale, setManualScale] = useState(() => {
     const saved = localStorage.getItem('timerManualScale');
     return saved ? parseInt(saved) : null; // null means auto-scale
@@ -74,6 +78,15 @@ export function TabletTimer() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setShowOverlay(false);
+    }, 4000);
+    
+    return () => clearTimeout(timer);
+  }, []);
+  
+  // Auto-hide mirror info after 4 seconds
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowMirrorInfo(false);
     }, 4000);
     
     return () => clearTimeout(timer);
@@ -188,6 +201,12 @@ export function TabletTimer() {
     setIsAnalogTime(newIsAnalog);
     localStorage.setItem('analogTime', newIsAnalog.toString());
   };
+  
+  const toggle24HourAnalog = () => {
+    const new24Hour = !is24HourAnalog;
+    setIs24HourAnalog(new24Hour);
+    localStorage.setItem('analog24Hour', new24Hour.toString());
+  };
 
   const handleBackgroundChange = (color: string) => {
     setCustomBackground(color);
@@ -286,8 +305,8 @@ export function TabletTimer() {
                     <line
                       x1="100"
                       y1="100"
-                      x2={100 + 50 * Math.sin((currentTime.getHours() % 12 + currentTime.getMinutes() / 60) * 30 * (Math.PI / 180))}
-                      y2={100 - 50 * Math.cos((currentTime.getHours() % 12 + currentTime.getMinutes() / 60) * 30 * (Math.PI / 180))}
+                      x2={100 + 50 * Math.sin(((is24HourAnalog ? currentTime.getHours() : currentTime.getHours() % 12) + currentTime.getMinutes() / 60) * (is24HourAnalog ? 15 : 30) * (Math.PI / 180))}
+                      y2={100 - 50 * Math.cos(((is24HourAnalog ? currentTime.getHours() : currentTime.getHours() % 12) + currentTime.getMinutes() / 60) * (is24HourAnalog ? 15 : 30) * (Math.PI / 180))}
                       stroke={customTextColor}
                       strokeWidth="6"
                       strokeLinecap="round"
@@ -342,6 +361,18 @@ export function TabletTimer() {
               >
                 {isAnalogTime ? <Clock className="w-4 h-4" /> : <div className="w-4 h-4 border-2 border-current rounded-full" />}
               </Button>
+              {isAnalogTime && (
+                <Button
+                  onClick={toggle24HourAnalog}
+                  size="sm"
+                  variant="ghost"
+                  className="text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+                  data-testid="tablet-toggle-24hour"
+                  title={is24HourAnalog ? "Switch to 12-hour" : "Switch to 24-hour"}
+                >
+                  <span className="text-xs font-bold">{is24HourAnalog ? '24' : '12'}</span>
+                </Button>
+              )}
               <Button
                 onClick={toggleCurrentTime}
                 size="sm"
@@ -359,12 +390,12 @@ export function TabletTimer() {
             <Button
               onClick={toggleCurrentTime}
               size="lg"
-              variant="outline"
-              className="text-white border-white/30 hover:bg-white/20"
+              variant="ghost"
+              className="text-white/60 hover:text-white hover:bg-white/20 w-16 h-16 rounded-full"
               data-testid="tablet-show-current-time"
+              title="Show current time"
             >
-              <Clock className="w-5 h-5 mr-2" />
-              Show Current Time
+              <Clock className="w-8 h-8" />
             </Button>
           </div>
         )}
@@ -484,12 +515,14 @@ export function TabletTimer() {
         </div>
 
         {/* Display Only - Controlled from Dashboard */}
-        <div className="flex justify-center">
-          <div className="text-center px-6 py-4 rounded-lg" style={{ backgroundColor: `${customTextColor}20` }}>
-            <div className="text-2xl font-semibold mb-2" style={{ color: `${customTextColor}DD` }}>Mirror Display</div>
-            <div className="text-lg" style={{ color: `${customTextColor}CC` }}>Controlled from Dashboard Timer</div>
+        {showMirrorInfo && (
+          <div className="flex justify-center transition-opacity duration-500">
+            <div className="text-center px-6 py-4 rounded-lg" style={{ backgroundColor: `${customTextColor}20` }}>
+              <div className="text-2xl font-semibold mb-2" style={{ color: `${customTextColor}DD` }}>Mirror Display</div>
+              <div className="text-lg" style={{ color: `${customTextColor}CC` }}>Controlled from Dashboard Timer</div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Auto-hide overlay information */}
