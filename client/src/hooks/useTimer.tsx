@@ -19,6 +19,7 @@ interface TimerState {
   isPaused: boolean;
   time: number;
   startTime: number | null;
+  targetDuration: number | null; // Target duration in seconds
   sessions: TimerSession[];
 }
 
@@ -28,6 +29,7 @@ interface TimerContextType {
   isPaused: boolean;
   time: number;
   startTime: number | null;
+  targetDuration: number | null;
   sessions: TimerSession[];
   
   // Timer actions
@@ -37,11 +39,14 @@ interface TimerContextType {
   stopTimer: () => void;
   resetTimer: () => void;
   adjustTimer: (minutes: number) => void;
+  setTargetDuration: (seconds: number | null) => void;
   saveTimerSession: (label: string, description?: string, meetingId?: string, category?: 'meeting' | 'task' | 'break' | 'focus' | 'other') => void;
   deleteSession: (sessionId: string) => void;
   
   // Utility
   formatTime: (seconds: number) => string;
+  getRemainingTime: () => number;
+  getProgress: () => number;
 }
 
 const TimerContext = createContext<TimerContextType | undefined>(undefined);
@@ -82,6 +87,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       isPaused: false,
       time: 0,
       startTime: null,
+      targetDuration: null,
       sessions: []
     };
   });
@@ -92,7 +98,8 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       isRunning: timerState.isRunning,
       isPaused: timerState.isPaused,
       time: timerState.time,
-      startTime: timerState.startTime
+      startTime: timerState.startTime,
+      targetDuration: timerState.targetDuration
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(timerState.sessions));
@@ -310,11 +317,29 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const setTargetDuration = (seconds: number | null) => {
+    setTimerState(prev => ({
+      ...prev,
+      targetDuration: seconds
+    }));
+  };
+
+  const getRemainingTime = () => {
+    if (!timerState.targetDuration) return 0;
+    return Math.max(0, timerState.targetDuration - timerState.time);
+  };
+
+  const getProgress = () => {
+    if (!timerState.targetDuration || timerState.targetDuration === 0) return 0;
+    return Math.min(100, (timerState.time / timerState.targetDuration) * 100);
+  };
+
   const contextValue: TimerContextType = {
     isRunning: timerState.isRunning,
     isPaused: timerState.isPaused,
     time: timerState.time,
     startTime: timerState.startTime,
+    targetDuration: timerState.targetDuration,
     sessions: timerState.sessions,
     startTimer,
     pauseTimer,
@@ -322,9 +347,12 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     stopTimer,
     resetTimer,
     adjustTimer,
+    setTargetDuration,
     saveTimerSession,
     deleteSession,
-    formatTime
+    formatTime,
+    getRemainingTime,
+    getProgress
   };
 
   return (
