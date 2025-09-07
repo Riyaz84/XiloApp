@@ -50,7 +50,7 @@ interface TimerSession {
   category?: 'meeting' | 'task' | 'break' | 'focus' | 'other';
 }
 
-interface AgendaItem {
+interface NotesItem {
   id: string;
   title: string;
   duration: number; // in minutes
@@ -96,7 +96,7 @@ export function Timer({ className }: TimerProps) {
   const [presenter, setPresenter] = useState("User");
   const [connectedDevices] = useState(2);
   const [maxDevices] = useState(50);
-  const [agenda, setAgenda] = useState<AgendaItem[]>([
+  const [notes, setNotes] = useState<NotesItem[]>([
     { id: '1', title: 'Introduction', duration: 10, speaker: 'Tom', status: 'pending' },
     { id: '2', title: 'Welcome to the Meeting', duration: 10, speaker: 'Leslie', status: 'pending' },
     { id: '3', title: 'Goals of the Evening', duration: 15, speaker: 'Leslie', status: 'pending' },
@@ -928,16 +928,16 @@ export function Timer({ className }: TimerProps) {
         </Card>
       </div>
 
-      {/* Agenda Sidebar - Right Side */}
+      {/* Notes Sidebar - Right Side */}
       <div className="space-y-6">
-        {/* Agenda */}
+        {/* Notes */}
         <Card>
           <CardHeader className="border-b border-secondary-100">
-            <CardTitle className="text-lg font-semibold text-secondary-600">Agenda</CardTitle>
+            <CardTitle className="text-lg font-semibold text-secondary-600">Notes</CardTitle>
           </CardHeader>
           <CardContent className="p-4">
             <div className="space-y-3">
-              {agenda.map((item, index) => (
+              {notes.map((item, index) => (
                 <div
                   key={item.id}
                   className={`p-3 rounded-lg border transition-all ${
