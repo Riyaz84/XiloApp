@@ -30,7 +30,8 @@ import {
   Share2,
   User,
   Moon,
-  Sun
+  Sun,
+  X
 } from "lucide-react";
 import type { MeetingWithClient } from "@shared/schema";
 
@@ -101,6 +102,9 @@ export function Timer({ className }: TimerProps) {
     return localStorage.getItem('darkMode') === 'true' || 
            (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches);
   });
+  const [showCurrentTime, setShowCurrentTime] = useState(() => {
+    return localStorage.getItem('showCurrentTime') !== 'false';
+  });
 
   // Fetch meetings for association
   const { data: meetings = [] } = useQuery<MeetingWithClient[]>({
@@ -142,6 +146,17 @@ export function Timer({ className }: TimerProps) {
     toast({
       title: `${newDarkMode ? 'Dark' : 'Light'} Mode Enabled`,
       description: `Switched to ${newDarkMode ? 'dark' : 'light'} theme`,
+    });
+  };
+
+  const toggleCurrentTime = () => {
+    const newShowTime = !showCurrentTime;
+    setShowCurrentTime(newShowTime);
+    localStorage.setItem('showCurrentTime', newShowTime.toString());
+    
+    toast({
+      title: newShowTime ? 'Current Time Shown' : 'Current Time Hidden',
+      description: `Current time display is now ${newShowTime ? 'visible' : 'hidden'}`,
     });
   };
 
@@ -373,20 +388,52 @@ export function Timer({ className }: TimerProps) {
           
           <CardContent className="p-6">
             {/* Current Time Display */}
-            <div className="flex justify-between items-center mb-4">
-              <div className="text-sm text-secondary-500">
-                {currentTime.toLocaleTimeString('en-US', {
-                  hour12: true,
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  second: '2-digit'
-                })}
+            {showCurrentTime && (
+              <div className="flex justify-between items-center mb-4 p-3 bg-secondary-50 dark:bg-secondary-800 rounded-lg border">
+                <div className="flex items-center space-x-3">
+                  <Clock className="w-4 h-4 text-secondary-400" />
+                  <div className="text-sm font-medium text-secondary-600 dark:text-secondary-300">
+                    {currentTime.toLocaleTimeString('en-US', {
+                      hour12: true,
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      second: '2-digit'
+                    })}
+                  </div>
+                </div>
+                <div className="flex items-center space-x-4">
+                  <div className="flex items-center space-x-2 text-sm text-secondary-500">
+                    <Users className="w-4 h-4" />
+                    <span>Connected Devices: {connectedDevices}/{maxDevices}</span>
+                  </div>
+                  <Button
+                    onClick={toggleCurrentTime}
+                    size="sm"
+                    variant="ghost"
+                    className="h-6 w-6 p-0 text-secondary-400 hover:text-secondary-600"
+                    data-testid="button-close-current-time"
+                    title="Hide current time"
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
               </div>
-              <div className="flex items-center space-x-2 text-sm text-secondary-500">
-                <Users className="w-4 h-4" />
-                <span>Connected Devices: {connectedDevices}/{maxDevices}</span>
+            )}
+            
+            {!showCurrentTime && (
+              <div className="flex justify-end mb-4">
+                <Button
+                  onClick={toggleCurrentTime}
+                  size="sm"
+                  variant="outline"
+                  className="text-xs"
+                  data-testid="button-show-current-time"
+                >
+                  <Clock className="w-3 h-3 mr-1" />
+                  Show Current Time
+                </Button>
               </div>
-            </div>
+            )}
 
             {/* Timer Display */}
             <div className="text-center mb-6">

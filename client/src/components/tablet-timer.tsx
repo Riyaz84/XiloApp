@@ -10,7 +10,9 @@ import {
   User,
   Wifi,
   Moon,
-  Sun
+  Sun,
+  X,
+  Clock
 } from "lucide-react";
 
 export function TabletTimer() {
@@ -31,6 +33,9 @@ export function TabletTimer() {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     return localStorage.getItem('darkMode') === 'true' || 
            (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  });
+  const [showCurrentTime, setShowCurrentTime] = useState(() => {
+    return localStorage.getItem('showCurrentTime') !== 'false';
   });
 
   // Update current time every second
@@ -84,6 +89,12 @@ export function TabletTimer() {
     }
   };
 
+  const toggleCurrentTime = () => {
+    const newShowTime = !showCurrentTime;
+    setShowCurrentTime(newShowTime);
+    localStorage.setItem('showCurrentTime', newShowTime.toString());
+  };
+
   return (
     <div className={`min-h-screen p-8 flex flex-col transition-colors duration-300 ${
       isDarkMode 
@@ -92,14 +103,39 @@ export function TabletTimer() {
     }`}>
       {/* Header with Current Time and Status */}
       <div className="flex justify-between items-start mb-8">
-        <div className="text-left">
-          <div className="text-6xl font-bold font-mono mb-2">
-            {formatCurrentTime()}
+        {showCurrentTime ? (
+          <div className="text-left relative">
+            <div className="text-6xl font-bold font-mono mb-2">
+              {formatCurrentTime()}
+            </div>
+            <div className="text-xl text-blue-200 mb-2">
+              {formatCurrentDate()}
+            </div>
+            <Button
+              onClick={toggleCurrentTime}
+              size="sm"
+              variant="ghost"
+              className="absolute top-0 right-0 text-white/60 hover:text-white hover:bg-white/20 h-8 w-8 p-0"
+              data-testid="tablet-close-current-time"
+              title="Hide current time"
+            >
+              <X className="w-4 h-4" />
+            </Button>
           </div>
-          <div className="text-xl text-blue-200">
-            {formatCurrentDate()}
+        ) : (
+          <div className="text-left">
+            <Button
+              onClick={toggleCurrentTime}
+              size="lg"
+              variant="outline"
+              className="text-white border-white/30 hover:bg-white/20"
+              data-testid="tablet-show-current-time"
+            >
+              <Clock className="w-5 h-5 mr-2" />
+              Show Current Time
+            </Button>
           </div>
-        </div>
+        )}
         
         <div className="text-right">
           <div className="flex items-center space-x-3 mb-4">
