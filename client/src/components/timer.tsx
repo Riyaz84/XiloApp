@@ -576,37 +576,53 @@ export function Timer({ className }: TimerProps) {
             {/* Progress Bar with Time Markers */}
             <div className="mb-8">
               <div className="relative">
-                {/* Time markers */}
-                <div className="flex justify-between mb-3 text-sm text-secondary-400 font-medium">
-                  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(minute => (
-                    <span key={minute}>{minute}:00</span>
-                  ))}
-                </div>
-                
-                {/* Progress bar background */}
-                <div className="w-full h-3 bg-gray-200 dark:bg-gray-700 rounded-full shadow-inner">
-                  {/* Progress bar fill */}
-                  <div 
-                    className={`h-3 rounded-full transition-all duration-1000 shadow-sm ${
-                      targetDuration
-                        ? (getRemainingTime() === 0 ? 'bg-red-500' : 
-                           isRunning ? (isPaused ? 'bg-amber-400' : 'bg-green-500') : 'bg-blue-400')
-                        : (isRunning ? (isPaused ? 'bg-amber-400' : 'bg-green-500') : 'bg-gray-400')
-                    }`}
-                    style={{ 
-                      width: targetDuration 
-                        ? `${getProgress()}%` 
-                        : `${Math.min((time / 600) * 100, 100)}%` // 10 minutes max for no target
-                    }}
-                  />
-                </div>
-                
-                {/* Time markers ticks */}
-                <div className="flex justify-between mt-2">
-                  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(minute => (
-                    <div key={minute} className="w-px h-4 bg-gray-300 dark:bg-gray-600" />
-                  ))}
-                </div>
+                {(() => {
+                  // Calculate dynamic scale based on target duration or current time
+                  const maxDuration = targetDuration ? Math.ceil(targetDuration / 60) : Math.max(10, Math.ceil(time / 60) + 2);
+                  const intervals = maxDuration <= 10 ? 10 : 
+                                   maxDuration <= 20 ? 20 : 
+                                   maxDuration <= 30 ? 30 : 
+                                   maxDuration <= 60 ? 60 : 
+                                   Math.ceil(maxDuration / 10) * 10;
+                  const stepSize = intervals / 10;
+                  const markers = Array.from({ length: 11 }, (_, i) => i * stepSize);
+                  
+                  return (
+                    <>
+                      {/* Time markers */}
+                      <div className="flex justify-between mb-3 text-sm text-secondary-400 font-medium">
+                        {markers.map(minute => (
+                          <span key={minute}>{Math.floor(minute)}:{(minute % 1 * 60).toString().padStart(2, '0')}</span>
+                        ))}
+                      </div>
+                      
+                      {/* Progress bar background */}
+                      <div className="w-full h-3 bg-gray-200 dark:bg-gray-700 rounded-full shadow-inner">
+                        {/* Progress bar fill */}
+                        <div 
+                          className={`h-3 rounded-full transition-all duration-1000 shadow-sm ${
+                            targetDuration
+                              ? (getRemainingTime() === 0 ? 'bg-red-500' : 
+                                 isRunning ? (isPaused ? 'bg-amber-400' : 'bg-green-500') : 'bg-blue-400')
+                              : (isRunning ? (isPaused ? 'bg-amber-400' : 'bg-green-500') : 'bg-gray-400')
+                          }`}
+                          style={{ 
+                            width: targetDuration 
+                              ? `${getProgress()}%` 
+                              : `${Math.min((time / (intervals * 60)) * 100, 100)}%`
+                          }}
+                        />
+                      </div>
+                      
+                      {/* Time markers ticks */}
+                      <div className="flex justify-between mt-2">
+                        {markers.map(minute => (
+                          <div key={minute} className="w-px h-4 bg-gray-300 dark:bg-gray-600" />
+                        ))}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
 
