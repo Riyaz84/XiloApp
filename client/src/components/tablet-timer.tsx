@@ -359,95 +359,22 @@ export function TabletTimer() {
           </div>
         </div>
 
-        {/* Timer Controls */}
-        <div className="flex justify-center space-x-8">
-          {!isRunning ? (
-            <Button
-              onClick={startTimer}
-              size="lg"
-              className="bg-green-500 hover:bg-green-600 text-white px-12 py-6 text-2xl h-auto"
-              data-testid="tablet-start-timer"
-            >
-              <Play className="w-8 h-8 mr-4" />
-              Start
-            </Button>
-          ) : (
-            <>
-              {isPaused ? (
-                <Button
-                  onClick={resumeTimer}
-                  size="lg"
-                  className="bg-green-500 hover:bg-green-600 text-white px-12 py-6 text-2xl h-auto"
-                  data-testid="tablet-resume-timer"
-                >
-                  <Play className="w-8 h-8 mr-4" />
-                  Resume
-                </Button>
-              ) : (
-                <Button
-                  onClick={pauseTimer}
-                  size="lg"
-                  className="bg-yellow-500 hover:bg-yellow-600 text-white px-12 py-6 text-2xl h-auto"
-                  data-testid="tablet-pause-timer"
-                >
-                  <Pause className="w-8 h-8 mr-4" />
-                  Pause
-                </Button>
-              )}
-              <Button
-                onClick={stopTimer}
-                size="lg"
-                className="bg-red-500 hover:bg-red-600 text-white px-12 py-6 text-2xl h-auto"
-                data-testid="tablet-stop-timer"
-              >
-                <Square className="w-8 h-8 mr-4" />
-                Stop
-              </Button>
-            </>
-          )}
+        {/* Display Only - Controlled from Dashboard */}
+        <div className="flex justify-center">
+          <div className="text-center px-6 py-4 rounded-lg" style={{ backgroundColor: `${customTextColor}20` }}>
+            <div className="text-2xl font-semibold mb-2" style={{ color: `${customTextColor}DD` }}>Mirror Display</div>
+            <div className="text-lg" style={{ color: `${customTextColor}CC` }}>Controlled from Dashboard Timer</div>
+          </div>
         </div>
       </div>
 
-      {/* Scale Controls */}
-      <div className="flex justify-center items-center space-x-4 mb-4">
-        <Button
-          onClick={() => adjustScale('left')}
-          size="lg"
-          variant="ghost"
-          className="text-white hover:bg-white/20 px-4 py-2"
-          data-testid="scale-left"
-          title="Decrease scale"
-        >
-          <ChevronLeft className="w-6 h-6" />
-        </Button>
-        
+      {/* Scale Display Only */}
+      <div className="flex justify-center mb-4">
         <div className="text-center">
           <div className="text-lg" style={{ color: `${customTextColor}CC` }}>
             Scale: {timerScale.max} min {manualScale === null && '(Auto)'}
           </div>
-          {manualScale !== null && (
-            <Button
-              onClick={resetToAutoScale}
-              size="sm"
-              variant="ghost"
-              className="text-white/70 hover:text-white hover:bg-white/20 text-xs mt-1"
-              data-testid="reset-auto-scale"
-            >
-              Reset to Auto
-            </Button>
-          )}
         </div>
-        
-        <Button
-          onClick={() => adjustScale('right')}
-          size="lg"
-          variant="ghost"
-          className="text-white hover:bg-white/20 px-4 py-2"
-          data-testid="scale-right"
-          title="Increase scale"
-        >
-          <ChevronRight className="w-6 h-6" />
-        </Button>
       </div>
 
       {/* Footer */}
