@@ -6,6 +6,15 @@ import { X, Clock, Target, Timer, TrendingUp, BarChart3 } from "lucide-react";
 export function TabletTimer() {
   const { time, isRunning, isPaused, formatTime, targetDuration } = useTimer();
   
+  // Enhanced debug logging for sync issues
+  console.log('🔄 TabletTimer render:', { 
+    time, 
+    isRunning, 
+    isPaused, 
+    targetDuration, 
+    hasTarget: !!targetDuration 
+  });
+  
   const [currentTime, setCurrentTime] = useState(new Date());
   const [showCurrentTime, setShowCurrentTime] = useState(() => {
     return localStorage.getItem('showCurrentTime') !== 'false';
@@ -144,6 +153,16 @@ export function TabletTimer() {
   const calculateRemaining = () => {
     if (!targetDuration) return 0;
     return Math.max(targetDuration - time, 0);
+  };
+
+  // Enhanced timer status for timers without target duration
+  const getTimerDisplayStatus = () => {
+    if (!isRunning && time === 0) return "Ready";
+    if (!isRunning && time > 0) return "Stopped";
+    if (isPaused) return "Paused";
+    if (targetDuration && calculateRemaining() === 0) return "Complete";
+    if (isRunning) return "Running";
+    return "Idle";
   };
 
   const toggleScaler = () => {
@@ -363,13 +382,13 @@ export function TabletTimer() {
       <div className="relative z-10 w-full max-w-6xl mx-auto px-8 py-12">
         
         {/* Target/Progress/Remaining Display - Enhanced */}
-        {(showTarget || showRemaining || showProgress) && (
+        {targetDuration && (showTarget || showRemaining || showProgress) && (
           <div className="flex justify-center items-center space-x-12 mb-16">
             {showTarget && (
               <div className="text-center backdrop-blur-md bg-white/10 rounded-3xl px-8 py-6 shadow-2xl border border-white/20">
                 <div className="text-base font-medium mb-2 opacity-80 tracking-widest uppercase" style={{ color: `${customTextColor}CC` }}>Target</div>
                 <div className="text-3xl font-bold tracking-tight" style={{ color: targetColor, textShadow: '0 4px 12px rgba(0,0,0,0.3)' }}>
-                  {formatTime(targetDuration || 3600)}
+                  {formatTime(targetDuration)}
                 </div>
               </div>
             )}
@@ -389,6 +408,21 @@ export function TabletTimer() {
                 </div>
               </div>
             )}
+          </div>
+        )}
+
+        {/* Simple Elapsed Time Display for timers without target */}
+        {!targetDuration && time > 0 && (
+          <div className="flex justify-center mb-12">
+            <div className="text-center backdrop-blur-md bg-white/10 rounded-3xl px-12 py-8 shadow-2xl border border-white/20">
+              <div className="text-base font-medium mb-2 opacity-80 tracking-widest uppercase" style={{ color: `${customTextColor}CC` }}>Elapsed Time</div>
+              <div className="text-4xl font-bold tracking-tight" style={{ color: customTextColor, textShadow: '0 4px 12px rgba(0,0,0,0.3)' }}>
+                {formatTime(time)}
+              </div>
+              <div className="text-sm font-medium mt-2 opacity-70" style={{ color: `${customTextColor}99` }}>
+                Free Running Timer
+              </div>
+            </div>
           </div>
         )}
 
@@ -444,7 +478,7 @@ export function TabletTimer() {
                     color: `${customTextColor}DD` 
                   }}
                 >
-                  {getTimerStatus()}
+                  {getTimerDisplayStatus()}
                 </div>
               </div>
               
