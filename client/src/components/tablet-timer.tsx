@@ -180,9 +180,9 @@ export function TabletTimer() {
   };
 
   const getTimerStatus = () => {
-    if (isRunning) return "Running";
-    if (isPaused) return "Paused";
-    return "Stopped";
+    if (isRunning) return t('timer.running');
+    if (isPaused) return t('timer.paused');
+    return t('timer.stopped');
   };
 
   const calculateProgress = () => {
@@ -197,12 +197,12 @@ export function TabletTimer() {
 
   // Enhanced timer status for timers without target duration
   const getTimerDisplayStatus = () => {
-    if (!isRunning && time === 0) return "Ready";
-    if (!isRunning && time > 0) return "Stopped";
-    if (isPaused) return "Paused";
-    if (targetDuration && calculateRemaining() === 0) return "Complete";
-    if (isRunning) return "Running";
-    return "Ready";
+    if (!isRunning && time === 0) return t('timer.ready');
+    if (!isRunning && time > 0) return t('timer.stopped');
+    if (isPaused) return t('timer.paused');
+    if (targetDuration && calculateRemaining() === 0) return t('timer.complete');
+    if (isRunning) return t('timer.running');
+    return t('timer.ready');
   };
 
   // Reset detection - when timer resets to 0:00, clear any stale display state
