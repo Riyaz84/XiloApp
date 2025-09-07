@@ -438,20 +438,9 @@ export function TimerProvider({ children }: { children: ReactNode }) {
   
   const forceSync = () => {
     try {
-      const currentState = {
-        isRunning: timerState.isRunning,
-        isPaused: timerState.isPaused,
-        time: timerState.time,
-        startTime: timerState.startTime,
-        targetDuration: timerState.targetDuration,
-        resetKey: timerState.resetKey
-      };
-      
+      // Simple force sync - just trigger a storage event
+      const currentState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
       console.log('Manual sync triggered:', currentState);
-      
-      // Update localStorage
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(currentState));
-      localStorage.setItem(SESSIONS_KEY, JSON.stringify(timerState.sessions));
       
       // Force storage event to all tabs
       window.dispatchEvent(new StorageEvent('storage', {
