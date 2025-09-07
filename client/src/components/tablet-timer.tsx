@@ -6,9 +6,6 @@ import { X, Clock, Target, Timer, TrendingUp, BarChart3 } from "lucide-react";
 export function TabletTimer() {
   const { time, isRunning, isPaused, formatTime, targetDuration } = useTimer();
   
-  // Debug logging to see if timer values are being received
-  console.log('🔄 TabletTimer render:', { time, isRunning, isPaused, targetDuration });
-  
   const [currentTime, setCurrentTime] = useState(new Date());
   const [showCurrentTime, setShowCurrentTime] = useState(() => {
     return localStorage.getItem('showCurrentTime') !== 'false';
@@ -24,6 +21,17 @@ export function TabletTimer() {
   });
   const [showOverlay, setShowOverlay] = useState(true);
   const [showMirrorInfo, setShowMirrorInfo] = useState(true);
+  const [presenter, setPresenter] = useState(() => {
+    return localStorage.getItem('presenterName') || "Meeting Presenter";
+  });
+  
+  // Draggable time position
+  const [timePosition, setTimePosition] = useState(() => {
+    const saved = localStorage.getItem('timePosition');
+    return saved ? JSON.parse(saved) : { x: 20, y: 20 };
+  });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [customBackground, setCustomBackground] = useState(() => {
     return localStorage.getItem('timerBackground') || 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
   });
@@ -153,6 +161,57 @@ export function TabletTimer() {
     localStorage.setItem('showProgress', newShow.toString());
   };
 
+  // Drag handlers for movable time
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    setDragStart({
+      x: e.clientX - timePosition.x,
+      y: e.clientY - timePosition.y
+    });
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    
+    const newPosition = {
+      x: Math.max(0, Math.min(window.innerWidth - 300, e.clientX - dragStart.x)),
+      y: Math.max(0, Math.min(window.innerHeight - 200, e.clientY - dragStart.y))
+    };
+    
+    setTimePosition(newPosition);
+    localStorage.setItem('timePosition', JSON.stringify(newPosition));
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  // Global mouse handlers for dragging
+  useEffect(() => {
+    if (isDragging) {
+      const handleGlobalMouseMove = (e: MouseEvent) => {
+        const newPosition = {
+          x: Math.max(0, Math.min(window.innerWidth - 300, e.clientX - dragStart.x)),
+          y: Math.max(0, Math.min(window.innerHeight - 200, e.clientY - dragStart.y))
+        };
+        setTimePosition(newPosition);
+        localStorage.setItem('timePosition', JSON.stringify(newPosition));
+      };
+
+      const handleGlobalMouseUp = () => {
+        setIsDragging(false);
+      };
+
+      document.addEventListener('mousemove', handleGlobalMouseMove);
+      document.addEventListener('mouseup', handleGlobalMouseUp);
+
+      return () => {
+        document.removeEventListener('mousemove', handleGlobalMouseMove);
+        document.removeEventListener('mouseup', handleGlobalMouseUp);
+      };
+    }
+  }, [isDragging, dragStart]);
+
   return (
     <div 
       className="min-h-screen flex flex-col items-center justify-center text-white relative overflow-hidden"
@@ -266,7 +325,7 @@ export function TabletTimer() {
           
           <div className="backdrop-blur-md bg-white/5 rounded-xl px-6 py-3 mx-auto w-fit shadow-xl border border-white/10">
             <div className="text-xl font-medium opacity-90 tracking-wider" style={{ color: `${customTextColor}BB` }}>
-              Meeting Presenter
+              {presenter}
             </div>
           </div>
         </div>
@@ -329,30 +388,40 @@ export function TabletTimer() {
         </div>
       </div>
 
-      {/* Premium Current Time Display */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-10">
+      {/* Draggable Current Time Display - Top Right */}
+      <div 
+        className={`fixed z-30 select-none ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+        style={{ 
+          left: `${timePosition.x}px`, 
+          top: `${timePosition.y}px`,
+          transition: isDragging ? 'none' : 'all 0.2s ease'
+        }}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+      >
         {showCurrentTime ? (
-          <div className="relative backdrop-blur-md bg-white/10 rounded-3xl p-6 shadow-2xl border border-white/20">
+          <div className="relative backdrop-blur-md bg-white/15 rounded-2xl p-4 shadow-2xl border border-white/30">
             {isAnalogTime ? (
-              // Premium Analog Clock
+              // Compact Premium Analog Clock
               <div className="flex flex-col items-center">
-                <svg width="160" height="160" className="mb-2 drop-shadow-2xl">
+                <svg width="120" height="120" className="mb-1 drop-shadow-2xl">
                   {/* Clock face with gradient */}
                   <defs>
-                    <radialGradient id="clockFace" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" style={{ stopColor: `${customTextColor}20` }} />
-                      <stop offset="100%" style={{ stopColor: `${customTextColor}10` }} />
+                    <radialGradient id="compactClockFace" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" style={{ stopColor: `${customTextColor}25` }} />
+                      <stop offset="100%" style={{ stopColor: `${customTextColor}15` }} />
                     </radialGradient>
                   </defs>
-                  <circle cx="80" cy="80" r="75" fill="url(#clockFace)" stroke={`${customTextColor}60`} strokeWidth="3" className="shadow-inner"/>
+                  <circle cx="60" cy="60" r="55" fill="url(#compactClockFace)" stroke={`${customTextColor}70`} strokeWidth="2" className="shadow-inner"/>
                   
                   {/* Hour markers */}
                   {Array.from({ length: is24HourAnalog ? 24 : 12 }, (_, i) => {
                     const angle = (i * (is24HourAnalog ? 15 : 30)) * (Math.PI / 180);
-                    const x1 = 80 + 65 * Math.sin(angle);
-                    const y1 = 80 - 65 * Math.cos(angle);
-                    const x2 = 80 + 70 * Math.sin(angle);
-                    const y2 = 80 - 70 * Math.cos(angle);
+                    const x1 = 60 + 45 * Math.sin(angle);
+                    const y1 = 60 - 45 * Math.cos(angle);
+                    const x2 = 60 + 50 * Math.sin(angle);
+                    const y2 = 60 - 50 * Math.cos(angle);
                     return (
                       <line
                         key={i}
@@ -360,8 +429,8 @@ export function TabletTimer() {
                         y1={y1}
                         x2={x2}
                         y2={y2}
-                        stroke={`${customTextColor}AA`}
-                        strokeWidth="3"
+                        stroke={`${customTextColor}BB`}
+                        strokeWidth="2"
                         strokeLinecap="round"
                         className="drop-shadow-sm"
                       />
@@ -370,52 +439,52 @@ export function TabletTimer() {
 
                   {/* Hour hand */}
                   <line
-                    x1="80"
-                    y1="80"
-                    x2={80 + 40 * Math.sin(((is24HourAnalog ? currentTime.getHours() : currentTime.getHours() % 12) + currentTime.getMinutes() / 60) * (is24HourAnalog ? 15 : 30) * (Math.PI / 180))}
-                    y2={80 - 40 * Math.cos(((is24HourAnalog ? currentTime.getHours() : currentTime.getHours() % 12) + currentTime.getMinutes() / 60) * (is24HourAnalog ? 15 : 30) * (Math.PI / 180))}
-                    stroke={customTextColor}
-                    strokeWidth="8"
-                    strokeLinecap="round"
-                    className="drop-shadow-lg"
-                  />
-
-                  {/* Minute hand */}
-                  <line
-                    x1="80"
-                    y1="80"
-                    x2={80 + 55 * Math.sin((currentTime.getMinutes() + currentTime.getSeconds() / 60) * 6 * (Math.PI / 180))}
-                    y2={80 - 55 * Math.cos((currentTime.getMinutes() + currentTime.getSeconds() / 60) * 6 * (Math.PI / 180))}
+                    x1="60"
+                    y1="60"
+                    x2={60 + 30 * Math.sin(((is24HourAnalog ? currentTime.getHours() : currentTime.getHours() % 12) + currentTime.getMinutes() / 60) * (is24HourAnalog ? 15 : 30) * (Math.PI / 180))}
+                    y2={60 - 30 * Math.cos(((is24HourAnalog ? currentTime.getHours() : currentTime.getHours() % 12) + currentTime.getMinutes() / 60) * (is24HourAnalog ? 15 : 30) * (Math.PI / 180))}
                     stroke={customTextColor}
                     strokeWidth="6"
                     strokeLinecap="round"
                     className="drop-shadow-lg"
                   />
 
+                  {/* Minute hand */}
+                  <line
+                    x1="60"
+                    y1="60"
+                    x2={60 + 40 * Math.sin((currentTime.getMinutes() + currentTime.getSeconds() / 60) * 6 * (Math.PI / 180))}
+                    y2={60 - 40 * Math.cos((currentTime.getMinutes() + currentTime.getSeconds() / 60) * 6 * (Math.PI / 180))}
+                    stroke={customTextColor}
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    className="drop-shadow-lg"
+                  />
+
                   {/* Second hand */}
                   <line
-                    x1="80"
-                    y1="80"
-                    x2={80 + 60 * Math.sin(currentTime.getSeconds() * 6 * (Math.PI / 180))}
-                    y2={80 - 60 * Math.cos(currentTime.getSeconds() * 6 * (Math.PI / 180))}
+                    x1="60"
+                    y1="60"
+                    x2={60 + 45 * Math.sin(currentTime.getSeconds() * 6 * (Math.PI / 180))}
+                    y2={60 - 45 * Math.cos(currentTime.getSeconds() * 6 * (Math.PI / 180))}
                     stroke="#ef4444"
-                    strokeWidth="2"
+                    strokeWidth="1.5"
                     strokeLinecap="round"
                     className="drop-shadow-lg"
                   />
 
                   {/* Center dot */}
-                  <circle cx="80" cy="80" r="6" fill={customTextColor} className="drop-shadow-lg" />
-                  <circle cx="80" cy="80" r="3" fill="white" />
+                  <circle cx="60" cy="60" r="4" fill={customTextColor} className="drop-shadow-lg" />
+                  <circle cx="60" cy="60" r="2" fill="white" />
                 </svg>
               </div>
             ) : (
-              // Premium Digital Clock
+              // Compact Premium Digital Clock
               <div 
-                className="text-5xl font-black tracking-tight drop-shadow-2xl" 
+                className="text-3xl font-black tracking-tight drop-shadow-2xl px-2 py-1" 
                 style={{ 
                   color: customTextColor,
-                  textShadow: `0 4px 16px rgba(0,0,0,0.3)`,
+                  textShadow: `0 3px 12px rgba(0,0,0,0.4)`,
                   fontFeatureSettings: '"tnum"'
                 }}
               >
@@ -423,28 +492,28 @@ export function TabletTimer() {
               </div>
             )}
 
-            {/* Premium Control buttons */}
-            <div className="absolute -top-3 -right-3 flex space-x-2">
+            {/* Compact Control buttons */}
+            <div className="absolute -top-2 -right-2 flex space-x-1">
               <Button
                 onClick={toggleAnalogTime}
                 size="sm"
                 variant="ghost"
-                className="text-white/70 hover:text-white hover:bg-white/30 h-10 w-10 p-0 rounded-xl backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg transition-all duration-200"
+                className="text-white/80 hover:text-white hover:bg-white/30 h-8 w-8 p-0 rounded-lg backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg transition-all duration-200"
                 data-testid="tablet-toggle-time-format"
                 title={isAnalogTime ? "Switch to digital" : "Switch to analog"}
               >
-                {isAnalogTime ? <Clock className="w-5 h-5" /> : <div className="w-5 h-5 border-2 border-current rounded-full" />}
+                {isAnalogTime ? <Clock className="w-3 h-3" /> : <div className="w-3 h-3 border border-current rounded-full" />}
               </Button>
               {isAnalogTime && (
                 <Button
                   onClick={toggle24HourAnalog}
                   size="sm"
                   variant="ghost"
-                  className="text-white/70 hover:text-white hover:bg-white/30 h-10 w-10 p-0 rounded-xl backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg transition-all duration-200"
+                  className="text-white/80 hover:text-white hover:bg-white/30 h-8 w-8 p-0 rounded-lg backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg transition-all duration-200"
                   data-testid="tablet-toggle-24hour-analog"
                   title={is24HourAnalog ? "Switch to 12-hour" : "Switch to 24-hour"}
                 >
-                  <span className="text-sm font-bold">{is24HourAnalog ? '24' : '12'}</span>
+                  <span className="text-xs font-bold">{is24HourAnalog ? '24' : '12'}</span>
                 </Button>
               )}
               {!isAnalogTime && (
@@ -452,35 +521,40 @@ export function TabletTimer() {
                   onClick={toggle24HourDigital}
                   size="sm"
                   variant="ghost"
-                  className="text-white/70 hover:text-white hover:bg-white/30 h-10 w-10 p-0 rounded-xl backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg transition-all duration-200"
+                  className="text-white/80 hover:text-white hover:bg-white/30 h-8 w-8 p-0 rounded-lg backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg transition-all duration-200"
                   data-testid="tablet-toggle-24hour-digital"
                   title={is24HourDigital ? "Switch to 12-hour" : "Switch to 24-hour"}
                 >
-                  <span className="text-sm font-bold">{is24HourDigital ? '24' : '12'}</span>
+                  <span className="text-xs font-bold">{is24HourDigital ? '24' : '12'}</span>
                 </Button>
               )}
               <Button
                 onClick={toggleCurrentTime}
                 size="sm"
                 variant="ghost"
-                className="text-white/70 hover:text-white hover:bg-white/30 h-10 w-10 p-0 rounded-xl backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg transition-all duration-200"
+                className="text-white/80 hover:text-white hover:bg-white/30 h-8 w-8 p-0 rounded-lg backdrop-blur-sm bg-white/10 border border-white/20 shadow-lg transition-all duration-200"
                 data-testid="tablet-close-current-time"
                 title="Hide current time"
               >
-                <X className="w-5 h-5" />
+                <X className="w-3 h-3" />
               </Button>
+            </div>
+            
+            {/* Drag indicator */}
+            <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 text-xs opacity-50" style={{ color: customTextColor }}>
+              ⋮⋮
             </div>
           </div>
         ) : (
           <Button
             onClick={toggleCurrentTime}
-            size="lg"
+            size="sm"
             variant="ghost"
-            className="text-white/60 hover:text-white hover:bg-white/20 w-20 h-20 rounded-full backdrop-blur-md bg-white/10 border border-white/20 shadow-2xl transition-all duration-300 hover:scale-110"
+            className="text-white/70 hover:text-white hover:bg-white/30 w-14 h-14 rounded-full backdrop-blur-md bg-white/15 border border-white/30 shadow-xl transition-all duration-300 hover:scale-110"
             data-testid="tablet-show-current-time"
             title="Show current time"
           >
-            <Clock className="w-10 h-10" />
+            <Clock className="w-6 h-6" />
           </Button>
         )}
       </div>
