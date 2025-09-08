@@ -364,22 +364,185 @@ export default function Clients() {
                   </div>
 
                   <div className="space-y-2 mb-4">
-                    {client.company && (
+                    {/* Company Field */}
+                    {(client.company || isEditing(client.id, 'company')) && (
                       <div className="flex items-center space-x-2 text-sm text-secondary-500">
-                        <Building className="w-4 h-4" />
-                        <span>{client.company}</span>
+                        <Building className="w-4 h-4 flex-shrink-0" />
+                        {isEditing(client.id, 'company') ? (
+                          <div className="flex items-center space-x-1 flex-1">
+                            <Input
+                              value={editValues.company || ''}
+                              onChange={(e) => setEditValues(prev => ({ ...prev, company: e.target.value }))}
+                              onKeyDown={handleKeyPress}
+                              className="text-sm h-7 flex-1"
+                              placeholder="Enter company name"
+                              autoFocus
+                              data-testid={`input-company-${client.id}`}
+                            />
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 w-7 p-0 text-green-600 hover:text-green-700"
+                              onClick={saveInlineEdit}
+                              disabled={updateMutation.isPending}
+                              data-testid={`button-save-company-${client.id}`}
+                            >
+                              <Check className="w-3 h-3" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
+                              onClick={cancelInlineEdit}
+                              data-testid={`button-cancel-company-${client.id}`}
+                            >
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <span 
+                            className="cursor-pointer hover:bg-secondary-50 px-2 py-1 rounded transition-colors flex items-center group flex-1"
+                            onClick={() => startInlineEdit(client.id, 'company', client.company || '')}
+                            data-testid={`company-${client.id}`}
+                          >
+                            {client.company || 'Click to add company'}
+                            <Edit3 className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50 transition-opacity" />
+                          </span>
+                        )}
                       </div>
                     )}
-                    {client.email && (
+                    
+                    {/* Email Field */}
+                    {(client.email || isEditing(client.id, 'email')) && (
                       <div className="flex items-center space-x-2 text-sm text-secondary-500">
-                        <Mail className="w-4 h-4" />
-                        <span className="truncate">{client.email}</span>
+                        <Mail className="w-4 h-4 flex-shrink-0" />
+                        {isEditing(client.id, 'email') ? (
+                          <div className="flex items-center space-x-1 flex-1">
+                            <Input
+                              type="email"
+                              value={editValues.email || ''}
+                              onChange={(e) => setEditValues(prev => ({ ...prev, email: e.target.value }))}
+                              onKeyDown={handleKeyPress}
+                              className="text-sm h-7 flex-1"
+                              placeholder="Enter email address"
+                              autoFocus
+                              data-testid={`input-email-${client.id}`}
+                            />
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 w-7 p-0 text-green-600 hover:text-green-700"
+                              onClick={saveInlineEdit}
+                              disabled={updateMutation.isPending}
+                              data-testid={`button-save-email-${client.id}`}
+                            >
+                              <Check className="w-3 h-3" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
+                              onClick={cancelInlineEdit}
+                              data-testid={`button-cancel-email-${client.id}`}
+                            >
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <span 
+                            className="cursor-pointer hover:bg-secondary-50 px-2 py-1 rounded transition-colors flex items-center group flex-1 truncate"
+                            onClick={() => startInlineEdit(client.id, 'email', client.email || '')}
+                            data-testid={`email-${client.id}`}
+                          >
+                            {client.email || 'Click to add email'}
+                            <Edit3 className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50 transition-opacity flex-shrink-0" />
+                          </span>
+                        )}
                       </div>
                     )}
-                    {client.phone && (
+                    
+                    {/* Phone Field */}
+                    {(client.phone || isEditing(client.id, 'phone')) && (
                       <div className="flex items-center space-x-2 text-sm text-secondary-500">
-                        <Phone className="w-4 h-4" />
-                        <span>{client.phone}</span>
+                        <Phone className="w-4 h-4 flex-shrink-0" />
+                        {isEditing(client.id, 'phone') ? (
+                          <div className="flex items-center space-x-1 flex-1">
+                            <Input
+                              type="tel"
+                              value={editValues.phone || ''}
+                              onChange={(e) => setEditValues(prev => ({ ...prev, phone: e.target.value }))}
+                              onKeyDown={handleKeyPress}
+                              className="text-sm h-7 flex-1"
+                              placeholder="Enter phone number"
+                              autoFocus
+                              data-testid={`input-phone-${client.id}`}
+                            />
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 w-7 p-0 text-green-600 hover:text-green-700"
+                              onClick={saveInlineEdit}
+                              disabled={updateMutation.isPending}
+                              data-testid={`button-save-phone-${client.id}`}
+                            >
+                              <Check className="w-3 h-3" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
+                              onClick={cancelInlineEdit}
+                              data-testid={`button-cancel-phone-${client.id}`}
+                            >
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <span 
+                            className="cursor-pointer hover:bg-secondary-50 px-2 py-1 rounded transition-colors flex items-center group flex-1"
+                            onClick={() => startInlineEdit(client.id, 'phone', client.phone || '')}
+                            data-testid={`phone-${client.id}`}
+                          >
+                            {client.phone || 'Click to add phone'}
+                            <Edit3 className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50 transition-opacity" />
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    
+                    {/* Add Contact Fields (if none exist) */}
+                    {!client.company && !client.email && !client.phone && !isEditing(client.id, 'company') && !isEditing(client.id, 'email') && !isEditing(client.id, 'phone') && (
+                      <div className="flex space-x-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-secondary-400 hover:text-secondary-600 h-7 px-2"
+                          onClick={() => startInlineEdit(client.id, 'company', '')}
+                          data-testid={`button-add-company-${client.id}`}
+                        >
+                          <Building className="w-3 h-3 mr-1" />
+                          Add Company
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-secondary-400 hover:text-secondary-600 h-7 px-2"
+                          onClick={() => startInlineEdit(client.id, 'email', '')}
+                          data-testid={`button-add-email-${client.id}`}
+                        >
+                          <Mail className="w-3 h-3 mr-1" />
+                          Add Email
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-secondary-400 hover:text-secondary-600 h-7 px-2"
+                          onClick={() => startInlineEdit(client.id, 'phone', '')}
+                          data-testid={`button-add-phone-${client.id}`}
+                        >
+                          <Phone className="w-3 h-3 mr-1" />
+                          Add Phone
+                        </Button>
                       </div>
                     )}
                   </div>
