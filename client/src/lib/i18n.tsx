@@ -20,6 +20,8 @@ const translations = {
     "nav.signin": "Sign In",
     "nav.signout": "Sign Out",
     "nav.welcome": "Welcome",
+    "navigation.dashboard": "Dashboard",
+    "navigation.home": "Home",
     
     // Pricing Page
     "pricing.premiumPlans": "Premium Plans",
@@ -581,6 +583,10 @@ const translations = {
     "common.success": "Success",
   },
   fr: {
+    // Navigation
+    "navigation.dashboard": "Tableau de bord",
+    "navigation.home": "Accueil",
+    
     // Pricing Page
     "pricing.premiumPlans": "Plans Premium",
     "pricing.chooseYourPlan": "Choisissez Votre Plan",
