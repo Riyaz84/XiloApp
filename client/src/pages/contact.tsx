@@ -15,6 +15,7 @@ import { Mail, Phone, MessageSquare, HelpCircle, Building, User, Home, ArrowLeft
 import ReCAPTCHA from "react-google-recaptcha";
 import { z } from "zod";
 import { Link } from "wouter";
+import { useLanguage } from "@/lib/i18n";
 
 // Extended schema for client-side validation including captcha
 const contactFormClientSchema = insertContactFormSchema.extend({
@@ -25,6 +26,7 @@ type ContactFormData = z.infer<typeof contactFormClientSchema>;
 
 export default function Contact() {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
 
   const form = useForm<ContactFormData>({
@@ -48,16 +50,16 @@ export default function Contact() {
     },
     onSuccess: () => {
       toast({
-        title: "Message Sent Successfully!",
-        description: "Thank you for contacting us. We'll get back to you within 24 hours.",
+        title: t("contact.successTitle"),
+        description: t("contact.successMessage"),
       });
       form.reset();
       setRecaptchaToken(null);
     },
     onError: (error: any) => {
       toast({
-        title: "Failed to Send Message",
-        description: error.message || "Please try again later.",
+        title: t("contact.errorTitle"),
+        description: error.message || t("contact.errorMessage"),
         variant: "destructive",
       });
     },
@@ -73,64 +75,94 @@ export default function Contact() {
 
   const onSubmit = (data: ContactFormData) => {
     if (!recaptchaToken) {
-      form.setError("captchaToken", { message: "Please complete the captcha verification" });
+      form.setError("captchaToken", { message: t("contact.captchaError") });
       return;
     }
     mutation.mutate(data);
   };
 
   const assistanceTypes = [
-    { value: "technical", label: "Technical Support", icon: HelpCircle },
-    { value: "sales", label: "Sales Inquiry", icon: Building },
-    { value: "general", label: "General Questions", icon: MessageSquare },
-    { value: "billing", label: "Billing Support", icon: Mail },
+    { value: "technical", label: t("contact.technical"), icon: HelpCircle },
+    { value: "sales", label: t("contact.sales"), icon: Building },
+    { value: "general", label: t("contact.general"), icon: MessageSquare },
+    { value: "billing", label: t("contact.billing"), icon: Mail },
   ];
 
   const priorities = [
-    { value: "low", label: "Low Priority" },
-    { value: "medium", label: "Medium Priority" },
-    { value: "high", label: "High Priority" },
-    { value: "urgent", label: "Urgent" },
+    { value: "low", label: t("contact.lowPriority") },
+    { value: "medium", label: t("contact.mediumPriority") },
+    { value: "high", label: t("contact.highPriority") },
+    { value: "urgent", label: t("contact.urgent") },
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 p-4 sm:p-6 flex items-center justify-center">
-      {/* Navigation Header */}
-      <div className="absolute top-6 left-6 z-10">
-        <Link href="/">
-          <Button 
-            variant="outline" 
-            className="bg-white/90 backdrop-blur-sm border-white/20 text-gray-700 hover:bg-white hover:text-gray-900 shadow-lg"
-            data-testid="button-home"
-          >
-            <Home className="w-4 h-4 mr-2" />
-            Home
-          </Button>
-        </Link>
-      </div>
-      
-      <Card className="w-full max-w-2xl bg-white/95 backdrop-blur-sm shadow-2xl border-0 mx-4 sm:mx-0 relative">
-        <CardHeader className="text-center pb-6 sm:pb-8 px-4 sm:px-6 relative">
-          <Link href="/dashboard">
-            <Button 
-              variant="ghost" 
-              size="sm"
-              className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
-              data-testid="button-dashboard"
-            >
-              <ArrowLeft className="w-4 h-4 mr-1" />
-              Dashboard
-            </Button>
-          </Link>
-          <CardTitle className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
-            Contact Xilo Support
-          </CardTitle>
-          <CardDescription className="text-base sm:text-lg text-gray-600">
-            Need assistance? We're here to help! Fill out the form below and we'll get back to you promptly.
-          </CardDescription>
-        </CardHeader>
-        
-        <CardContent className="space-y-4 sm:space-y-6 px-4 sm:px-6">
+    <div className="min-h-screen">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b border-secondary-100 sticky top-0 z-20">
+        <div className="px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <button 
+                className="p-2 hover:bg-secondary-100 rounded-lg transition-colors lg:hidden"
+                data-testid="button-panel-toggle"
+                onClick={() => {
+                  const sidebar = document.querySelector('aside');
+                  if (sidebar) {
+                    sidebar.classList.toggle('hidden');
+                  }
+                }}
+              >
+                <svg className="w-6 h-6 text-secondary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+              <div>
+                <h2 className="text-2xl font-bold text-secondary-600">{t("contact.title")}</h2>
+                <p className="text-secondary-400 text-sm">
+                  {t("contact.subtitle")}
+                </p>
+              </div>
+            </div>
+            
+            <div className="flex items-center space-x-3">
+              <Link href="/dashboard">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="text-secondary-600 hover:text-secondary-700"
+                  data-testid="button-dashboard"
+                >
+                  <ArrowLeft className="w-4 h-4 mr-1" />
+                  {t("navigation.dashboard")}
+                </Button>
+              </Link>
+              <Link href="/">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="text-secondary-600 hover:text-secondary-700"
+                  data-testid="button-home"
+                >
+                  <Home className="w-4 h-4 mr-1" />
+                  {t("navigation.home")}
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="p-6">
+        <Card className="max-w-2xl mx-auto">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-bold text-secondary-600">
+              {t("contact.formTitle")}
+            </CardTitle>
+            <CardDescription className="text-secondary-500">
+              {t("contact.formDescription")}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               {/* Contact Information Section */}
@@ -142,11 +174,11 @@ export default function Contact() {
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
                         <User className="h-4 w-4" />
-                        Full Name
+                        {t("contact.fullName")}
                       </FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder="Enter your full name" 
+                          placeholder={t("contact.fullNamePlaceholder")} 
                           {...field}
                           data-testid="input-contact-name"
                         />
@@ -163,12 +195,12 @@ export default function Contact() {
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
                         <Mail className="h-4 w-4" />
-                        Email Address
+                        {t("contact.emailAddress")}
                       </FormLabel>
                       <FormControl>
                         <Input 
                           type="email" 
-                          placeholder="your.email@example.com" 
+                          placeholder={t("contact.emailPlaceholder")} 
                           {...field}
                           data-testid="input-contact-email"
                         />
@@ -187,12 +219,12 @@ export default function Contact() {
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
                         <Phone className="h-4 w-4" />
-                        Phone Number (Optional)
+                        {t("contact.phoneNumber")}
                       </FormLabel>
                       <FormControl>
                         <Input 
                           type="tel" 
-                          placeholder="+1 (555) 123-4567" 
+                          placeholder={t("contact.phonePlaceholder")} 
                           {...field}
                           value={field.value || ""}
                           data-testid="input-contact-phone"
@@ -210,11 +242,11 @@ export default function Contact() {
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
                         <Building className="h-4 w-4" />
-                        Company (Optional)
+                        {t("contact.company")}
                       </FormLabel>
                       <FormControl>
                         <Input 
-                          placeholder="Your company name" 
+                          placeholder={t("contact.companyPlaceholder")} 
                           {...field}
                           value={field.value || ""}
                           data-testid="input-contact-company"
@@ -233,11 +265,11 @@ export default function Contact() {
                   name="assistanceType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Type of Assistance</FormLabel>
+                      <FormLabel>{t("contact.assistanceType")}</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger data-testid="select-assistance-type">
-                            <SelectValue placeholder="Select assistance type" />
+                            <SelectValue placeholder={t("contact.selectAssistance")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -261,11 +293,11 @@ export default function Contact() {
                   name="priority"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Priority Level</FormLabel>
+                      <FormLabel>{t("contact.priorityLevel")}</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger data-testid="select-priority">
-                            <SelectValue placeholder="Select priority" />
+                            <SelectValue placeholder={t("contact.selectPriority")} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -287,10 +319,10 @@ export default function Contact() {
                 name="subject"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Subject</FormLabel>
+                    <FormLabel>{t("contact.subject")}</FormLabel>
                     <FormControl>
                       <Input 
-                        placeholder="Brief description of your request" 
+                        placeholder={t("contact.subjectPlaceholder")} 
                         {...field}
                         data-testid="input-contact-subject"
                       />
@@ -305,10 +337,10 @@ export default function Contact() {
                 name="message"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Message</FormLabel>
+                    <FormLabel>{t("contact.message")}</FormLabel>
                     <FormControl>
                       <Textarea 
-                        placeholder="Please provide detailed information about your request..."
+                        placeholder={t("contact.messagePlaceholder")}
                         className="min-h-[120px]"
                         {...field}
                         data-testid="textarea-contact-message"
@@ -325,7 +357,7 @@ export default function Contact() {
                 name="captchaToken"
                 render={() => (
                   <FormItem>
-                    <FormLabel>Security Verification</FormLabel>
+                    <FormLabel>{t("contact.securityVerification")}</FormLabel>
                     <FormControl>
                       <div className="flex justify-center">
                         <ReCAPTCHA
@@ -342,35 +374,35 @@ export default function Contact() {
 
               <Button 
                 type="submit" 
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 text-lg"
+                className="w-full bg-primary-500 hover:bg-primary-600 text-white py-3 text-lg"
                 disabled={mutation.isPending}
                 data-testid="button-submit-contact"
               >
-                {mutation.isPending ? "Sending Message..." : "Send Message"}
+                {mutation.isPending ? t("contact.sending") : t("contact.sendMessage")}
               </Button>
             </form>
           </Form>
 
           {/* Contact Information */}
-          <div className="mt-8 pt-6 border-t border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Other Ways to Reach Us</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600">
+          <div className="mt-8 pt-6 border-t border-secondary-200">
+            <h3 className="text-lg font-semibold text-secondary-600 mb-4">{t("contact.otherWays")}</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-secondary-500">
               <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-blue-600" />
+                <Mail className="h-4 w-4 text-primary-500" />
                 <span>support@xilo.com</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-blue-600" />
+                <Phone className="h-4 w-4 text-primary-500" />
                 <span>+1 (555) 123-XILO</span>
               </div>
             </div>
-            <p className="mt-3 text-xs text-gray-500">
-              We typically respond within 24 hours during business days (Monday-Friday, 9 AM - 6 PM EST).
-              For urgent issues, please mark your request as "Urgent" priority.
+            <p className="mt-3 text-xs text-secondary-400">
+              {t("contact.responseTime")}
             </p>
           </div>
         </CardContent>
       </Card>
+    </div>
     </div>
   );
 }
