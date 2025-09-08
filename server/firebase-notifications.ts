@@ -4,16 +4,25 @@ import * as admin from 'firebase-admin';
 let isFirebaseNotificationsInitialized = false;
 try {
   if (!admin.apps || admin.apps.length === 0) {
-    admin.initializeApp({
-      credential: admin.credential.cert({
-        projectId: process.env.VITE_FIREBASE_PROJECT_ID,
-        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-      }),
-      projectId: process.env.VITE_FIREBASE_PROJECT_ID,
-    });
-    console.log('Firebase Admin SDK initialized for notifications');
-    isFirebaseNotificationsInitialized = true;
+    const projectId = process.env.VITE_FIREBASE_PROJECT_ID;
+    const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+
+    if (!projectId || !privateKey || !clientEmail) {
+      console.warn('Firebase credentials missing - notifications disabled');
+      isFirebaseNotificationsInitialized = false;
+    } else {
+      admin.initializeApp({
+        credential: admin.credential.cert({
+          projectId: projectId,
+          privateKey: privateKey,
+          clientEmail: clientEmail,
+        } as admin.ServiceAccount),
+        projectId: projectId,
+      });
+      console.log('Firebase Admin SDK initialized for notifications');
+      isFirebaseNotificationsInitialized = true;
+    }
   } else {
     isFirebaseNotificationsInitialized = true;
   }
