@@ -547,10 +547,80 @@ export default function Clients() {
                     )}
                   </div>
 
-                  {client.notes && (
-                    <p className="text-sm text-secondary-400 mb-4 line-clamp-2">
-                      {client.notes}
-                    </p>
+                  {/* Notes Field */}
+                  {(client.notes || isEditing(client.id, 'notes')) && (
+                    <div className="mb-4">
+                      {isEditing(client.id, 'notes') ? (
+                        <div className="space-y-2">
+                          <Textarea
+                            value={editValues.notes || ''}
+                            onChange={(e) => setEditValues(prev => ({ ...prev, notes: e.target.value }))}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && e.ctrlKey) {
+                                e.preventDefault();
+                                saveInlineEdit();
+                              } else if (e.key === 'Escape') {
+                                cancelInlineEdit();
+                              }
+                            }}
+                            className="text-sm resize-none"
+                            placeholder="Enter notes about this client..."
+                            rows={3}
+                            autoFocus
+                            data-testid={`input-notes-${client.id}`}
+                          />
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs text-secondary-400">Press Ctrl+Enter to save, Esc to cancel</span>
+                            <div className="flex space-x-1">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 px-2 text-green-600 hover:text-green-700"
+                                onClick={saveInlineEdit}
+                                disabled={updateMutation.isPending}
+                                data-testid={`button-save-notes-${client.id}`}
+                              >
+                                <Check className="w-3 h-3 mr-1" />
+                                Save
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 px-2 text-red-600 hover:text-red-700"
+                                onClick={cancelInlineEdit}
+                                data-testid={`button-cancel-notes-${client.id}`}
+                              >
+                                <X className="w-3 h-3 mr-1" />
+                                Cancel
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <p 
+                          className="text-sm text-secondary-400 cursor-pointer hover:bg-secondary-50 p-2 rounded transition-colors group line-clamp-2"
+                          onClick={() => startInlineEdit(client.id, 'notes', client.notes || '')}
+                          data-testid={`notes-${client.id}`}
+                        >
+                          {client.notes || 'Click to add notes...'}
+                          <Edit3 className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50 transition-opacity inline" />
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  
+                  {/* Add Notes Button (if no notes exist) */}
+                  {!client.notes && !isEditing(client.id, 'notes') && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-secondary-400 hover:text-secondary-600 h-7 px-2 mb-4"
+                      onClick={() => startInlineEdit(client.id, 'notes', '')}
+                      data-testid={`button-add-notes-${client.id}`}
+                    >
+                      <Edit3 className="w-3 h-3 mr-1" />
+                      Add Notes
+                    </Button>
                   )}
 
                   <div className="flex justify-between items-center pt-4 border-t border-secondary-100">
