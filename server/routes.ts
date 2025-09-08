@@ -19,6 +19,7 @@ import meetingIntegrationsRoutes from "./routes/meeting-integrations";
 import automationRoutes from "./routes/automation";
 import documentsRoutes from "./routes/documents";
 import tasksRoutes from "./routes/tasks";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication and session middleware first
@@ -53,6 +54,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Dialer routes
   const dialerRoutes = await import("./routes/dialer");
   app.use("/api/dialer", dialerRoutes.default);
+
+  // Object storage routes
+  app.post("/api/objects/upload", async (req: any, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ error: "Failed to get upload URL" });
+    }
+  });
+
+  app.get("/objects/:objectPath(*)", async (req: any, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error downloading object:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.status(404).json({ error: "Object not found" });
+      }
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
 
   // Contact form route - public endpoint for assistance requests
   app.post("/api/contact", async (req: any, res) => {
