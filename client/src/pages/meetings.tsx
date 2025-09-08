@@ -70,14 +70,14 @@ export default function Meetings() {
       queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
       queryClient.invalidateQueries({ queryKey: ["/api/analytics/stats"] });
       toast({
-        title: "Success",
-        description: "Meeting deleted successfully",
+        title: t('meetings.success'),
+        description: t('meetings.meetingDeleted'),
       });
     },
     onError: (error) => {
       toast({
-        title: "Error",
-        description: "Failed to delete meeting",
+        title: t('meetings.error'),
+        description: t('meetings.failedDelete'),
         variant: "destructive",
       });
     },
@@ -108,11 +108,11 @@ export default function Meetings() {
 
   const getMeetingTypeDisplay = (type: string) => {
     const types = {
-      strategy_review: "Strategy Review",
-      product_demo: "Product Demo",
-      investment_discussion: "Investment Discussion",
-      follow_up: "Follow-up",
-      initial_consultation: "Initial Consultation",
+      strategy_review: t('meetings.types.strategyReview'),
+      product_demo: t('meetings.types.productDemo'),
+      investment_discussion: t('meetings.types.investmentDiscussion'),
+      follow_up: t('meetings.types.followUp'),
+      initial_consultation: t('meetings.types.initialConsultation'),
     };
     return types[type as keyof typeof types] || type;
   };
@@ -123,7 +123,7 @@ export default function Meetings() {
   };
 
   const handleDelete = (meetingId: string) => {
-    if (window.confirm("Are you sure you want to delete this meeting?")) {
+    if (window.confirm(t('meetings.deleteConfirm'))) {
       deleteMutation.mutate(meetingId);
     }
   };
@@ -137,14 +137,14 @@ export default function Meetings() {
       queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
       setEditingField(null);
       toast({
-        title: "Success",
-        description: "Meeting updated successfully",
+        title: t('meetings.success'),
+        description: t('meetings.meetingUpdated'),
       });
     },
     onError: (error) => {
       toast({
-        title: "Error",
-        description: "Failed to update meeting",
+        title: t('meetings.error'),
+        description: t('meetings.failedUpdate'),
         variant: "destructive",
       });
     },
@@ -189,8 +189,8 @@ export default function Meetings() {
     try {
       await navigator.clipboard.writeText(shareUrl);
       toast({
-        title: "Link Copied",
-        description: `Meeting link for "${meeting.title}" has been copied to clipboard`,
+        title: t('meetings.linkCopied'),
+        description: `${t('meetings.linkCopiedDesc')} pour "${meeting.title}"`,
       });
     } catch (error) {
       // Fallback for browsers that don't support clipboard API
@@ -202,12 +202,12 @@ export default function Meetings() {
       try {
         document.execCommand('copy');
         toast({
-          title: "Link Copied", 
-          description: `Meeting link for "${meeting.title}" has been copied to clipboard`,
+          title: t('meetings.linkCopied'), 
+          description: `${t('meetings.linkCopiedDesc')} pour "${meeting.title}"`,
         });
       } catch (fallbackError) {
         toast({
-          title: "Share Link",
+          title: t('meetings.shareLink'),
           description: shareUrl,
           variant: "default",
         });
@@ -546,16 +546,16 @@ export default function Meetings() {
     },
     onSuccess: () => {
       toast({
-        title: "Email Sent",
-        description: "Meeting invitation has been sent successfully",
+        title: t('meetings.emailSent'),
+        description: t('meetings.emailSentDesc'),
       });
       setEmailDialog({ isOpen: false, meeting: null });
       setEmailForm({ to: '', subject: '', message: '' });
     },
     onError: (error) => {
       toast({
-        title: "Error",
-        description: "Failed to send email invitation",
+        title: t('meetings.error'),
+        description: t('meetings.failedEmail'),
         variant: "destructive",
       });
     },
@@ -565,8 +565,8 @@ export default function Meetings() {
     setEmailDialog({ isOpen: true, meeting });
     setEmailForm({
       to: meeting.client.email || '',
-      subject: `Meeting Invitation: ${meeting.title}`,
-      message: `Hello ${meeting.client.name},\n\nI hope this email finds you well. I'm writing to share the details for our upcoming meeting.\n\nLooking forward to our discussion.\n\nBest regards`
+      subject: `${t('meetings.invitationSubject')}: ${meeting.title}`,
+      message: `Bonjour ${meeting.client.name},\n\nJ'espère que ce message vous trouve en bonne santé. Je vous écris pour partager les détails de notre prochaine réunion.\n\nJ'ai hâte de notre discussion.\n\nMeilleures salutations`
     });
   };
 
@@ -615,9 +615,9 @@ export default function Meetings() {
                 </svg>
               </button>
               <div>
-                <h2 className="text-2xl font-bold text-secondary-600">Meetings</h2>
+                <h2 className="text-2xl font-bold text-secondary-600">{t('meetings.title')}</h2>
                 <p className="text-secondary-400 text-sm">
-                  Manage and track all your client meetings
+                  {t('meetings.subtitle')}
                 </p>
               </div>
             </div>
@@ -626,13 +626,13 @@ export default function Meetings() {
               <DialogTrigger asChild>
                 <Button className="bg-primary-500 hover:bg-primary-600" data-testid="button-add-meeting">
                   <Plus className="w-4 h-4 mr-2" />
-                  Schedule Meeting
+                  {t('meetings.scheduleMeeting')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>
-                    {editingMeeting ? "Edit Meeting" : "Schedule New Meeting"}
+                    {editingMeeting ? t('meetings.editMeeting') : t('meetings.scheduleNewMeeting')}
                   </DialogTitle>
                 </DialogHeader>
                 <MeetingForm
@@ -654,7 +654,7 @@ export default function Meetings() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-secondary-400 w-4 h-4" />
                 <input
                   type="text"
-                  placeholder="Search meetings by title, client, or company..."
+                  placeholder={t('meetings.searchPlaceholder')}
                   className="w-full pl-10 pr-4 py-2 border border-secondary-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -663,20 +663,20 @@ export default function Meetings() {
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-40" data-testid="select-status-filter">
-                  <SelectValue placeholder="Status" />
+                  <SelectValue placeholder={t('meetings.status')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="scheduled">Scheduled</SelectItem>
-                  <SelectItem value="confirmed">Confirmed</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="cancelled">Cancelled</SelectItem>
-                  <SelectItem value="rescheduled">Rescheduled</SelectItem>
+                  <SelectItem value="all">{t('meetings.allStatus')}</SelectItem>
+                  <SelectItem value="scheduled">{t('meetings.scheduled')}</SelectItem>
+                  <SelectItem value="confirmed">{t('meetings.confirmed')}</SelectItem>
+                  <SelectItem value="pending">{t('meetings.pending')}</SelectItem>
+                  <SelectItem value="completed">{t('meetings.completed')}</SelectItem>
+                  <SelectItem value="cancelled">{t('meetings.cancelled')}</SelectItem>
+                  <SelectItem value="rescheduled">{t('meetings.rescheduled')}</SelectItem>
                 </SelectContent>
               </Select>
               <Badge variant="secondary">
-                {filteredMeetings.length} meeting{filteredMeetings.length !== 1 ? 's' : ''}
+                {filteredMeetings.length} {filteredMeetings.length !== 1 ? t('meetings.meetingCountPlural') : t('meetings.meetingCount')}
               </Badge>
             </div>
           </CardContent>
@@ -685,7 +685,7 @@ export default function Meetings() {
         {/* Meetings List */}
         <Card>
           <CardHeader>
-            <CardTitle>All Meetings</CardTitle>
+            <CardTitle>{t('meetings.allMeetings')}</CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
@@ -705,12 +705,12 @@ export default function Meetings() {
               <div className="text-center py-12">
                 <Calendar className="w-12 h-12 text-secondary-300 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-secondary-600 mb-2">
-                  {searchTerm || statusFilter !== "all" ? "No meetings found" : "No meetings yet"}
+                  {searchTerm || statusFilter !== "all" ? t('meetings.noMeetingsFound') : t('meetings.noMeetingsYet')}
                 </h3>
                 <p className="text-secondary-400 mb-6">
                   {searchTerm || statusFilter !== "all"
-                    ? "Try adjusting your search or filter criteria"
-                    : "Start scheduling meetings with your clients"
+                    ? t('meetings.adjustSearchCriteria')
+                    : t('meetings.startScheduling')
                   }
                 </p>
                 {!searchTerm && statusFilter === "all" && (
@@ -720,7 +720,7 @@ export default function Meetings() {
                     data-testid="button-schedule-first-meeting"
                   >
                     <Plus className="w-4 h-4 mr-2" />
-                    Schedule Your First Meeting
+                    {t('meetings.scheduleFirstMeeting')}
                   </Button>
                 )}
               </div>
@@ -772,7 +772,7 @@ export default function Meetings() {
                               className="font-semibold text-secondary-600 cursor-pointer hover:bg-secondary-100 px-1 py-0.5 rounded transition-colors"
                               onClick={() => startEditing(meeting.id, 'title', meeting.title)}
                               data-testid={`text-title-${meeting.id}`}
-                              title="Click to edit"
+                              title={t('meetings.clickToEdit')}
                             >
                               {meeting.title}
                             </h3>
@@ -838,11 +838,11 @@ export default function Meetings() {
                           ) : (
                             <span
                               className="cursor-pointer hover:bg-secondary-100 px-1 py-0.5 rounded transition-colors"
-                              onClick={() => startEditing(meeting.id, 'duration', meeting.duration.toString())}
+                              onClick={() => startEditing(meeting.id, 'duration', (meeting.duration || 60).toString())}
                               data-testid={`text-duration-${meeting.id}`}
-                              title="Click to edit"
+                              title={t('meetings.clickToEdit')}
                             >
-                              {meeting.duration} minutes
+                              {meeting.duration || 60} {t('meetings.minutes')}
                             </span>
                           )}
                           {meeting.location && (
@@ -885,7 +885,7 @@ export default function Meetings() {
                                     className="truncate max-w-40 cursor-pointer hover:bg-secondary-100 px-1 py-0.5 rounded transition-colors"
                                     onClick={() => startEditing(meeting.id, 'location', meeting.location || '')}
                                     data-testid={`text-location-${meeting.id}`}
-                                    title="Click to edit"
+                                    title={t('meetings.clickToEdit')}
                                   >
                                     {meeting.location}
                                   </span>
@@ -905,7 +905,7 @@ export default function Meetings() {
                               <svg className="w-3 h-3 text-green-600 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                               </svg>
-                              <span className="text-green-700 text-xs font-medium">Secure</span>
+                              <span className="text-green-700 text-xs font-medium">{t('meetings.secure')}</span>
                             </div>
                           )}
                           <Button
