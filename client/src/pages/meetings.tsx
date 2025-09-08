@@ -50,6 +50,13 @@ export default function Meetings() {
     message: ''
   });
 
+  // Inline editing states
+  const [editingField, setEditingField] = useState<{
+    meetingId: string;
+    field: string;
+    value: string;
+  } | null>(null);
+
   const { data: meetings = [], isLoading } = useQuery<MeetingWithClient[]>({
     queryKey: ["/api/meetings"],
     retry: false,
@@ -118,6 +125,61 @@ export default function Meetings() {
   const handleDelete = (meetingId: string) => {
     if (window.confirm("Are you sure you want to delete this meeting?")) {
       deleteMutation.mutate(meetingId);
+    }
+  };
+
+  // Inline editing mutation
+  const updateMeetingMutation = useMutation({
+    mutationFn: async ({ meetingId, updates }: { meetingId: string; updates: any }) => {
+      await apiRequest("PATCH", `/api/meetings/${meetingId}`, updates);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/meetings"] });
+      setEditingField(null);
+      toast({
+        title: "Success",
+        description: "Meeting updated successfully",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to update meeting",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const startEditing = (meetingId: string, field: string, currentValue: string) => {
+    setEditingField({ meetingId, field, value: currentValue });
+  };
+
+  const saveEdit = () => {
+    if (!editingField) return;
+    
+    const { meetingId, field, value } = editingField;
+    const updates: any = {};
+    
+    if (field === 'title') {
+      updates.title = value;
+    } else if (field === 'location') {
+      updates.location = value;
+    } else if (field === 'duration') {
+      updates.duration = parseInt(value) || 60;
+    }
+    
+    updateMeetingMutation.mutate({ meetingId, updates });
+  };
+
+  const cancelEdit = () => {
+    setEditingField(null);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      saveEdit();
+    } else if (e.key === 'Escape') {
+      cancelEdit();
     }
   };
 
@@ -675,7 +737,46 @@ export default function Meetings() {
                       
                       <div className="flex-1">
                         <div className="flex items-center space-x-2 mb-1">
-                          <h3 className="font-semibold text-secondary-600">{meeting.title}</h3>
+                          {editingField?.meetingId === meeting.id && editingField?.field === 'title' ? (
+                            <div className="flex items-center space-x-2">
+                              <input
+                                type="text"
+                                value={editingField.value}
+                                onChange={(e) => setEditingField({...editingField, value: e.target.value})}
+                                onKeyDown={handleKeyDown}
+                                className="font-semibold text-secondary-600 bg-white border border-primary-300 rounded px-2 py-1 text-sm min-w-0"
+                                autoFocus
+                                data-testid={`input-edit-title-${meeting.id}`}
+                              />
+                              <button
+                                onClick={saveEdit}
+                                className="text-green-600 hover:text-green-700 p-1"
+                                data-testid={`button-save-title-${meeting.id}`}
+                              >
+                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                </svg>
+                              </button>
+                              <button
+                                onClick={cancelEdit}
+                                className="text-red-600 hover:text-red-700 p-1"
+                                data-testid={`button-cancel-title-${meeting.id}`}
+                              >
+                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                              </button>
+                            </div>
+                          ) : (
+                            <h3
+                              className="font-semibold text-secondary-600 cursor-pointer hover:bg-secondary-100 px-1 py-0.5 rounded transition-colors"
+                              onClick={() => startEditing(meeting.id, 'title', meeting.title)}
+                              data-testid={`text-title-${meeting.id}`}
+                              title="Click to edit"
+                            >
+                              {meeting.title}
+                            </h3>
+                          )}
                           <Badge className={getStatusBadge(meeting.status)}>
                             {meeting.status}
                           </Badge>
@@ -703,13 +804,92 @@ export default function Meetings() {
                         <div className="flex items-center space-x-4 text-sm text-secondary-400 mt-1">
                           <span>{getMeetingTypeDisplay(meeting.type)}</span>
                           <span>•</span>
-                          <span>{meeting.duration} minutes</span>
+                          {editingField?.meetingId === meeting.id && editingField?.field === 'duration' ? (
+                            <div className="flex items-center space-x-1">
+                              <input
+                                type="number"
+                                value={editingField.value}
+                                onChange={(e) => setEditingField({...editingField, value: e.target.value})}
+                                onKeyDown={handleKeyDown}
+                                className="bg-white border border-primary-300 rounded px-1 py-0.5 text-sm w-16"
+                                autoFocus
+                                data-testid={`input-edit-duration-${meeting.id}`}
+                              />
+                              <span>minutes</span>
+                              <button
+                                onClick={saveEdit}
+                                className="text-green-600 hover:text-green-700 p-0.5"
+                                data-testid={`button-save-duration-${meeting.id}`}
+                              >
+                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                </svg>
+                              </button>
+                              <button
+                                onClick={cancelEdit}
+                                className="text-red-600 hover:text-red-700 p-0.5"
+                                data-testid={`button-cancel-duration-${meeting.id}`}
+                              >
+                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                              </button>
+                            </div>
+                          ) : (
+                            <span
+                              className="cursor-pointer hover:bg-secondary-100 px-1 py-0.5 rounded transition-colors"
+                              onClick={() => startEditing(meeting.id, 'duration', meeting.duration.toString())}
+                              data-testid={`text-duration-${meeting.id}`}
+                              title="Click to edit"
+                            >
+                              {meeting.duration} minutes
+                            </span>
+                          )}
                           {meeting.location && (
                             <>
                               <span>•</span>
                               <div className="flex items-center space-x-1">
                                 <MapPin className="w-3 h-3" />
-                                <span className="truncate max-w-40">{meeting.location}</span>
+                                {editingField?.meetingId === meeting.id && editingField?.field === 'location' ? (
+                                  <div className="flex items-center space-x-1">
+                                    <input
+                                      type="text"
+                                      value={editingField.value}
+                                      onChange={(e) => setEditingField({...editingField, value: e.target.value})}
+                                      onKeyDown={handleKeyDown}
+                                      className="bg-white border border-primary-300 rounded px-1 py-0.5 text-sm min-w-0 max-w-32"
+                                      autoFocus
+                                      data-testid={`input-edit-location-${meeting.id}`}
+                                    />
+                                    <button
+                                      onClick={saveEdit}
+                                      className="text-green-600 hover:text-green-700 p-0.5"
+                                      data-testid={`button-save-location-${meeting.id}`}
+                                    >
+                                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                      </svg>
+                                    </button>
+                                    <button
+                                      onClick={cancelEdit}
+                                      className="text-red-600 hover:text-red-700 p-0.5"
+                                      data-testid={`button-cancel-location-${meeting.id}`}
+                                    >
+                                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                      </svg>
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span
+                                    className="truncate max-w-40 cursor-pointer hover:bg-secondary-100 px-1 py-0.5 rounded transition-colors"
+                                    onClick={() => startEditing(meeting.id, 'location', meeting.location || '')}
+                                    data-testid={`text-location-${meeting.id}`}
+                                    title="Click to edit"
+                                  >
+                                    {meeting.location}
+                                  </span>
+                                )}
                               </div>
                             </>
                           )}
