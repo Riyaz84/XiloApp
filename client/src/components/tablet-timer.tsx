@@ -1,8 +1,14 @@
 import { useState, useEffect } from "react";
 import { useTimer } from "@/hooks/useTimer";
 import { Button } from "@/components/ui/button";
-import { X, Clock, Target, Timer, TrendingUp, BarChart3 } from "lucide-react";
+import { X, Clock, Target, Timer, TrendingUp, BarChart3, Settings, Upload, Palette } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import type { UploadResult } from "@uppy/core";
+import { apiRequest } from "@/lib/queryClient";
 
 export function TabletTimer() {
   const { time, isRunning, isPaused, formatTime, targetDuration } = useTimer();
@@ -85,6 +91,7 @@ export function TabletTimer() {
   const [scalerColor, setScalerColor] = useState(() => {
     return localStorage.getItem('scalerColor') || '#10b981';
   });
+  const [showSettings, setShowSettings] = useState(false);
 
   // Update current time every second
   useEffect(() => {
@@ -253,6 +260,64 @@ export function TabletTimer() {
     const newShow = !showProgress;
     setShowProgress(newShow);
     localStorage.setItem('showProgress', newShow.toString());
+  };
+
+  // Color and background handlers
+  const handleBackgroundChange = (value: string) => {
+    setCustomBackground(value);
+    localStorage.setItem('timerBackground', value);
+  };
+
+  const handleTextColorChange = (value: string) => {
+    setCustomTextColor(value);
+    localStorage.setItem('timerTextColor', value);
+  };
+
+  const handleTargetColorChange = (value: string) => {
+    setTargetColor(value);
+    localStorage.setItem('targetColor', value);
+  };
+
+  const handleRemainingColorChange = (value: string) => {
+    setRemainingColor(value);
+    localStorage.setItem('remainingColor', value);
+  };
+
+  const handleProgressColorChange = (value: string) => {
+    setProgressColor(value);
+    localStorage.setItem('progressColor', value);
+  };
+
+  const handleScalerColorChange = (value: string) => {
+    setScalerColor(value);
+    localStorage.setItem('scalerColor', value);
+  };
+
+  // Background upload handlers
+  const handleGetUploadParameters = async () => {
+    try {
+      const response = await apiRequest("POST", "/api/objects/upload");
+      const data = await response.json();
+      return {
+        method: "PUT" as const,
+        url: data.uploadURL,
+      };
+    } catch (error) {
+      console.error("Failed to get upload parameters:", error);
+      throw error;
+    }
+  };
+
+  const handleUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful[0]) {
+      const uploadURL = result.successful[0].uploadURL;
+      if (uploadURL) {
+        // Set the uploaded image as the background
+        const imageUrl = `/objects/${uploadURL.split('/uploads/')[1]}`;
+        const backgroundStyle = `url('${imageUrl}')`;
+        handleBackgroundChange(backgroundStyle);
+      }
+    }
   };
 
   // Drag handlers for movable time
@@ -437,6 +502,16 @@ export function TabletTimer() {
               title={showScaler ? "Hide scaler" : "Show scaler"}
             >
               <BarChart3 className="w-5 h-5" />
+            </Button>
+            <Button
+              onClick={() => setShowSettings(true)}
+              size="sm"
+              variant="ghost"
+              className="text-white/70 hover:text-white hover:bg-white/20 h-10 w-10 p-0 rounded-xl transition-all duration-200"
+              data-testid="tablet-settings"
+              title="Settings"
+            >
+              <Settings className="w-5 h-5" />
             </Button>
           </div>
           <div className="text-sm font-semibold mb-1 opacity-90">Scale: {Math.ceil((targetDuration || 3600)/60)} min</div>
@@ -972,6 +1047,206 @@ export function TabletTimer() {
           </div>
         </div>
       )}
+
+      {/* Settings Modal */}
+      <Dialog open={showSettings} onOpenChange={setShowSettings}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto bg-white/95 backdrop-blur-sm border border-gray-200">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+              <Settings className="w-6 h-6" />
+              Tablet Timer Settings
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6 p-4">
+            {/* Background Section */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                <Palette className="w-5 h-5" />
+                Background
+              </h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="bg-custom" className="text-sm font-medium text-gray-700">
+                    Custom Background (CSS)
+                  </Label>
+                  <Input
+                    id="bg-custom"
+                    value={customBackground}
+                    onChange={(e) => handleBackgroundChange(e.target.value)}
+                    placeholder="linear-gradient(...) or url(...)"
+                    className="w-full"
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-700">
+                    Upload Background Image
+                  </Label>
+                  <ObjectUploader
+                    maxNumberOfFiles={1}
+                    maxFileSize={5242880} // 5MB
+                    onGetUploadParameters={handleGetUploadParameters}
+                    onComplete={handleUploadComplete}
+                    buttonClassName="w-full bg-blue-500 hover:bg-blue-600 text-white"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    Upload Image
+                  </ObjectUploader>
+                </div>
+              </div>
+
+              {/* Background Presets */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-gray-700">Quick Presets</Label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {[
+                    { name: "Purple Gradient", value: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" },
+                    { name: "Ocean", value: "linear-gradient(135deg, #4481eb 0%, #04befe 100%)" },
+                    { name: "Sunset", value: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)" },
+                    { name: "Forest", value: "linear-gradient(135deg, #43cea2 0%, #185a9d 100%)" },
+                    { name: "Dark", value: "linear-gradient(135deg, #2c3e50 0%, #000000 100%)" },
+                    { name: "Space", value: "linear-gradient(135deg, #0f0c29 0%, #24243e 50%, #313862 100%)" }
+                  ].map((preset) => (
+                    <button
+                      key={preset.name}
+                      onClick={() => handleBackgroundChange(preset.value)}
+                      className="p-3 rounded-lg border border-gray-300 hover:border-gray-400 transition-colors text-xs font-medium"
+                      style={{ background: preset.value }}
+                      title={preset.name}
+                    >
+                      <span className="text-white drop-shadow-md">{preset.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Colors Section */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-800">Colors</h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="text-color" className="text-sm font-medium text-gray-700">
+                    Text Color
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="text-color"
+                      type="color"
+                      value={customTextColor}
+                      onChange={(e) => handleTextColorChange(e.target.value)}
+                      className="w-12 h-10 p-1 border rounded"
+                    />
+                    <Input
+                      value={customTextColor}
+                      onChange={(e) => handleTextColorChange(e.target.value)}
+                      placeholder="#ffffff"
+                      className="flex-1"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="target-color" className="text-sm font-medium text-gray-700">
+                    Target Color
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="target-color"
+                      type="color"
+                      value={targetColor}
+                      onChange={(e) => handleTargetColorChange(e.target.value)}
+                      className="w-12 h-10 p-1 border rounded"
+                    />
+                    <Input
+                      value={targetColor}
+                      onChange={(e) => handleTargetColorChange(e.target.value)}
+                      placeholder="#3b82f6"
+                      className="flex-1"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="remaining-color" className="text-sm font-medium text-gray-700">
+                    Remaining Color
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="remaining-color"
+                      type="color"
+                      value={remainingColor}
+                      onChange={(e) => handleRemainingColorChange(e.target.value)}
+                      className="w-12 h-10 p-1 border rounded"
+                    />
+                    <Input
+                      value={remainingColor}
+                      onChange={(e) => handleRemainingColorChange(e.target.value)}
+                      placeholder="#10b981"
+                      className="flex-1"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="progress-color" className="text-sm font-medium text-gray-700">
+                    Progress Color
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="progress-color"
+                      type="color"
+                      value={progressColor}
+                      onChange={(e) => handleProgressColorChange(e.target.value)}
+                      className="w-12 h-10 p-1 border rounded"
+                    />
+                    <Input
+                      value={progressColor}
+                      onChange={(e) => handleProgressColorChange(e.target.value)}
+                      placeholder="#8b5cf6"
+                      className="flex-1"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="scaler-color" className="text-sm font-medium text-gray-700">
+                    Scaler Color
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="scaler-color"
+                      type="color"
+                      value={scalerColor}
+                      onChange={(e) => handleScalerColorChange(e.target.value)}
+                      className="w-12 h-10 p-1 border rounded"
+                    />
+                    <Input
+                      value={scalerColor}
+                      onChange={(e) => handleScalerColorChange(e.target.value)}
+                      placeholder="#10b981"
+                      className="flex-1"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Close Button */}
+            <div className="flex justify-end pt-4 border-t">
+              <Button
+                onClick={() => setShowSettings(false)}
+                className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2"
+              >
+                Close Settings
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
