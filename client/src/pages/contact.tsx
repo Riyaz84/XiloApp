@@ -123,17 +123,19 @@ export default function Contact() {
               </button>
               <div className="flex items-center space-x-3">
                 {/* Logo */}
-                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 via-blue-500 to-blue-700 rounded-xl flex items-center justify-center shadow-lg relative">
-                  <div className="grid grid-cols-2 gap-1">
-                    <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
-                    <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
-                    <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
-                    <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                <Link href="/">
+                  <div className="w-10 h-10 bg-gradient-to-br from-purple-500 via-blue-500 to-blue-700 rounded-xl flex items-center justify-center shadow-lg relative cursor-pointer hover:shadow-xl transition-shadow">
+                    <div className="grid grid-cols-2 gap-1">
+                      <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                      <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                      <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                      <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                    </div>
+                    <svg className="absolute w-5 h-5" viewBox="0 0 20 20">
+                      <path d="M2 10 L10 2 L18 10 L10 18 Z" fill="none" stroke="white" strokeWidth="0.5" opacity="0.3"/>
+                    </svg>
                   </div>
-                  <svg className="absolute w-5 h-5" viewBox="0 0 20 20">
-                    <path d="M2 10 L10 2 L18 10 L10 18 Z" fill="none" stroke="white" strokeWidth="0.5" opacity="0.3"/>
-                  </svg>
-                </div>
+                </Link>
                 <div>
                   <h2 className="text-2xl font-bold text-white">{t("contact.title")}</h2>
                   <p className="text-white/70 text-sm">
@@ -141,14 +143,6 @@ export default function Contact() {
                   </p>
                 </div>
               </div>
-            </div>
-            
-            <div className="flex items-center">
-              <Link href="/">
-                <button className="p-2 hover:bg-white/10 rounded-lg transition-colors text-white/80 hover:text-white">
-                  <Home className="w-5 h-5" />
-                </button>
-              </Link>
             </div>
           </div>
         </div>
