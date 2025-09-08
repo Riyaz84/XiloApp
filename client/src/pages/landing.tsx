@@ -40,9 +40,9 @@ export default function Landing() {
       
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12">
         {/* Navigation */}
-        <nav className="flex items-center justify-center mb-8 sm:mb-16 relative">
-          {/* Logo - positioned absolutely to the left */}
-          <div className="absolute left-0 flex items-center space-x-3">
+        <nav className="flex items-center mb-8 sm:mb-16 relative">
+          {/* Logo */}
+          <div className="flex items-center space-x-3">
             <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-purple-500 via-blue-500 to-blue-700 rounded-xl flex items-center justify-center shadow-lg relative">
               <div className="grid grid-cols-2 gap-0.5 sm:gap-1">
                 <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full opacity-95"></div>
@@ -58,8 +58,8 @@ export default function Landing() {
             <span className="text-xl sm:text-2xl font-bold">Xilo</span>
           </div>
 
-          {/* Centered Desktop Navigation */}
-          <div className="hidden lg:flex items-center space-x-6">
+          {/* Desktop Navigation - closer to logo */}
+          <div className="hidden lg:flex items-center space-x-6 ml-12">
             <LanguageSwitcher />
             <Button 
               onClick={() => window.location.href = '/product'}
