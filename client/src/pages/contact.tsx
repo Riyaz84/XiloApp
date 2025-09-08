@@ -96,14 +96,19 @@ export default function Contact() {
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white relative overflow-hidden">
+      {/* Background decorations */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(120,119,198,0.3),transparent_50%)]"></div>
+      <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-purple-500/20 rounded-full filter blur-3xl"></div>
+      <div className="absolute bottom-0 left-0 w-1/4 h-1/4 bg-blue-500/20 rounded-full filter blur-3xl"></div>
+      
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-secondary-100 sticky top-0 z-20">
+      <header className="bg-white/10 backdrop-blur-sm border-b border-white/20 sticky top-0 z-20 relative">
         <div className="px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <button 
-                className="p-2 hover:bg-secondary-100 rounded-lg transition-colors lg:hidden"
+                className="p-2 hover:bg-white/10 rounded-lg transition-colors lg:hidden"
                 data-testid="button-panel-toggle"
                 onClick={() => {
                   const sidebar = document.querySelector('aside');
@@ -112,13 +117,13 @@ export default function Contact() {
                   }
                 }}
               >
-                <svg className="w-6 h-6 text-secondary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
               <div>
-                <h2 className="text-2xl font-bold text-secondary-600">{t("contact.title")}</h2>
-                <p className="text-secondary-400 text-sm">
+                <h2 className="text-2xl font-bold text-white">{t("contact.title")}</h2>
+                <p className="text-white/70 text-sm">
                   {t("contact.subtitle")}
                 </p>
               </div>
@@ -129,7 +134,7 @@ export default function Contact() {
                 <Button 
                   variant="outline" 
                   size="sm"
-                  className="text-secondary-600 hover:text-secondary-700"
+                  className="text-white/80 hover:text-white border-white/20 hover:bg-white/10"
                   data-testid="button-dashboard"
                 >
                   <ArrowLeft className="w-4 h-4 mr-1" />
@@ -140,7 +145,7 @@ export default function Contact() {
                 <Button 
                   variant="outline" 
                   size="sm"
-                  className="text-secondary-600 hover:text-secondary-700"
+                  className="text-white/80 hover:text-white border-white/20 hover:bg-white/10"
                   data-testid="button-home"
                 >
                   <Home className="w-4 h-4 mr-1" />
@@ -152,13 +157,13 @@ export default function Contact() {
         </div>
       </header>
 
-      <div className="p-6">
-        <Card className="max-w-2xl mx-auto">
+      <div className="p-6 relative z-10">
+        <Card className="max-w-2xl mx-auto bg-white/10 backdrop-blur-sm border-white/20">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-bold text-secondary-600">
+            <CardTitle className="text-2xl font-bold text-white">
               {t("contact.formTitle")}
             </CardTitle>
-            <CardDescription className="text-secondary-500">
+            <CardDescription className="text-white/70">
               {t("contact.formDescription")}
             </CardDescription>
           </CardHeader>
@@ -172,7 +177,7 @@ export default function Contact() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center gap-2">
+                      <FormLabel className="flex items-center gap-2 text-white">
                         <User className="h-4 w-4" />
                         {t("contact.fullName")}
                       </FormLabel>
@@ -193,7 +198,7 @@ export default function Contact() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center gap-2">
+                      <FormLabel className="flex items-center gap-2 text-white">
                         <Mail className="h-4 w-4" />
                         {t("contact.emailAddress")}
                       </FormLabel>
@@ -217,7 +222,7 @@ export default function Contact() {
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center gap-2">
+                      <FormLabel className="flex items-center gap-2 text-white">
                         <Phone className="h-4 w-4" />
                         {t("contact.phoneNumber")}
                       </FormLabel>
@@ -240,7 +245,7 @@ export default function Contact() {
                   name="company"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center gap-2">
+                      <FormLabel className="flex items-center gap-2 text-white">
                         <Building className="h-4 w-4" />
                         {t("contact.company")}
                       </FormLabel>
@@ -265,7 +270,7 @@ export default function Contact() {
                   name="assistanceType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("contact.assistanceType")}</FormLabel>
+                      <FormLabel className="text-white">{t("contact.assistanceType")}</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger data-testid="select-assistance-type">
@@ -293,7 +298,7 @@ export default function Contact() {
                   name="priority"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("contact.priorityLevel")}</FormLabel>
+                      <FormLabel className="text-white">{t("contact.priorityLevel")}</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger data-testid="select-priority">
@@ -319,7 +324,7 @@ export default function Contact() {
                 name="subject"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("contact.subject")}</FormLabel>
+                    <FormLabel className="text-white">{t("contact.subject")}</FormLabel>
                     <FormControl>
                       <Input 
                         placeholder={t("contact.subjectPlaceholder")} 
@@ -337,7 +342,7 @@ export default function Contact() {
                 name="message"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("contact.message")}</FormLabel>
+                    <FormLabel className="text-white">{t("contact.message")}</FormLabel>
                     <FormControl>
                       <Textarea 
                         placeholder={t("contact.messagePlaceholder")}
@@ -357,7 +362,7 @@ export default function Contact() {
                 name="captchaToken"
                 render={() => (
                   <FormItem>
-                    <FormLabel>{t("contact.securityVerification")}</FormLabel>
+                    <FormLabel className="text-white">{t("contact.securityVerification")}</FormLabel>
                     <FormControl>
                       <div className="flex justify-center">
                         <ReCAPTCHA
@@ -374,7 +379,7 @@ export default function Contact() {
 
               <Button 
                 type="submit" 
-                className="w-full bg-primary-500 hover:bg-primary-600 text-white py-3 text-lg"
+                className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 text-lg shadow-lg"
                 disabled={mutation.isPending}
                 data-testid="button-submit-contact"
               >
@@ -384,19 +389,19 @@ export default function Contact() {
           </Form>
 
           {/* Contact Information */}
-          <div className="mt-8 pt-6 border-t border-secondary-200">
-            <h3 className="text-lg font-semibold text-secondary-600 mb-4">{t("contact.otherWays")}</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-secondary-500">
+          <div className="mt-8 pt-6 border-t border-white/20">
+            <h3 className="text-lg font-semibold text-white mb-4">{t("contact.otherWays")}</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-white/80">
               <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-primary-500" />
+                <Mail className="h-4 w-4 text-purple-400" />
                 <span>support@xilo.com</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-primary-500" />
+                <Phone className="h-4 w-4 text-purple-400" />
                 <span>+1 (555) 123-XILO</span>
               </div>
             </div>
-            <p className="mt-3 text-xs text-secondary-400">
+            <p className="mt-3 text-xs text-white/60">
               {t("contact.responseTime")}
             </p>
           </div>
