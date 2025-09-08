@@ -129,28 +129,11 @@ export default function Contact() {
               </div>
             </div>
             
-            <div className="flex items-center space-x-3">
-              <Link href="/dashboard">
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  className="text-white/80 hover:text-white border-white/20 hover:bg-white/10"
-                  data-testid="button-dashboard"
-                >
-                  <ArrowLeft className="w-4 h-4 mr-1" />
-                  {t("navigation.dashboard")}
-                </Button>
-              </Link>
+            <div className="flex items-center">
               <Link href="/">
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  className="text-white/80 hover:text-white border-white/20 hover:bg-white/10"
-                  data-testid="button-home"
-                >
-                  <Home className="w-4 h-4 mr-1" />
-                  {t("navigation.home")}
-                </Button>
+                <button className="p-2 hover:bg-white/10 rounded-lg transition-colors text-white/80 hover:text-white">
+                  <Home className="w-5 h-5" />
+                </button>
               </Link>
             </div>
           </div>
