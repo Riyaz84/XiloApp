@@ -1262,7 +1262,20 @@ IP: ${ipAddress}
   });
 
   // Stripe webhook handler for successful payments
-  app.post("/api/stripe-webhook", express.raw({type: 'application/json'}), async (req: any, res) => {
+  app.post("/api/stripe-webhook", (req: any, res: any, next: any) => {
+    // Parse raw body for Stripe webhook signature verification
+    if (req.headers['content-type'] === 'application/json') {
+      let data = '';
+      req.setEncoding('utf8');
+      req.on('data', (chunk: any) => { data += chunk; });
+      req.on('end', () => {
+        req.body = data;
+        next();
+      });
+    } else {
+      next();
+    }
+  }, async (req: any, res) => {
     try {
       if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
         console.error('Missing Stripe configuration');
