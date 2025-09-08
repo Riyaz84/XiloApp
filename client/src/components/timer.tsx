@@ -35,10 +35,12 @@ import {
   X,
   RotateCcw,
   Edit3,
-  Check
+  Check,
+  Maximize
 } from "lucide-react";
 import type { MeetingWithClient } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
+import { useLocation } from "wouter";
 
 interface TimerSession {
   id: string;
@@ -66,6 +68,7 @@ interface TimerProps {
 }
 
 export function Timer({ className }: TimerProps) {
+  const [, navigate] = useLocation();
   const {
     isRunning,
     isPaused,
@@ -536,6 +539,10 @@ export function Timer({ className }: TimerProps) {
     return colorSchemes[index % colorSchemes.length];
   };
 
+  const handleTabletView = () => {
+    navigate('/timer/tablet');
+  };
+
   return (
     <div className={`grid grid-cols-1 xl:grid-cols-3 gap-6 ${className}`}>
       {/* Main Timer Display - Left Side */}
@@ -579,6 +586,15 @@ export function Timer({ className }: TimerProps) {
                   data-testid="button-timer-history"
                 >
                   <History className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleTabletView}
+                  data-testid="button-tablet-view"
+                  title="Open Tablet View"
+                >
+                  <Maximize className="w-4 h-4" />
                 </Button>
               </div>
             </div>
@@ -680,8 +696,18 @@ export function Timer({ className }: TimerProps) {
 
             {/* Timer Display */}
             <div className="text-center mb-8">
-              <div className={`text-8xl font-mono font-bold mb-4 ${getStatusColor()}`}>
-                {formatTime(time)}
+              <div 
+                className={`text-8xl font-mono font-bold mb-4 cursor-pointer select-none transition-all duration-200 hover:scale-105 hover:opacity-80 group ${getStatusColor()}`}
+                onClick={handleTabletView}
+                data-testid="timer-display-clickable"
+                title="Click to open tablet view"
+              >
+                <div className="relative inline-block">
+                  {formatTime(time)}
+                  <div className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <Maximize className="w-6 h-6 text-gray-500" />
+                  </div>
+                </div>
               </div>
               {targetDuration && (
                 <div className="flex items-center justify-center space-x-6 mb-3">
