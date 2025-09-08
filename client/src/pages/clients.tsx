@@ -278,8 +278,88 @@ export default function Clients() {
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1">
-                      <h3 className="font-semibold text-secondary-600">{client.name}</h3>
-                      <p className="text-sm text-secondary-400">{client.position}</p>
+                      {isEditing(client.id, 'name') ? (
+                        <div className="flex items-center space-x-1 mb-1">
+                          <Input
+                            value={editValues.name || ''}
+                            onChange={(e) => setEditValues(prev => ({ ...prev, name: e.target.value }))}
+                            onKeyDown={handleKeyPress}
+                            className="font-semibold h-8 flex-1"
+                            autoFocus
+                            data-testid={`input-name-${client.id}`}
+                          />
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-8 w-8 p-0 text-green-600 hover:text-green-700"
+                            onClick={saveInlineEdit}
+                            disabled={updateMutation.isPending}
+                            data-testid={`button-save-name-${client.id}`}
+                          >
+                            <Check className="w-4 h-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-8 w-8 p-0 text-red-600 hover:text-red-700"
+                            onClick={cancelInlineEdit}
+                            data-testid={`button-cancel-name-${client.id}`}
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <h3 
+                          className="font-semibold text-secondary-600 cursor-pointer hover:bg-secondary-50 px-2 py-1 rounded transition-colors flex items-center group"
+                          onClick={() => startInlineEdit(client.id, 'name', client.name)}
+                          data-testid={`name-${client.id}`}
+                        >
+                          {client.name}
+                          <Edit3 className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50 transition-opacity" />
+                        </h3>
+                      )}
+                      
+                      {isEditing(client.id, 'position') ? (
+                        <div className="flex items-center space-x-1">
+                          <Input
+                            value={editValues.position || ''}
+                            onChange={(e) => setEditValues(prev => ({ ...prev, position: e.target.value }))}
+                            onKeyDown={handleKeyPress}
+                            className="text-sm h-7 flex-1"
+                            placeholder="Enter position"
+                            autoFocus
+                            data-testid={`input-position-${client.id}`}
+                          />
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 w-7 p-0 text-green-600 hover:text-green-700"
+                            onClick={saveInlineEdit}
+                            disabled={updateMutation.isPending}
+                            data-testid={`button-save-position-${client.id}`}
+                          >
+                            <Check className="w-3 h-3" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
+                            onClick={cancelInlineEdit}
+                            data-testid={`button-cancel-position-${client.id}`}
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <p 
+                          className="text-sm text-secondary-400 cursor-pointer hover:bg-secondary-50 px-2 py-1 rounded transition-colors flex items-center group"
+                          onClick={() => startInlineEdit(client.id, 'position', client.position || '')}
+                          data-testid={`position-${client.id}`}
+                        >
+                          {client.position || 'Click to add position'}
+                          <Edit3 className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50 transition-opacity" />
+                        </p>
+                      )}
                     </div>
                   </div>
 
