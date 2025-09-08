@@ -1,6 +1,6 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { queryClient } from "@/lib/queryClient";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, Clock, Users, Users2, TrendingUp, Plus, Search, Bell, ChevronDown, ChevronLeft, ChevronRight, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, CheckSquare, ListTodo, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, MoreVertical, PhoneCall, StickyNote, Shield, Menu, Home, BarChart3, VideoIcon, Bot as BotIcon, Upload, Download, Eye } from "lucide-react";
+import { Calendar, Clock, Users, Users2, TrendingUp, Plus, Search, Bell, ChevronDown, ChevronLeft, ChevronRight, Zap, Play, Settings2, Mail, Bot, LogOut, CreditCard, DollarSign, Target, Activity, Phone, MessageSquare, AlertCircle, CheckCircle2, CheckSquare, ListTodo, User2, Building2, Heart, Star, ArrowUp, ArrowDown, FileText, Clock4, Edit, Trash2, Save, X, MoreHorizontal, MoreVertical, PhoneCall, StickyNote, Shield, Menu, Home, BarChart3, VideoIcon, Bot as BotIcon, Upload, Download, Eye, Edit3, Check } from "lucide-react";
 import Dialer from "@/components/dialer";
 import { signOut } from "@/lib/auth";
 import MeetingForm from "@/components/meeting-form";
@@ -79,8 +79,78 @@ export default function Dashboard() {
   // Document upload states
   const [isDragOver, setIsDragOver] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  
+  // Inline editing states for dashboard stats
+  const [editingStatField, setEditingStatField] = useState<string | null>(null);
+  const [editStatValues, setEditStatValues] = useState<Record<string, string>>({});
 
   // Document upload function
+  // Inline editing functions for stats
+  const startStatEdit = (field: string, currentValue: number) => {
+    setEditingStatField(field);
+    setEditStatValues({ [field]: currentValue.toString() });
+  };
+
+  const saveStatEdit = () => {
+    if (!editingStatField) return;
+    
+    const newValue = parseInt(editStatValues[editingStatField] || '0');
+    if (isNaN(newValue) || newValue < 0) {
+      toast({
+        title: "Invalid Value",
+        description: "Please enter a valid positive number",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateStatMutation.mutate({
+      field: editingStatField,
+      value: newValue
+    });
+  };
+
+  const cancelStatEdit = () => {
+    setEditingStatField(null);
+    setEditStatValues({});
+  };
+
+  const handleStatKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveStatEdit();
+    } else if (e.key === 'Escape') {
+      cancelStatEdit();
+    }
+  };
+
+  const isEditingStat = (field: string) => {
+    return editingStatField === field;
+  };
+
+  // Mutation for updating dashboard stats
+  const updateStatMutation = useMutation({
+    mutationFn: async ({ field, value }: { field: string, value: number }) => {
+      return await apiRequest("PUT", `/api/analytics/stats`, { [field]: value });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/stats"] });
+      setEditingStatField(null);
+      setEditStatValues({});
+      toast({
+        title: "Success",
+        description: "Statistic updated successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update statistic",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleFileUpload = async (files: FileList) => {
     if (!files.length) return;
 
