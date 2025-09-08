@@ -316,9 +316,10 @@ export default function Calendar() {
                               key={meeting.id}
                               className="text-xs p-1 rounded bg-white shadow-sm border-l-4 truncate cursor-pointer hover:bg-secondary-50 transition-colors"
                               style={{ borderLeftColor: getStatusHexColor(meeting.status) }}
-                              title={`${meeting.time} - ${meeting.title} with ${meeting.client.name} (${meeting.status})`}
+                              title={`${meeting.time} - ${meeting.title} with ${meeting.client.name} (${meeting.status}) - Click to edit`}
                               onClick={(e) => {
                                 e.stopPropagation();
+                                console.log('Meeting clicked:', meeting.id, meeting.title);
                                 setSelectedMeeting(meeting);
                                 setIsMeetingDetailOpen(true);
                               }}
@@ -414,6 +415,7 @@ export default function Calendar() {
                         key={meeting.id} 
                         className="flex items-center space-x-3 p-2 rounded-lg hover:bg-secondary-50 cursor-pointer transition-colors"
                         onClick={() => {
+                          console.log('Today meeting clicked:', meeting.id, meeting.title);
                           setSelectedMeeting(meeting);
                           setIsMeetingDetailOpen(true);
                         }}

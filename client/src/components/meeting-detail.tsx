@@ -91,9 +91,12 @@ export default function MeetingDetail({ meeting, isOpen, onClose }: MeetingDetai
   if (isEditing) {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" aria-describedby="edit-meeting-description">
           <DialogHeader>
             <DialogTitle>Edit Meeting</DialogTitle>
+            <div id="edit-meeting-description" className="sr-only">
+              Edit the selected meeting details and save changes
+            </div>
           </DialogHeader>
           <MeetingForm
             meeting={meeting}
@@ -109,8 +112,11 @@ export default function MeetingDetail({ meeting, isOpen, onClose }: MeetingDetai
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" aria-describedby="meeting-detail-description">
         <DialogHeader>
+          <div id="meeting-detail-description" className="sr-only">
+            View meeting details and edit or delete the meeting
+          </div>
           <div className="flex items-center justify-between">
             <DialogTitle className="text-xl font-bold text-secondary-700">
               Meeting Details
@@ -188,10 +194,10 @@ export default function MeetingDetail({ meeting, isOpen, onClose }: MeetingDetai
             <Card>
               <CardContent className="p-4">
                 <div className="flex items-center space-x-3">
-                  {getPlatformIcon(meeting.location)}
+                  {getPlatformIcon(meeting.location || "")}
                   <div>
                     <p className="font-medium text-secondary-700">Location</p>
-                    <p className="text-sm text-secondary-500">{meeting.location}</p>
+                    <p className="text-sm text-secondary-500">{meeting.location || "Not specified"}</p>
                   </div>
                 </div>
               </CardContent>
