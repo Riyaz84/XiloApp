@@ -121,11 +121,25 @@ export default function Contact() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
-              <div>
-                <h2 className="text-2xl font-bold text-white">{t("contact.title")}</h2>
-                <p className="text-white/70 text-sm">
-                  {t("contact.subtitle")}
-                </p>
+              <div className="flex items-center space-x-3">
+                {/* Logo */}
+                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 via-blue-500 to-blue-700 rounded-xl flex items-center justify-center shadow-lg relative">
+                  <div className="grid grid-cols-2 gap-1">
+                    <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                    <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                    <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                    <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                  </div>
+                  <svg className="absolute w-5 h-5" viewBox="0 0 20 20">
+                    <path d="M2 10 L10 2 L18 10 L10 18 Z" fill="none" stroke="white" strokeWidth="0.5" opacity="0.3"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-white">{t("contact.title")}</h2>
+                  <p className="text-white/70 text-sm">
+                    {t("contact.subtitle")}
+                  </p>
+                </div>
               </div>
             </div>
             
