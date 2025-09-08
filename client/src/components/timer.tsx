@@ -33,7 +33,9 @@ import {
   Moon,
   Sun,
   X,
-  RotateCcw
+  RotateCcw,
+  Edit3,
+  Check
 } from "lucide-react";
 import type { MeetingWithClient } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
@@ -124,6 +126,15 @@ export function Timer({ className }: TimerProps) {
     return localStorage.getItem('timerTextColor') || '#ffffff';
   });
   const [customDuration, setCustomDuration] = useState<string>('');
+  
+  // Inline editing states for notes
+  const [editingNote, setEditingNote] = useState<string | null>(null);
+  const [editingField, setEditingField] = useState<'title' | 'duration' | 'speaker' | null>(null);
+  const [editValues, setEditValues] = useState<{
+    title: string;
+    duration: string;
+    speaker: string;
+  }>({ title: '', duration: '', speaker: '' });
   const [showDurationInput, setShowDurationInput] = useState<boolean>(false);
 
   // Fetch meetings for association
@@ -139,6 +150,63 @@ export function Timer({ className }: TimerProps) {
     }, 1000);
     return () => clearInterval(interval);
   }, []);
+  
+  // Functions for inline editing
+  const startEditing = (noteId: string, field: 'title' | 'duration' | 'speaker') => {
+    const note = notes.find(n => n.id === noteId);
+    if (note) {
+      setEditingNote(noteId);
+      setEditingField(field);
+      setEditValues({
+        title: note.title,
+        duration: note.duration.toString(),
+        speaker: note.speaker || ''
+      });
+    }
+  };
+  
+  const saveEdit = () => {
+    if (!editingNote || !editingField) return;
+    
+    setNotes(prevNotes => 
+      prevNotes.map(note => {
+        if (note.id === editingNote) {
+          const updatedNote = { ...note };
+          if (editingField === 'title') {
+            updatedNote.title = editValues.title.trim() || note.title;
+          } else if (editingField === 'duration') {
+            const duration = parseInt(editValues.duration);
+            updatedNote.duration = !isNaN(duration) && duration > 0 ? duration : note.duration;
+          } else if (editingField === 'speaker') {
+            updatedNote.speaker = editValues.speaker.trim();
+          }
+          return updatedNote;
+        }
+        return note;
+      })
+    );
+    
+    cancelEdit();
+    toast({
+      title: "Note Updated",
+      description: "Changes saved successfully",
+    });
+  };
+  
+  const cancelEdit = () => {
+    setEditingNote(null);
+    setEditingField(null);
+    setEditValues({ title: '', duration: '', speaker: '' });
+  };
+  
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveEdit();
+    } else if (e.key === 'Escape') {
+      cancelEdit();
+    }
+  };
 
   // Sound alert effect when timer turns red (75% progress or completion)
   useEffect(() => {
@@ -1043,7 +1111,10 @@ export function Timer({ className }: TimerProps) {
         {/* Notes */}
         <Card>
           <CardHeader className="border-b border-secondary-100">
-            <CardTitle className="text-lg font-semibold text-secondary-600">Notes</CardTitle>
+            <CardTitle className="text-lg font-semibold text-secondary-600 flex items-center">
+              Notes
+              <span className="text-xs text-secondary-400 ml-2 font-normal">(Click to edit)</span>
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-4">
             <div className="space-y-3">
@@ -1063,17 +1134,54 @@ export function Timer({ className }: TimerProps) {
                       <span className="text-sm font-medium text-secondary-600">
                         {index + 1}
                       </span>
-                      <Badge 
-                        className={`text-xs ${
-                          item.status === 'active'
-                            ? 'bg-blue-100 text-blue-800'
-                            : item.status === 'completed'
-                            ? 'bg-green-100 text-green-800'
-                            : 'bg-gray-100 text-gray-800'
-                        }`}
-                      >
-                        {item.duration}:00
-                      </Badge>
+{editingNote === item.id && editingField === 'duration' ? (
+                        <div className="flex items-center space-x-1">
+                          <Input
+                            type="number"
+                            value={editValues.duration}
+                            onChange={(e) => setEditValues(prev => ({ ...prev, duration: e.target.value }))}
+                            onKeyDown={handleKeyPress}
+                            className="w-16 h-6 text-xs px-2"
+                            min="1"
+                            max="999"
+                            autoFocus
+                            data-testid={`input-duration-${item.id}`}
+                          />
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 w-6 p-0 text-green-600 hover:text-green-700"
+                            onClick={saveEdit}
+                            data-testid={`button-save-duration-${item.id}`}
+                          >
+                            <Check className="w-3 h-3" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                            onClick={cancelEdit}
+                            data-testid={`button-cancel-duration-${item.id}`}
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <Badge 
+                          className={`text-xs cursor-pointer hover:bg-opacity-80 transition-colors ${
+                            item.status === 'active'
+                              ? 'bg-blue-100 text-blue-800'
+                              : item.status === 'completed'
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-gray-100 text-gray-800'
+                          }`}
+                          onClick={() => startEditing(item.id, 'duration')}
+                          data-testid={`badge-duration-${item.id}`}
+                        >
+                          {item.duration}:00
+                          <Edit3 className="w-2 h-2 ml-1 opacity-50" />
+                        </Badge>
+                      )}
                     </div>
                     <div className="flex space-x-1">
                       <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
@@ -1085,13 +1193,85 @@ export function Timer({ className }: TimerProps) {
                     </div>
                   </div>
                   
-                  <h4 className="text-sm font-medium text-secondary-800 mb-1">
-                    {item.title}
-                  </h4>
+{editingNote === item.id && editingField === 'title' ? (
+                    <div className="flex items-center space-x-1 mb-1">
+                      <Input
+                        value={editValues.title}
+                        onChange={(e) => setEditValues(prev => ({ ...prev, title: e.target.value }))}
+                        onKeyDown={handleKeyPress}
+                        className="text-sm font-medium h-7 flex-1"
+                        autoFocus
+                        data-testid={`input-title-${item.id}`}
+                      />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 w-7 p-0 text-green-600 hover:text-green-700"
+                        onClick={saveEdit}
+                        data-testid={`button-save-title-${item.id}`}
+                      >
+                        <Check className="w-3 h-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
+                        onClick={cancelEdit}
+                        data-testid={`button-cancel-title-${item.id}`}
+                      >
+                        <X className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <h4 
+                      className="text-sm font-medium text-secondary-800 mb-1 cursor-pointer hover:bg-secondary-50 px-1 py-0.5 rounded transition-colors flex items-center group"
+                      onClick={() => startEditing(item.id, 'title')}
+                      data-testid={`title-${item.id}`}
+                    >
+                      {item.title}
+                      <Edit3 className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-50 transition-opacity" />
+                    </h4>
+                  )}
                   
-                  {item.speaker && (
-                    <p className="text-xs text-secondary-500">
-                      Speaker: {item.speaker}
+{editingNote === item.id && editingField === 'speaker' ? (
+                    <div className="flex items-center space-x-1">
+                      <span className="text-xs text-secondary-500">Speaker:</span>
+                      <Input
+                        value={editValues.speaker}
+                        onChange={(e) => setEditValues(prev => ({ ...prev, speaker: e.target.value }))}
+                        onKeyDown={handleKeyPress}
+                        className="text-xs h-6 flex-1"
+                        placeholder="Enter speaker name"
+                        autoFocus
+                        data-testid={`input-speaker-${item.id}`}
+                      />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 w-6 p-0 text-green-600 hover:text-green-700"
+                        onClick={saveEdit}
+                        data-testid={`button-save-speaker-${item.id}`}
+                      >
+                        <Check className="w-3 h-3" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                        onClick={cancelEdit}
+                        data-testid={`button-cancel-speaker-${item.id}`}
+                      >
+                        <X className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <p 
+                      className="text-xs text-secondary-500 cursor-pointer hover:bg-secondary-50 px-1 py-0.5 rounded transition-colors flex items-center group"
+                      onClick={() => startEditing(item.id, 'speaker')}
+                      data-testid={`speaker-${item.id}`}
+                    >
+                      Speaker: {item.speaker || 'Click to add'}
+                      <Edit3 className="w-2 h-2 ml-1 opacity-0 group-hover:opacity-50 transition-opacity" />
                     </p>
                   )}
                 </div>
