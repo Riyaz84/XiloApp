@@ -983,6 +983,105 @@ IP: ${ipAddress}
     }
   });
 
+  // CRM Health Scores route
+  app.get("/api/crm/health-scores", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      // Get clients and meetings for this user
+      const clients = await storage.getClients(userId);
+      const meetings = await storage.getMeetings(userId);
+
+      // Calculate health scores for each client
+      const healthScores = clients.map(client => {
+        // Get meetings for this client
+        const clientMeetings = meetings.filter(m => m.clientId === client.id);
+        const totalMeetings = clientMeetings.length;
+        
+        // Calculate last contact (most recent meeting)
+        const lastMeeting = clientMeetings
+          .sort((a, b) => new Date(b.scheduledTime).getTime() - new Date(a.scheduledTime).getTime())[0];
+        const lastContact = lastMeeting ? 
+          new Date(lastMeeting.scheduledTime).toLocaleDateString() : 'Never';
+
+        // Calculate days since last contact
+        const daysSinceContact = lastMeeting ? 
+          Math.floor((Date.now() - new Date(lastMeeting.scheduledTime).getTime()) / (1000 * 60 * 60 * 24)) : 
+          999;
+
+        // Calculate response rate (meetings completed vs scheduled)
+        const completedMeetings = clientMeetings.filter(m => 
+          m.status === 'completed' || m.status === 'confirmed'
+        ).length;
+        const responseRate = totalMeetings > 0 ? Math.round((completedMeetings / totalMeetings) * 100) : 0;
+
+        // Calculate health score based on multiple factors
+        let healthScore = 50; // Base score
+
+        // Meeting frequency factor (recent activity is good)
+        if (daysSinceContact <= 7) healthScore += 30;
+        else if (daysSinceContact <= 14) healthScore += 20;
+        else if (daysSinceContact <= 30) healthScore += 10;
+        else if (daysSinceContact > 90) healthScore -= 20;
+
+        // Response rate factor
+        if (responseRate >= 80) healthScore += 20;
+        else if (responseRate >= 60) healthScore += 10;
+        else if (responseRate < 40) healthScore -= 15;
+
+        // Meeting volume factor
+        if (totalMeetings >= 5) healthScore += 15;
+        else if (totalMeetings >= 3) healthScore += 10;
+        else if (totalMeetings === 0) healthScore -= 25;
+
+        // Clamp score between 0 and 100
+        healthScore = Math.max(0, Math.min(100, healthScore));
+
+        // Determine trend based on recent meeting activity
+        const recentMeetings = clientMeetings.filter(m => 
+          new Date(m.scheduledTime).getTime() > Date.now() - (30 * 24 * 60 * 60 * 1000)
+        ).length;
+        const olderMeetings = clientMeetings.filter(m => {
+          const meetingTime = new Date(m.scheduledTime).getTime();
+          const thirtyDaysAgo = Date.now() - (30 * 24 * 60 * 60 * 1000);
+          const sixtyDaysAgo = Date.now() - (60 * 24 * 60 * 60 * 1000);
+          return meetingTime <= thirtyDaysAgo && meetingTime > sixtyDaysAgo;
+        }).length;
+
+        let trend: 'up' | 'down' | 'stable' = 'stable';
+        if (recentMeetings > olderMeetings) trend = 'up';
+        else if (recentMeetings < olderMeetings) trend = 'down';
+
+        // Determine engagement level
+        let engagement: 'high' | 'medium' | 'low' = 'medium';
+        if (healthScore >= 75 && responseRate >= 70) engagement = 'high';
+        else if (healthScore <= 40 || responseRate <= 30) engagement = 'low';
+
+        return {
+          id: client.id,
+          clientName: client.name,
+          score: healthScore,
+          trend,
+          lastContact,
+          totalMeetings,
+          responseRate,
+          engagement
+        };
+      });
+
+      // Sort by health score descending (show problematic clients first)
+      healthScores.sort((a, b) => b.score - a.score);
+
+      res.json(healthScores);
+    } catch (error) {
+      console.error("Error fetching health scores:", error);
+      res.status(500).json({ message: "Failed to fetch health scores" });
+    }
+  });
+
   // Secrets routes
   app.get("/api/secrets", async (req: any, res) => {
     try {
