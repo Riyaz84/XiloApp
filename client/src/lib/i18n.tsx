@@ -838,8 +838,8 @@ const translations = {
     
     // Chatbot
     "chat.title": "Assistant RIA Meetsync",
-    "chat.placeholder": "Demandez-moi n'importe quoi sur Zilo...",
-    "chat.welcome": "Bonjour ! Je suis là pour vous aider avec Zilo. Posez-moi des questions sur la planification de réunions, la gestion des clients, ou toute fonctionnalité dont vous avez besoin d'aide !",
+    "chat.placeholder": "Demandez-moi n'importe quoi sur Xilo...",
+    "chat.welcome": "Bonjour ! Je suis là pour vous aider avec Xilo. Posez-moi des questions sur la planification de réunions, la gestion des clients, ou toute fonctionnalité dont vous avez besoin d'aide !",
     "chat.error": "Erreur de chat",
     "chat.errorMessage": "Échec d'envoi du message. Veuillez réessayer.",
     "chat.connectionError": "Je suis désolé, j'ai des problèmes de connexion en ce moment. Veuillez réessayer dans un moment.",
@@ -954,7 +954,7 @@ const translations = {
     "product.features.aiAssistant.title": "Assistant IA",
     "product.features.aiAssistant.description": "Chatbot LLaMA local pour assistance personnalisée aux réunions et support",
     
-    "product.benefits.title": "Pourquoi Choisir Zilo",
+    "product.benefits.title": "Pourquoi Choisir Xilo",
     "product.benefits.subtitle": "Conçu pour les professionnels ambitieux qui exigent l'excellence",
     "product.benefits.productivity.title": "3x Productivité",
     "product.benefits.productivity.description": "L'automatisation IA et les workflows intelligents économisent des heures chaque semaine",

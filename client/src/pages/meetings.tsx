@@ -370,7 +370,7 @@ export default function Meetings() {
           <body>
             <div style="padding: 20px; background-color: #f8fafc;">
               <div class="email-container">
-                <!-- Header with Zilo Branding -->
+                <!-- Header with Xilo Branding -->
                 <div class="header">
                   <div class="logo">Xilo</div>
                   <p class="tagline">Professional Meeting Management</p>
