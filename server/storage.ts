@@ -97,6 +97,12 @@ export interface IStorage {
     totalClients: number;
     completedMeetings: number;
   }>;
+  updateMeetingStats(updates: { [key: string]: number }): Promise<{
+    todayCount: number;
+    weekCount: number;
+    totalClients: number;
+    completedMeetings: number;
+  }>;
   
   // Meeting checklist operations
   getMeetingChecklists(meetingId: string): Promise<MeetingChecklist[]>;
@@ -532,6 +538,24 @@ export class DatabaseStorage implements IStorage {
       weekCount: weekMeetings?.count || 0,
       totalClients: totalClientsResult?.count || 0,
       completedMeetings: completedMeetingsResult?.count || 0,
+    };
+  }
+
+  async updateMeetingStats(updates: { [key: string]: number }): Promise<{
+    todayCount: number;
+    weekCount: number;
+    totalClients: number;
+    completedMeetings: number;
+  }> {
+    // For this demo, we'll return mock updated stats
+    // In a real implementation, you might store these in a dashboard_stats table
+    const currentStats = await this.getMeetingStats();
+    
+    return {
+      todayCount: updates.todayCount !== undefined ? updates.todayCount : currentStats.todayCount,
+      weekCount: updates.weekCount !== undefined ? updates.weekCount : currentStats.weekCount,
+      totalClients: updates.totalClients !== undefined ? updates.totalClients : currentStats.totalClients,
+      completedMeetings: updates.completedMeetings !== undefined ? updates.completedMeetings : currentStats.completedMeetings,
     };
   }
 

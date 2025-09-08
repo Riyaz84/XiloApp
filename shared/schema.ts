@@ -10,7 +10,7 @@ import {
   date,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
-import { createInsertSchema } from "drizzle-zod";
+import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 
 // Session storage table.
@@ -654,7 +654,7 @@ export const tasksRelations = relations(tasks, ({ one }) => ({
   }),
 }));
 
-// Update users relations to include notes and secrets
+// Update users relations to include notes, secrets, and dashboard stats
 export const updatedUsersRelations = relations(users, ({ many }) => ({
   clients: many(clients),
   meetings: many(meetings),
@@ -668,6 +668,7 @@ export const updatedUsersRelations = relations(users, ({ many }) => ({
   notes: many(notes),
   secrets: many(secrets),
   tasks: many(tasks),
+  dashboardStats: many(dashboardStats),
 }));
 
 // Types for new tables
@@ -681,3 +682,28 @@ export type SelectSecret = typeof secrets.$inferSelect;
 export type MeetingWithClient = Meeting & {
   client: Client;
 };
+
+// Dashboard Stats table for adjustable statistics
+export const dashboardStats = pgTable("dashboard_stats", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  todayCount: integer("today_count").default(0),
+  totalClients: integer("total_clients").default(0),
+  weekCount: integer("week_count").default(0),
+  completedMeetings: integer("completed_meetings").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Dashboard stats relations
+export const dashboardStatsRelations = relations(dashboardStats, ({ one }) => ({
+  user: one(users, {
+    fields: [dashboardStats.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertDashboardStatsSchema = createInsertSchema(dashboardStats);
+export const selectDashboardStatsSchema = createSelectSchema(dashboardStats);
+export type DashboardStats = z.infer<typeof selectDashboardStatsSchema>;
+export type InsertDashboardStats = z.infer<typeof insertDashboardStatsSchema>;

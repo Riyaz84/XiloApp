@@ -878,6 +878,37 @@ IP: ${ipAddress}
     }
   });
 
+  app.put("/api/analytics/stats", async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - Please log in" });
+      }
+
+      const { todayCount, totalClients, weekCount, completedMeetings } = req.body;
+      
+      // Validate the input
+      const validFields = ['todayCount', 'totalClients', 'weekCount', 'completedMeetings'];
+      const updates: { [key: string]: number } = {};
+      
+      for (const [key, value] of Object.entries(req.body)) {
+        if (validFields.includes(key) && typeof value === 'number' && value >= 0) {
+          updates[key] = value;
+        }
+      }
+      
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({ message: "No valid fields to update" });
+      }
+
+      const updatedStats = await storage.updateMeetingStats(updates);
+      res.json(updatedStats);
+    } catch (error) {
+      console.error("Error updating analytics:", error);
+      res.status(500).json({ message: "Failed to update analytics" });
+    }
+  });
+
   // Notes routes
   app.get("/api/notes", async (req: any, res) => {
     try {

@@ -849,14 +849,54 @@ export default function Dashboard() {
         <div className="max-w-7xl mx-auto w-full overflow-hidden">
         {/* Stats Overview */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
-          <Card>
+          <Card className={isEditingStat('todayCount') ? 'ring-2 ring-primary-300' : ''}>
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
+                <div className="flex-1">
                   <p className="text-secondary-400 text-sm font-medium">{t('dashboard.todaysMeetings')}</p>
-                  <p className="text-3xl font-bold text-secondary-600 mt-2">
-                    {statsLoading ? '...' : (stats?.todayCount || 0)}
-                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    {isEditingStat('todayCount') ? (
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          min="0"
+                          value={editStatValues.todayCount || ''}
+                          onChange={(e) => setEditStatValues({ ...editStatValues, todayCount: e.target.value })}
+                          onKeyDown={handleStatKeyPress}
+                          className="h-8 w-16 text-xl font-bold"
+                          autoFocus
+                          data-testid="input-todaycount"
+                        />
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={saveStatEdit}
+                          className="h-8 w-8 p-0 text-green-600 hover:bg-green-100"
+                          data-testid="button-save-todaycount"
+                        >
+                          <Check className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={cancelStatEdit}
+                          className="h-8 w-8 p-0 text-red-600 hover:bg-red-100"
+                          data-testid="button-cancel-todaycount"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <p 
+                        className="text-3xl font-bold text-secondary-600 cursor-pointer hover:text-primary-600 transition-colors flex items-center gap-1"
+                        onClick={() => startStatEdit('todayCount', stats?.todayCount || 0)}
+                        data-testid="text-todaycount"
+                      >
+                        {statsLoading ? '...' : (stats?.todayCount || 0)}
+                        <Edit3 className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </p>
+                    )}
+                  </div>
                   <p className="text-sm text-green-600 mt-1">
                     <TrendingUp className="w-3 h-3 inline mr-1" />
                     {t('dashboard.activeToday')}
@@ -869,14 +909,54 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className={isEditingStat('totalClients') ? 'ring-2 ring-primary-300' : ''}>
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
+                <div className="flex-1">
                   <p className="text-secondary-400 text-sm font-medium">{t('dashboard.activeClients')}</p>
-                  <p className="text-3xl font-bold text-secondary-600 mt-2">
-                    {statsLoading ? '...' : (stats?.totalClients || 0)}
-                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    {isEditingStat('totalClients') ? (
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          min="0"
+                          value={editStatValues.totalClients || ''}
+                          onChange={(e) => setEditStatValues({ ...editStatValues, totalClients: e.target.value })}
+                          onKeyDown={handleStatKeyPress}
+                          className="h-8 w-16 text-xl font-bold"
+                          autoFocus
+                          data-testid="input-totalclients"
+                        />
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={saveStatEdit}
+                          className="h-8 w-8 p-0 text-green-600 hover:bg-green-100"
+                          data-testid="button-save-totalclients"
+                        >
+                          <Check className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={cancelStatEdit}
+                          className="h-8 w-8 p-0 text-red-600 hover:bg-red-100"
+                          data-testid="button-cancel-totalclients"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <p 
+                        className="text-3xl font-bold text-secondary-600 cursor-pointer hover:text-primary-600 transition-colors flex items-center gap-1"
+                        onClick={() => startStatEdit('totalClients', stats?.totalClients || 0)}
+                        data-testid="text-totalclients"
+                      >
+                        {statsLoading ? '...' : (stats?.totalClients || 0)}
+                        <Edit3 className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </p>
+                    )}
+                  </div>
                   <p className="text-sm text-green-600 mt-1">
                     <TrendingUp className="w-3 h-3 inline mr-1" />
                     {t('dashboard.growingNetwork')}
@@ -889,14 +969,54 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className={isEditingStat('weekCount') ? 'ring-2 ring-primary-300' : ''}>
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
+                <div className="flex-1">
                   <p className="text-secondary-400 text-sm font-medium">{t('dashboard.thisWeek')}</p>
-                  <p className="text-3xl font-bold text-secondary-600 mt-2">
-                    {statsLoading ? '...' : (stats?.weekCount || 0)}
-                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    {isEditingStat('weekCount') ? (
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          min="0"
+                          value={editStatValues.weekCount || ''}
+                          onChange={(e) => setEditStatValues({ ...editStatValues, weekCount: e.target.value })}
+                          onKeyDown={handleStatKeyPress}
+                          className="h-8 w-16 text-xl font-bold"
+                          autoFocus
+                          data-testid="input-weekcount"
+                        />
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={saveStatEdit}
+                          className="h-8 w-8 p-0 text-green-600 hover:bg-green-100"
+                          data-testid="button-save-weekcount"
+                        >
+                          <Check className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={cancelStatEdit}
+                          className="h-8 w-8 p-0 text-red-600 hover:bg-red-100"
+                          data-testid="button-cancel-weekcount"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <p 
+                        className="text-3xl font-bold text-secondary-600 cursor-pointer hover:text-primary-600 transition-colors flex items-center gap-1"
+                        onClick={() => startStatEdit('weekCount', stats?.weekCount || 0)}
+                        data-testid="text-weekcount"
+                      >
+                        {statsLoading ? '...' : (stats?.weekCount || 0)}
+                        <Edit3 className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </p>
+                    )}
+                  </div>
                   <p className="text-sm text-secondary-400 mt-1">{t('dashboard.meetingsScheduled')}</p>
                 </div>
                 <div className="w-12 h-12 bg-green-50 rounded-lg flex items-center justify-center">
@@ -906,14 +1026,54 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className={isEditingStat('completedMeetings') ? 'ring-2 ring-primary-300' : ''}>
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center justify-between">
-                <div>
+                <div className="flex-1">
                   <p className="text-secondary-400 text-sm font-medium">{t('dashboard.completed')}</p>
-                  <p className="text-3xl font-bold text-secondary-600 mt-2">
-                    {statsLoading ? '...' : (stats?.completedMeetings || 0)}
-                  </p>
+                  <div className="flex items-center gap-2 mt-2">
+                    {isEditingStat('completedMeetings') ? (
+                      <div className="flex items-center gap-2">
+                        <Input
+                          type="number"
+                          min="0"
+                          value={editStatValues.completedMeetings || ''}
+                          onChange={(e) => setEditStatValues({ ...editStatValues, completedMeetings: e.target.value })}
+                          onKeyDown={handleStatKeyPress}
+                          className="h-8 w-16 text-xl font-bold"
+                          autoFocus
+                          data-testid="input-completedmeetings"
+                        />
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={saveStatEdit}
+                          className="h-8 w-8 p-0 text-green-600 hover:bg-green-100"
+                          data-testid="button-save-completedmeetings"
+                        >
+                          <Check className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={cancelStatEdit}
+                          className="h-8 w-8 p-0 text-red-600 hover:bg-red-100"
+                          data-testid="button-cancel-completedmeetings"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <p 
+                        className="text-3xl font-bold text-secondary-600 cursor-pointer hover:text-primary-600 transition-colors flex items-center gap-1"
+                        onClick={() => startStatEdit('completedMeetings', stats?.completedMeetings || 0)}
+                        data-testid="text-completedmeetings"
+                      >
+                        {statsLoading ? '...' : (stats?.completedMeetings || 0)}
+                        <Edit3 className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </p>
+                    )}
+                  </div>
                   <p className="text-sm text-green-600 mt-1">
                     <TrendingUp className="w-3 h-3 inline mr-1" />
                     {t('dashboard.totalCompleted')}
