@@ -150,8 +150,17 @@ export default function Product() {
         <div className="flex justify-between items-center">
           <Link href="/">
             <div className="flex items-center space-x-3 cursor-pointer group">
-              <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
-                <Calendar className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 via-blue-500 to-blue-700 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg relative">
+                <div className="grid grid-cols-2 gap-0.5">
+                  <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                  <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                  <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                  <div className="w-1.5 h-1.5 bg-white rounded-full opacity-95"></div>
+                </div>
+                <svg className="absolute w-5 h-5" viewBox="0 0 20 20">
+                  <path d="M5 5 L15 15 M15 5 L5 15" stroke="white" strokeWidth="1.5" opacity="0.7"/>
+                  <path d="M5 5 L15 5 M5 15 L15 15" stroke="white" strokeWidth="1" opacity="0.5"/>
+                </svg>
               </div>
               <span className="text-2xl font-bold group-hover:text-purple-200 transition-colors">Xilo</span>
             </div>

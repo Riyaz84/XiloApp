@@ -146,8 +146,17 @@ export default function Landing() {
               {/* Mobile Menu Header */}
               <div className="flex justify-between items-center p-6 border-b border-slate-700/50">
                 <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
-                    <Calendar className="w-5 h-5 text-white" />
+                  <div className="w-8 h-8 bg-gradient-to-br from-purple-500 via-blue-500 to-blue-700 rounded-xl flex items-center justify-center shadow-lg relative">
+                    <div className="grid grid-cols-2 gap-0.5">
+                      <div className="w-1 h-1 bg-white rounded-full opacity-95"></div>
+                      <div className="w-1 h-1 bg-white rounded-full opacity-95"></div>
+                      <div className="w-1 h-1 bg-white rounded-full opacity-95"></div>
+                      <div className="w-1 h-1 bg-white rounded-full opacity-95"></div>
+                    </div>
+                    <svg className="absolute w-4 h-4" viewBox="0 0 20 20">
+                      <path d="M4 4 L16 16 M16 4 L4 16" stroke="white" strokeWidth="1.5" opacity="0.8"/>
+                      <path d="M4 4 L16 4 M4 16 L16 16" stroke="white" strokeWidth="1" opacity="0.6"/>
+                    </svg>
                   </div>
                   <span className="text-xl font-bold text-white">Xilo</span>
                 </div>
@@ -301,8 +310,17 @@ export default function Landing() {
         {/* Features Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mb-12 sm:mb-20 px-4 sm:px-0">
           <div className="group bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 p-6 sm:p-8 rounded-2xl hover:bg-slate-800/70 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-300">
-              <Calendar className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-purple-500 via-blue-500 to-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-4 sm:mb-6 group-hover:scale-110 transition-transform duration-300 relative">
+              <div className="grid grid-cols-2 gap-1">
+                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-white rounded-full opacity-95"></div>
+                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-white rounded-full opacity-95"></div>
+                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-white rounded-full opacity-95"></div>
+                <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-white rounded-full opacity-95"></div>
+              </div>
+              <svg className="absolute w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 20 20">
+                <path d="M4 4 L16 16 M16 4 L4 16" stroke="white" strokeWidth="1.5" opacity="0.8"/>
+                <path d="M4 4 L16 4 M4 16 L16 16" stroke="white" strokeWidth="1" opacity="0.6"/>
+              </svg>
             </div>
             <h3 className="text-lg sm:text-xl font-bold text-white mb-3 sm:mb-4 text-center">{t('features.smartScheduling')}</h3>
             <p className="text-slate-300 text-center leading-relaxed text-sm sm:text-base">
