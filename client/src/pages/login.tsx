@@ -212,8 +212,17 @@ export default function LoginPage() {
         <Card className="w-full max-w-md bg-gradient-to-br from-slate-800/50 to-purple-900/30 backdrop-blur-sm border border-purple-500/20">
           <CardHeader className="text-center">
             <Link href="/" className="flex items-center justify-center space-x-3 mb-6 cursor-pointer group transition-all duration-200 hover:scale-105">
-              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center group-hover:shadow-lg group-hover:shadow-purple-500/25 transition-all duration-200">
-                <Calendar className="w-7 h-7 text-white" />
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 via-blue-500 to-blue-700 rounded-xl flex items-center justify-center group-hover:shadow-lg group-hover:shadow-purple-500/25 transition-all duration-200 relative">
+                <div className="grid grid-cols-2 gap-1">
+                  <div className="w-2 h-2 bg-white rounded-full opacity-95"></div>
+                  <div className="w-2 h-2 bg-white rounded-full opacity-95"></div>
+                  <div className="w-2 h-2 bg-white rounded-full opacity-95"></div>
+                  <div className="w-2 h-2 bg-white rounded-full opacity-95"></div>
+                </div>
+                <svg className="absolute w-6 h-6" viewBox="0 0 20 20">
+                  <path d="M4 4 L16 16 M16 4 L4 16" stroke="white" strokeWidth="1.5" opacity="0.8"/>
+                  <path d="M4 4 L16 4 M4 16 L16 16" stroke="white" strokeWidth="1" opacity="0.6"/>
+                </svg>
               </div>
               <span className="text-3xl font-bold text-white group-hover:text-purple-200 transition-colors duration-200">Xilo</span>
             </Link>

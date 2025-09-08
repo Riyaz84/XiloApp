@@ -43,8 +43,17 @@ export default function Landing() {
         <nav className="flex justify-between items-center mb-8 sm:mb-16">
           {/* Logo */}
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center shadow-lg">
-              <Calendar className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
+            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-purple-500 via-blue-500 to-blue-700 rounded-xl flex items-center justify-center shadow-lg relative">
+              <div className="grid grid-cols-2 gap-0.5 sm:gap-1">
+                <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full opacity-95"></div>
+                <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full opacity-95"></div>
+                <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full opacity-95"></div>
+                <div className="w-1 h-1 sm:w-1.5 sm:h-1.5 bg-white rounded-full opacity-95"></div>
+              </div>
+              <svg className="absolute w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 20 20">
+                <path d="M4 4 L16 16 M16 4 L4 16" stroke="white" strokeWidth="1.5" opacity="0.8"/>
+                <path d="M4 4 L16 4 M4 16 L16 16" stroke="white" strokeWidth="1" opacity="0.6"/>
+              </svg>
             </div>
             <span className="text-xl sm:text-2xl font-bold">Xilo</span>
           </div>
