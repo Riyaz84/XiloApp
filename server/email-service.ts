@@ -1,13 +1,18 @@
-import { MailService } from '@sendgrid/mail';
+import * as nodemailer from 'nodemailer';
 
-// Initialize SendGrid for email notifications  
-let mailService: MailService | null = null;
-if (process.env.SENDGRID_API_KEY) {
-  mailService = new MailService();
-  mailService.setApiKey(process.env.SENDGRID_API_KEY);
-  console.log('✅ SendGrid email service initialized');
+// Initialize Gmail SMTP transporter for email notifications  
+let transporter: nodemailer.Transporter | null = null;
+if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
+  transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: process.env.GMAIL_USER,
+      pass: process.env.GMAIL_APP_PASSWORD,
+    },
+  });
+  console.log('✅ Gmail SMTP email service initialized');
 } else {
-  console.warn('⚠️ SENDGRID_API_KEY not found - emails will be logged only');
+  console.warn('⚠️ GMAIL_USER or GMAIL_APP_PASSWORD not found - emails will be logged only');
 }
 
 export interface EmailParams {
@@ -20,11 +25,11 @@ export interface EmailParams {
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {
   try {
-    // Use SendGrid for actual email delivery
-    if (mailService && process.env.SENDGRID_API_KEY) {
-      await mailService.send({
-        to: params.to,
+    // Use Gmail SMTP for actual email delivery
+    if (transporter && process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
+      await transporter.sendMail({
         from: params.from,
+        to: params.to,
         subject: params.subject,
         text: params.text,
         html: params.html,
@@ -34,7 +39,7 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
     }
     
     // Fallback: log the email content (for development/testing)
-    console.log('📧 Email notification (SendGrid not configured):');
+    console.log('📧 Email notification (Gmail SMTP not configured):');
     console.log(`To: ${params.to}`);
     console.log(`From: ${params.from}`);
     console.log(`Subject: ${params.subject}`);
@@ -92,7 +97,7 @@ ${meetingId && baseUrl ? `
 If you need to reschedule or have any questions, please let us know.
 
 Best regards,
-Zilo Team
+Xilo Team
   `.trim();
 
   const html = `
@@ -182,10 +187,10 @@ Zilo Team
     
     <div class="footer">
       <p>Best regards,<br>
-      <strong>Zilo Team</strong></p>
+      <strong>Xilo Team</strong></p>
       
       <p style="font-size: 12px; margin-top: 20px;">
-        This is an automated confirmation email from Zilo.
+        This is an automated confirmation email from Xilo.
       </p>
     </div>
   </div>
@@ -232,7 +237,7 @@ Please make sure you're ready to join at the scheduled time.
 ${organizerName ? `Meeting organized by ${organizerName}.` : ''}
 
 Best regards,
-Zilo Team
+Xilo Team
   `.trim();
 
   const html = `
@@ -305,10 +310,10 @@ Zilo Team
     
     <div class="footer">
       <p>Best regards,<br>
-      <strong>Zilo Team</strong></p>
+      <strong>Xilo Team</strong></p>
       
       <p style="font-size: 12px; margin-top: 20px;">
-        This is an automated reminder email from Zilo.
+        This is an automated reminder email from Xilo.
       </p>
     </div>
   </div>
@@ -326,14 +331,14 @@ export function generateWelcomeEmail(
 ): { subject: string; html: string; text: string } {
   const displayName = userName || userEmail.split('@')[0];
   
-  const subject = 'Welcome to Zilo - Your Enterprise Meeting Platform';
+  const subject = 'Welcome to Xilo - Your Enterprise Meeting Platform';
   
   const text = `
 Hello ${displayName},
 
-Welcome to Zilo! Thank you for joining our enterprise-grade meeting management platform.
+Welcome to Xilo! Thank you for joining our enterprise-grade meeting management platform.
 
-With Zilo, you can:
+With Xilo, you can:
 • Schedule and manage client meetings with ease
 • Track meeting history and follow-ups
 • Integrate with your calendar seamlessly
@@ -351,7 +356,7 @@ If you have any questions or need assistance, our support team is here to help.
 Welcome aboard!
 
 Best regards,
-The Zilo Team
+The Xilo Team
   `.trim();
 
   const html = `
@@ -360,7 +365,7 @@ The Zilo Team
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Welcome to Zilo</title>
+  <title>Welcome to Xilo</title>
   <style>
     body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
     .header { background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%); color: white; padding: 30px; border-radius: 12px 12px 0 0; text-align: center; }
@@ -377,20 +382,20 @@ The Zilo Team
 </head>
 <body>
   <div class="header">
-    <div class="logo">🗓️ Zilo</div>
-    <h1 style="margin: 0; font-size: 24px;">Welcome to Zilo!</h1>
+    <div class="logo">🗓️ Xilo</div>
+    <h1 style="margin: 0; font-size: 24px;">Welcome to Xilo!</h1>
     <p style="margin: 10px 0 0 0; opacity: 0.9;">Your Enterprise Meeting Management Platform</p>
   </div>
   
   <div class="content">
     <div class="welcome-message">
       <h2 style="margin-top: 0; color: #6366f1;">Hello ${displayName}! 👋</h2>
-      <p>Thank you for joining Zilo, the enterprise-grade meeting management platform trusted by business professionals worldwide.</p>
+      <p>Thank you for joining Xilo, the enterprise-grade meeting management platform trusted by business professionals worldwide.</p>
       <p>You now have access to powerful tools that will transform how you manage client meetings and business relationships.</p>
     </div>
     
     <div class="features">
-      <h3 style="margin-top: 0; color: #374151;">What you can do with Zilo:</h3>
+      <h3 style="margin-top: 0; color: #374151;">What you can do with Xilo:</h3>
       <div class="feature-item">
         <span class="feature-icon">📅</span>
         <strong>Smart Scheduling:</strong> Schedule and manage client meetings with intelligent calendar integration
@@ -424,7 +429,7 @@ The Zilo Team
     <div class="footer">
       <p>Need help getting started? Our support team is here to assist you.</p>
       <p style="font-size: 12px; margin-top: 20px; opacity: 0.7;">
-        This is an automated welcome email from Zilo.<br>
+        This is an automated welcome email from Xilo.<br>
         © 2025 Nexsys IA Consulting. All rights reserved.
       </p>
     </div>
@@ -444,12 +449,12 @@ export function generatePasswordResetEmail(
 ): { subject: string; html: string; text: string } {
   const displayName = userName || userEmail.split('@')[0];
   
-  const subject = 'Reset Your Zilo Password';
+  const subject = 'Reset Your Xilo Password';
   
   const text = `
 Hello ${displayName},
 
-We received a request to reset your password for your Zilo account.
+We received a request to reset your password for your Xilo account.
 
 To reset your password, please click the link below:
 ${resetLink}
@@ -460,13 +465,13 @@ If you didn't request this password reset, please ignore this email. Your passwo
 
 For security reasons:
 • Never share this reset link with anyone
-• Make sure you're on the official Zilo website when entering your new password
+• Make sure you're on the official Xilo website when entering your new password
 • Choose a strong, unique password
 
 If you're having trouble with the link, copy and paste it into your browser.
 
 Best regards,
-The Zilo Team
+The Xilo Team
   `.trim();
 
   const html = `
@@ -475,7 +480,7 @@ The Zilo Team
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reset Your Zilo Password</title>
+  <title>Reset Your Xilo Password</title>
   <style>
     body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
     .header { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color: white; padding: 30px; border-radius: 12px 12px 0 0; text-align: center; }
@@ -491,7 +496,7 @@ The Zilo Team
 </head>
 <body>
   <div class="header">
-    <div class="logo">🗓️ Zilo</div>
+    <div class="logo">🗓️ Xilo</div>
     <h1 style="margin: 0; font-size: 24px;">Password Reset Request</h1>
     <p style="margin: 10px 0 0 0; opacity: 0.9;">Secure your account access</p>
   </div>
@@ -499,7 +504,7 @@ The Zilo Team
   <div class="content">
     <div class="reset-message">
       <h2 style="margin-top: 0; color: #dc2626;">Hello ${displayName}! 🔐</h2>
-      <p>We received a request to reset the password for your Zilo account (<strong>${userEmail}</strong>).</p>
+      <p>We received a request to reset the password for your Xilo account (<strong>${userEmail}</strong>).</p>
       <p>If you made this request, click the button below to reset your password:</p>
       
       <div style="text-align: center; margin: 25px 0;">
@@ -521,7 +526,7 @@ The Zilo Team
       <p><strong>For your security:</strong></p>
       <ul style="margin: 10px 0;">
         <li>Never share this reset link with anyone</li>
-        <li>Make sure you're on the official Zilo website</li>
+        <li>Make sure you're on the official Xilo website</li>
         <li>Choose a strong, unique password</li>
       </ul>
     </div>
@@ -534,7 +539,7 @@ The Zilo Team
     <div class="footer">
       <p>Need help? Contact our support team - we're here to help!</p>
       <p style="font-size: 12px; margin-top: 20px; opacity: 0.7;">
-        This is an automated security email from Zilo.<br>
+        This is an automated security email from Xilo.<br>
         © 2025 Nexsys IA Consulting. All rights reserved.
       </p>
     </div>

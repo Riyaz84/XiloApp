@@ -483,7 +483,7 @@ IP: ${ipAddress}
 
           await sendEmail({
             to: meetingWithClient.client.email,
-            from: 'techriyaz@gmail.com', // Must be verified in SendGrid
+            from: process.env.GMAIL_USER || 'noreply@xilo.com', // Gmail SMTP sender
             subject: emailContent.subject,
             html: emailContent.html,
             text: emailContent.text
