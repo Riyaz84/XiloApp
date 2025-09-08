@@ -29,6 +29,7 @@ import Secrets from "@/components/secrets";
 import type { MeetingWithClient, User } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import ContactWidget from "@/components/contact-widget";
 import AutomationPage from "./automation";
 
 export default function Dashboard() {
@@ -359,6 +360,16 @@ export default function Dashboard() {
               </div>
             </div>
             
+            <div className="flex items-center space-x-3">
+              <Link href="/">
+                <Button variant="ghost" size="sm" className="text-secondary-600 hover:text-secondary-800 hover:bg-secondary-100" data-testid="button-home-dashboard">
+                  <Home className="w-4 h-4 mr-2" />
+                  Home
+                </Button>
+              </Link>
+              <ContactWidget className="" />
+              <LanguageSwitcher />
+            </div>
           </div>
         </div>
       </header>

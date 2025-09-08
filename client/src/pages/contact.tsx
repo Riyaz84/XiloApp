@@ -11,9 +11,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Mail, Phone, MessageSquare, HelpCircle, Building, User } from "lucide-react";
+import { Mail, Phone, MessageSquare, HelpCircle, Building, User, Home, ArrowLeft } from "lucide-react";
 import ReCAPTCHA from "react-google-recaptcha";
 import { z } from "zod";
+import { Link } from "wouter";
 
 // Extended schema for client-side validation including captcha
 const contactFormClientSchema = insertContactFormSchema.extend({
@@ -94,8 +95,33 @@ export default function Contact() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 p-4 sm:p-6 flex items-center justify-center">
-      <Card className="w-full max-w-2xl bg-white/95 backdrop-blur-sm shadow-2xl border-0 mx-4 sm:mx-0">
-        <CardHeader className="text-center pb-6 sm:pb-8 px-4 sm:px-6">
+      {/* Navigation Header */}
+      <div className="absolute top-6 left-6 z-10">
+        <Link href="/">
+          <Button 
+            variant="outline" 
+            className="bg-white/90 backdrop-blur-sm border-white/20 text-gray-700 hover:bg-white hover:text-gray-900 shadow-lg"
+            data-testid="button-home"
+          >
+            <Home className="w-4 h-4 mr-2" />
+            Home
+          </Button>
+        </Link>
+      </div>
+      
+      <Card className="w-full max-w-2xl bg-white/95 backdrop-blur-sm shadow-2xl border-0 mx-4 sm:mx-0 relative">
+        <CardHeader className="text-center pb-6 sm:pb-8 px-4 sm:px-6 relative">
+          <Link href="/dashboard">
+            <Button 
+              variant="ghost" 
+              size="sm"
+              className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+              data-testid="button-dashboard"
+            >
+              <ArrowLeft className="w-4 h-4 mr-1" />
+              Dashboard
+            </Button>
+          </Link>
           <CardTitle className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
             Contact Xilo Support
           </CardTitle>
