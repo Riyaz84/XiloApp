@@ -1242,10 +1242,11 @@ IP: ${ipAddress}
       });
 
       // Update user with Stripe customer and subscription info
+      // NOTE: Keep status as 'free' until payment succeeds via webhook
       await storage.updateUser(user.id, {
         stripeCustomerId: customer.id,
-        stripeSubscriptionId: subscription.id,
-        subscriptionStatus: 'active'
+        stripeSubscriptionId: subscription.id
+        // subscriptionStatus remains 'free' until payment webhook confirms success
       });
 
       const invoice = subscription.latest_invoice as any;
@@ -1257,6 +1258,66 @@ IP: ${ipAddress}
     } catch (error: any) {
       console.error("Stripe subscription error:", error);
       res.status(500).json({ message: "Failed to create subscription: " + error.message });
+    }
+  });
+
+  // Stripe webhook handler for successful payments
+  app.post("/api/stripe-webhook", express.raw({type: 'application/json'}), async (req: any, res) => {
+    try {
+      if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
+        console.error('Missing Stripe configuration');
+        return res.status(400).send('Webhook configuration error');
+      }
+
+      const Stripe = (await import('stripe')).default;
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+        apiVersion: "2023-10-16",
+      });
+
+      const sig = req.headers['stripe-signature'];
+      let event;
+
+      try {
+        event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
+      } catch (err: any) {
+        console.error('Webhook signature verification failed:', err.message);
+        return res.status(400).send(`Webhook Error: ${err.message}`);
+      }
+
+      // Handle successful payment events
+      if (event.type === 'invoice.payment_succeeded') {
+        const invoice = event.data.object as any;
+        const subscriptionId = invoice.subscription;
+
+        if (subscriptionId) {
+          // Find user by Stripe subscription ID and upgrade to premium
+          const user = await storage.getUserByStripeSubscriptionId(subscriptionId);
+          if (user) {
+            await storage.updateUser(user.id, {
+              subscriptionStatus: 'active',
+              subscriptionEndDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days from now
+            });
+            console.log(`User ${user.id} upgraded to premium via webhook`);
+          }
+        }
+      }
+      
+      // Handle subscription cancellation
+      else if (event.type === 'customer.subscription.deleted') {
+        const subscription = event.data.object as any;
+        const user = await storage.getUserByStripeSubscriptionId(subscription.id);
+        if (user) {
+          await storage.updateUser(user.id, {
+            subscriptionStatus: 'cancelled'
+          });
+          console.log(`User ${user.id} subscription cancelled via webhook`);
+        }
+      }
+
+      res.json({received: true});
+    } catch (error: any) {
+      console.error('Stripe webhook error:', error);
+      res.status(500).json({ error: 'Webhook processing failed' });
     }
   });
 
