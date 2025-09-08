@@ -3211,9 +3211,194 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Placeholder sections for remaining items */}
-        {(activeSection === 'health-scores' ||
-          activeSection === 'contact' || activeSection === 'pricing') && (
+        {/* Contact section */}
+        {activeSection === 'contact' && (
+          <div className="max-w-6xl mx-auto">
+            <div className="mb-8">
+              <h1 className="text-3xl font-bold text-secondary-600 mb-2">Contact & Support</h1>
+              <p className="text-secondary-500">Get in touch with our team for assistance</p>
+            </div>
+            
+            <div className="grid lg:grid-cols-2 gap-8">
+              {/* Contact Information */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Mail className="w-5 h-5" />
+                    Contact Information
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                      <Mail className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Email Support</p>
+                      <p className="text-secondary-500 text-sm">support@xilo.com</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                      <Phone className="w-5 h-5 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Phone Support</p>
+                      <p className="text-secondary-500 text-sm">+1 (555) 123-XILO</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                      <MessageSquare className="w-5 h-5 text-purple-600" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Live Chat</p>
+                      <p className="text-secondary-500 text-sm">Available 9 AM - 6 PM EST</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Quick Actions */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Settings2 className="w-5 h-5" />
+                    Quick Actions
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Link href="/contact">
+                    <Button className="w-full justify-start" variant="outline">
+                      <Mail className="w-4 h-4 mr-2" />
+                      Send Support Request
+                    </Button>
+                  </Link>
+                  
+                  <Button className="w-full justify-start" variant="outline" onClick={() => window.open('mailto:support@xilo.com')}>
+                    <MessageSquare className="w-4 h-4 mr-2" />
+                    Email Us Directly
+                  </Button>
+                  
+                  <Link href="/pricing">
+                    <Button className="w-full justify-start" variant="outline">
+                      <CreditCard className="w-4 h-4 mr-2" />
+                      View Pricing & Plans
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        )}
+
+        {/* Pricing section */}
+        {activeSection === 'pricing' && (
+          <div className="max-w-4xl mx-auto">
+            <div className="mb-8">
+              <h1 className="text-3xl font-bold text-secondary-600 mb-2">Pricing & Plans</h1>
+              <p className="text-secondary-500">Choose the plan that works best for your business</p>
+            </div>
+            
+            <div className="grid md:grid-cols-2 gap-8">
+              {/* Free Plan */}
+              <Card className="relative">
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span>Free Plan</span>
+                    {!isPro && <Badge variant="outline">Current Plan</Badge>}
+                  </CardTitle>
+                  <div className="text-3xl font-bold">$0<span className="text-lg font-normal text-secondary-500">/month</span></div>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3 mb-6">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">Up to 50 clients</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">Basic meeting scheduling</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">Email notifications</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">Basic calendar integration</span>
+                    </li>
+                  </ul>
+                  <Button variant="outline" className="w-full" disabled={!isPro}>
+                    {!isPro ? 'Current Plan' : 'Downgrade'}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Pro Plan */}
+              <Card className="relative border-2 border-primary-500">
+                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                  <Badge className="bg-primary-500">Most Popular</Badge>
+                </div>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span>Pro Plan</span>
+                    {isPro ? <Badge className="bg-green-100 text-green-800">Active</Badge> : <Badge className="bg-green-100 text-green-800">Recommended</Badge>}
+                  </CardTitle>
+                  <div className="text-3xl font-bold">$29<span className="text-lg font-normal text-secondary-500">/month</span></div>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3 mb-6">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">Everything in Free</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">Unlimited clients</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">Video conferencing</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">AI-powered analytics</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">Priority support</span>
+                    </li>
+                  </ul>
+                  {isPro ? (
+                    <Button className="w-full" disabled>
+                      Current Plan
+                    </Button>
+                  ) : (
+                    <Link href="/subscribe">
+                      <Button className="w-full bg-primary-500 hover:bg-primary-600">
+                        Upgrade to Pro
+                      </Button>
+                    </Link>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+            
+            <div className="mt-8 text-center">
+              <Link href="/pricing">
+                <Button variant="outline">
+                  View Detailed Pricing
+                </Button>
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Health scores placeholder */}
+        {activeSection === 'health-scores' && (
           <div className="max-w-7xl mx-auto text-center py-20">
             <div className="w-16 h-16 bg-primary-50 rounded-lg mx-auto mb-4 flex items-center justify-center">
               <Settings2 className="w-8 h-8 text-primary-500" />
