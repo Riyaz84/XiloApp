@@ -8,8 +8,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search, Mail, Phone, Building, User, Edit, Trash2 } from "lucide-react";
+import { Plus, Search, Mail, Phone, Building, User, Edit, Trash2, Edit3, Check, X } from "lucide-react";
 import ClientForm from "@/components/client-form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import type { Client } from "@shared/schema";
 import { useLanguage } from "@/lib/i18n";
 import { ChatbotWidget } from "@/components/chatbot";
@@ -22,10 +24,37 @@ export default function Clients() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingClient, setEditingClient] = useState<Client | null>(null);
+  
+  // Inline editing states
+  const [editingField, setEditingField] = useState<{clientId: string, field: string} | null>(null);
+  const [editValues, setEditValues] = useState<Record<string, string>>({});
 
   const { data: clients = [], isLoading } = useQuery<Client[]>({
     queryKey: ["/api/clients"],
     retry: false,
+  });
+
+  // Inline update mutation
+  const updateMutation = useMutation({
+    mutationFn: async ({ clientId, updates }: { clientId: string, updates: Partial<Client> }) => {
+      return await apiRequest("PUT", `/api/clients/${clientId}`, updates);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/clients"] });
+      setEditingField(null);
+      setEditValues({});
+      toast({
+        title: "Success",
+        description: "Client updated successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update client",
+        variant: "destructive",
+      });
+    },
   });
 
   const deleteMutation = useMutation({
@@ -68,6 +97,44 @@ export default function Clients() {
   const handleDialogClose = () => {
     setIsDialogOpen(false);
     setEditingClient(null);
+  };
+
+  // Inline editing functions
+  const startInlineEdit = (clientId: string, field: string, currentValue: string = '') => {
+    setEditingField({ clientId, field });
+    setEditValues({ [field]: currentValue });
+  };
+
+  const saveInlineEdit = () => {
+    if (!editingField) return;
+    
+    const { clientId, field } = editingField;
+    const newValue = editValues[field]?.trim();
+    
+    if (newValue !== undefined) {
+      updateMutation.mutate({
+        clientId,
+        updates: { [field]: newValue }
+      });
+    }
+  };
+
+  const cancelInlineEdit = () => {
+    setEditingField(null);
+    setEditValues({});
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveInlineEdit();
+    } else if (e.key === 'Escape') {
+      cancelInlineEdit();
+    }
+  };
+
+  const isEditing = (clientId: string, field: string) => {
+    return editingField?.clientId === clientId && editingField?.field === field;
   };
 
   if (authLoading || !isAuthenticated) {
