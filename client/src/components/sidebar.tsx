@@ -36,7 +36,6 @@ export default function Sidebar() {
 
   // Free features - always available
   const freeFeatures = [
-    { name: t('nav.dashboard'), href: "/dashboard", icon: Home, isFree: true },
     { name: "Timer", href: "/timer", icon: TimerIcon, isFree: true },
     { name: "Documents", href: "/documents", icon: FileText, isFree: true },
   ];
